@@ -5,6 +5,9 @@ The system centralizes event creation, student registrations, attendance trackin
 This platform is built to improve student engagement, reduce manual work, and provide a professional, scalable system for college event management.
 
 How to Run the Project?
+
 git clone <repo-url>
+
 npm install
+
 npm run dev
