@@ -1,4 +1,4 @@
-import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings } from 'lucide-react';
+import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { useStore } from '@/lib/store';
 import { useState, useRef, useEffect } from 'react';
@@ -12,28 +12,35 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
   const logout = useStore((state) => state.logout);
   const currentUser = useStore((state) => state.currentUser);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Different nav items based on authentication
+  // Handle scroll effect
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const navItems = isAuthenticated 
     ? [
-        { name: 'Dashboard', path: '/dashboard' },
-        { name: 'Events', path: '/events' },
-        { name: 'Clubs', path: '/clubs' },
+        { name: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
+        { name: 'Events', path: '/events', icon: Calendar },
+        { name: 'Clubs', path: '/clubs', icon: Users },
       ]
     : [
-        { name: 'Events', path: '/events' },
-        { name: 'Clubs', path: '/clubs' },
+        { name: 'Events', path: '/events', icon: Calendar },
+        { name: 'Clubs', path: '/clubs', icon: Users },
       ];
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
@@ -44,7 +51,6 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
     setLocation('/');
   };
 
-  // Get user initials
   const getInitials = () => {
     if (!currentUser) return 'U';
     return currentUser.name
@@ -56,47 +62,48 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
-      <div className="max-w-[1920px] mx-auto px-6 h-16 flex items-center justify-between">
-        {/* Left: Logo and Nav Items */}
-        <div className="flex items-center gap-8">
-          {/* Logo */}
-          <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer">
-              <div className="w-10 h-10 bg-[#5B6FED] rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold text-xl">C</span>
-              </div>
-              <span className="font-bold text-xl text-gray-900">CampusSync</span>
+    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
+      <div className="glass-nav rounded-full px-6 h-16 flex items-center gap-8 shadow-2xl border border-white/20">
+        {/* Logo */}
+        <Link href="/">
+          <div className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+            <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg">
+              <Sparkles className="h-5 w-5 text-white" />
             </div>
-          </Link>
+          </div>
+        </Link>
 
-          {/* Nav Items */}
-          <div className="hidden md:flex items-center gap-3">
+        {/* Nav Items - Centered with equal spacing */}
+        {isAuthenticated && (
+          <div className="flex items-center gap-6">
             {navItems.map((item) => {
               const isActive = location === item.path;
+              const Icon = item.icon;
               return (
                 <Link key={item.path} href={item.path}>
                   <button
-                    className={`px-4 py-2 rounded-lg text-[15px] font-medium transition-all ${
+                    className={`group relative px-4 py-2 rounded-xl transition-all duration-300 flex flex-col items-center gap-1 min-w-[80px] ${
                       isActive
-                        ? 'bg-[#FF6B4A] text-white shadow-sm'
-                        : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
+                        ? 'bg-white/10'
+                        : 'hover:bg-white/5'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      {item.name === 'Dashboard' && <LayoutGrid className={`h-[18px] w-[18px] ${isActive ? 'opacity-100' : 'opacity-70'}`} />}
-                      {item.name === 'Events' && <Calendar className={`h-[18px] w-[18px] ${isActive ? 'opacity-100' : 'opacity-70'}`} />}
-                      {item.name === 'Clubs' && <Users className={`h-[18px] w-[18px] ${isActive ? 'opacity-100' : 'opacity-70'}`} />}
-                      <span>{item.name}</span>
-                    </div>
+                    <Icon className={`h-6 w-6 ${
+                      isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                    } transition-colors`} />
+                    <span className={`text-xs font-medium ${
+                      isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                    } transition-colors`}>
+                      {item.name}
+                    </span>
                   </button>
                 </Link>
               );
             })}
           </div>
-        </div>
+        )}
 
-        {/* Right: Search, Bell, Profile OR Sign In/Sign Up */}
+        {/* Right Side Items */}
         <div className="flex items-center gap-4">
           {isAuthenticated ? (
             <>
@@ -106,46 +113,49 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
                 <input
                   type="text"
                   placeholder="Search events..."
-                  className="pl-10 pr-4 py-2 w-80 text-sm bg-gray-50 border-0 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5B6FED] focus:bg-white transition-all"
+                  className="pl-9 pr-4 py-2.5 w-64 text-sm bg-white/5 border border-white/10 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all placeholder:text-gray-500 text-white backdrop-blur-xl"
                 />
               </div>
 
               {/* Bell Icon */}
-              <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                <Bell className="h-5 w-5 text-gray-600" />
+              <button className="relative p-3 rounded-full hover:bg-white/10 transition-all duration-300">
+                <Bell className="h-5 w-5 text-gray-400 hover:text-white transition-colors" />
+                <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full ring-2 ring-[#0a0a0f]" />
               </button>
 
-              {/* Profile Dropdown */}
+              {/* Profile */}
               <div className="relative" ref={dropdownRef}>
-                <div 
-                  className="w-8 h-8 bg-gradient-to-br from-[#5B6FED] to-[#FF6B4A] rounded-full flex items-center justify-center cursor-pointer hover:shadow-lg transition-all"
+                <button 
+                  className="relative"
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 >
-                  <span className="text-sm font-semibold text-white">{getInitials()}</span>
-                </div>
+                  <div className="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center hover:ring-2 hover:ring-primary/50 transition-all duration-300 cursor-pointer">
+                    <span className="text-sm font-bold text-white">{getInitials()}</span>
+                  </div>
+                </button>
 
                 {/* Dropdown Menu */}
                 {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="absolute right-0 mt-3 w-64 rounded-2xl border border-white/20 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 shadow-2xl" style={{ background: 'rgba(20, 20, 30, 0.95)', backdropFilter: 'blur(20px)' }}>
                     {/* User Info */}
-                    <div className="px-4 py-3 border-b border-gray-100">
-                      <p className="text-sm font-semibold text-gray-900">{currentUser?.name}</p>
-                      <p className="text-xs text-gray-500">{currentUser?.email}</p>
-                      <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium bg-[#5B6FED]/10 text-[#5B6FED] rounded">
+                    <div className="px-4 py-4 border-b border-white/20 bg-gradient-to-br from-primary/20 to-transparent">
+                      <p className="text-sm font-bold text-white">{currentUser?.name}</p>
+                      <p className="text-xs text-gray-300 mt-1">{currentUser?.email}</p>
+                      <span className="inline-block mt-2 px-2.5 py-1 text-xs font-semibold bg-primary text-white rounded-lg shadow-sm">
                         {currentUser?.role === 'student' ? 'Student' : currentUser?.role === 'club_admin' ? 'Club Admin' : 'Admin'}
                       </span>
                     </div>
 
                     {/* Menu Items */}
-                    <div className="py-1">
+                    <div className="py-2">
                       <button
                         onClick={() => {
                           setIsDropdownOpen(false);
                           setLocation('/profile');
                         }}
-                        className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-white hover:bg-white/10 flex items-center gap-3 transition-all duration-200 group"
                       >
-                        <UserIcon className="h-4 w-4" />
+                        <UserIcon className="h-4 w-4 group-hover:scale-110 transition-transform" />
                         My Profile
                       </button>
                       <button
@@ -153,20 +163,20 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
                           setIsDropdownOpen(false);
                           setLocation('/settings');
                         }}
-                        className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-white hover:bg-white/10 flex items-center gap-3 transition-all duration-200 group"
                       >
-                        <Settings className="h-4 w-4" />
+                        <Settings className="h-4 w-4 group-hover:scale-110 transition-transform" />
                         Settings
                       </button>
                     </div>
 
                     {/* Logout */}
-                    <div className="border-t border-gray-100 mt-1 pt-1">
+                    <div className="border-t border-white/20">
                       <button
                         onClick={handleLogout}
-                        className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors"
+                        className="w-full px-4 py-2.5 text-left text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 flex items-center gap-3 transition-all duration-200 group"
                       >
-                        <LogOut className="h-4 w-4" />
+                        <LogOut className="h-4 w-4 group-hover:scale-110 transition-transform" />
                         Logout
                       </button>
                     </div>
@@ -176,18 +186,48 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
             </>
           ) : (
             <>
-              {/* Sign In Button */}
-              <Link href="/signin">
-                <button className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors">
-                  Log In
-                </button>
-              </Link>
-              {/* Sign Up Button */}
-              <Link href="/signup">
-                <button className="px-5 py-2 text-sm font-medium text-white bg-[#5B6FED] hover:bg-[#4A5FDC] rounded-lg transition-colors shadow-sm">
-                  Sign Up
-                </button>
-              </Link>
+              {/* Public Nav Items */}
+              <div className="flex items-center gap-6">
+                {navItems.map((item) => {
+                  const isActive = location === item.path;
+                  const Icon = item.icon;
+                  return (
+                    <Link key={item.path} href={item.path}>
+                      <button
+                        className={`group relative px-4 py-2 rounded-xl transition-all duration-300 flex flex-col items-center gap-1 min-w-[80px] ${
+                          isActive
+                            ? 'bg-white/10'
+                            : 'hover:bg-white/5'
+                        }`}
+                      >
+                        <Icon className={`h-6 w-6 ${
+                          isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                        } transition-colors`} />
+                        <span className={`text-xs font-medium ${
+                          isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                        } transition-colors`}>
+                          {item.name}
+                        </span>
+                      </button>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Auth Buttons */}
+              <div className="flex items-center gap-3 pl-4 border-l border-white/20">
+                <Link href="/auth">
+                  <button className="px-5 py-2.5 text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 rounded-full transition-all duration-300">
+                    Sign In
+                  </button>
+                </Link>
+                
+                <Link href="/auth">
+                  <button className="px-6 py-2.5 text-sm font-medium text-white rounded-full transition-all duration-300 bg-primary hover:bg-primary/90 shadow-lg">
+                    Sign Up
+                  </button>
+                </Link>
+              </div>
             </>
           )}
         </div>
