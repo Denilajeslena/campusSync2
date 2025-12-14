@@ -1,6 +1,8 @@
 import { Route } from "wouter";
 import Layout from "@/components/layout/layout";
 import HomePage from "@/pages/home";
+import EventPage from "@/pages/event";  // Import your event page
+import ClubPage from "@/pages/club";    // Import your club page
 
 function App() {
   return (
@@ -11,16 +13,8 @@ function App() {
           <h1 className="text-3xl font-bold">Dashboard</h1>
         </div>
       </Route>
-      <Route path="/events">
-        <div className="container mx-auto px-4 py-8">
-          <h1 className="text-3xl font-bold">Events</h1>
-        </div>
-      </Route>
-      <Route path="/clubs">
-        <div className="container mx-auto px-4 py-8">
-          <h1 className="text-3xl font-bold">Clubs</h1>
-        </div>
-      </Route>
+      <Route path="/events" component={EventPage} />
+      <Route path="/clubs" component={ClubPage} />
     </Layout>
   );
 }
