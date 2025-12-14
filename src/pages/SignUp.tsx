@@ -11,20 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Eye, EyeOff } from "lucide-react";
 
-const departments = [
-	"Computer Science",
-	"ECE",
-	"Mechanical",
-	"Civil",
-	"Biotechnology",
-	"EEE",
-	"Aerospace",
-	"Biomedical",
-    "Agriculture",
-    "Media",
-    "Other"
-];
-const years = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
+
 
 export default function SignUp() {
 	const [name, setName] = useState("");
@@ -33,8 +20,6 @@ export default function SignUp() {
 	const [confirmPassword, setConfirmPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirm, setShowConfirm] = useState(false);
-	const [department, setDepartment] = useState("");
-	const [year, setYear] = useState("");
 	const [errors, setErrors] = useState<{ [k: string]: string }>({});
 
 	const validate = () => {
@@ -45,8 +30,6 @@ export default function SignUp() {
 		if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=[\]{};':\"\\|,.<>/?]).{8,}$/.test(password))
 			errs.password = "Password must be 8+ chars, include upper, lower, symbol";
 		if (password !== confirmPassword) errs.confirm = "Passwords do not match";
-		if (!department) errs.department = "Select department";
-		if (!year) errs.year = "Select year";
 		setErrors(errs);
 		return Object.keys(errs).length === 0;
 	};
@@ -133,32 +116,8 @@ export default function SignUp() {
 								</span>
 								{errors.confirm && <p className="text-red-500 text-xs mt-1">{errors.confirm}</p>}
 							</div>
-							<div>
-								<Select value={department} onValueChange={setDepartment}>
-									<SelectTrigger className="h-12 text-base font-normal bg-white/60 backdrop-blur border-2 border-indigo-100 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-300 transition-all duration-300 shadow-sm">
-										<SelectValue placeholder="Select Department" />
-									</SelectTrigger>
-									<SelectContent>
-										{departments.map(dep => (
-											<SelectItem key={dep} value={dep}>{dep}</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-								{errors.department && <p className="text-red-500 text-xs mt-1">{errors.department}</p>}
-							</div>
-							<div>
-								<Select value={year} onValueChange={setYear}>
-									<SelectTrigger className="h-12 text-base font-normal bg-white/60 backdrop-blur border-2 border-indigo-100 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-300 transition-all duration-300 shadow-sm">
-										<SelectValue placeholder="Select Year" />
-									</SelectTrigger>
-									<SelectContent>
-										{years.map(y => (
-											<SelectItem key={y} value={y}>{y}</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-								{errors.year && <p className="text-red-500 text-xs mt-1">{errors.year}</p>}
-							</div>
+
+
 							<Button
 								type="submit"
 								size="xl"

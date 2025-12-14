@@ -81,15 +81,10 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
             </>
           ) : (
             <>
-              {/* Sign In / Sign Up Buttons */}
+              {/* Sign In Button Only */}
               <Link href="/signin">
-                <button className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors">
-                  Sign In
-                </button>
-              </Link>
-              <Link href="/signup">
                 <button className="px-5 py-2 text-sm font-medium text-white bg-[#5B6FED] hover:bg-[#4A5FDC] rounded-lg transition-colors shadow-sm">
-                  Sign Up
+                  Sign In
                 </button>
               </Link>
             </>

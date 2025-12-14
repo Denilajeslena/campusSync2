@@ -108,11 +108,15 @@ export default function SignIn() {
 							>
 								Sign In as {roles.find((r) => r.id === role)?.label}
 							</Button>
+							<div className="text-center mt-4 text-base text-gray-700">
+								Don't have an account?{' '}
+								<a href="/signup" className="text-indigo-600 hover:underline font-semibold">Sign up</a>
+							</div>
 						</form>
 					</CardContent>
-				</Card>
-			</div>
-			<style>{`
+						</Card>
+					  </div>
+					  <style>{`
 				@keyframes fade-in {
 					from { opacity: 0; }
 					to { opacity: 1; }
