@@ -3,154 +3,245 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CalendarDays, MapPin, ArrowRight, Users } from "lucide-react";
+import { CalendarDays, MapPin, ArrowRight, Users, Sparkles, TrendingUp, Zap } from "lucide-react";
 import { format } from "date-fns";
-
-// Import stock images directly for Hero section
 import heroImg from '@assets/stock_images/college_music_concer_20da0fc7.jpg';
 
 export default function HomePage() {
-  const { events, clubs, login } = useStore();
+  const { events, clubs, login, currentUser } = useStore();
   const [, setLocation] = useLocation();
   const featuredEvents = events.slice(0, 3);
+  const isAuthenticated = currentUser !== null;
 
   const handleSignUp = () => {
-    login('student@college.edu', 'student');
+    setLocation('/auth');
+  };
+
+  const handleDashboard = () => {
     setLocation('/dashboard');
   };
 
   return (
-    <div className="space-y-12 pb-12">
-      {/* Hero Section */}
-      <section className="relative h-[600px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
+    <div className="min-h-screen pb-20 pt-24">
+      {/* Hero Section with Mesh Gradient */}
+      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden -mt-24 pt-24">
+        {/* Animated Mesh Background - Full Coverage */}
+        <div className="absolute inset-0 -top-20 mesh-gradient opacity-50" />
+        
+        {/* Hero Image with Overlay */}
+        <div className="absolute inset-0 -top-20">
           <img 
             src={heroImg} 
             alt="Campus Event" 
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover opacity-20"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-background/30" />
-          <div className="absolute inset-0 bg-primary/20 mix-blend-overlay" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background" />
         </div>
 
-        <div className="relative z-10 container mx-auto px-4 text-center space-y-6 max-w-3xl">
-          <Badge variant="secondary" className="px-4 py-1 text-sm uppercase tracking-wider font-bold shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-700">
-            The Future of Campus Life
-          </Badge>
-          <h1 className="text-5xl md:text-7xl font-bold tracking-tighter text-foreground drop-shadow-xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-100">
-            Connect. Create. <br/>
-            <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">Celebrate.</span>
+        {/* Floating Orbs */}
+        <div className="absolute top-0 left-10 w-72 h-72 bg-primary/30 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/20 rounded-full blur-[120px] animate-pulse delay-700" />
+
+        {/* Content */}
+        <div className="relative z-10 container mx-auto px-4 text-center space-y-8 max-w-4xl">
+          {/* Badge */}
+          <div className="animate-fade-in-up opacity-0 stagger-1">
+            <Badge className="glass-card px-6 py-2 text-sm font-semibold border-primary/30">
+              <Sparkles className="h-4 w-4 mr-2 inline" />
+              The Future of Campus Life
+            </Badge>
+          </div>
+
+          {/* Headline */}
+          <h1 className="text-6xl md:text-8xl font-bold tracking-tight animate-fade-in-up opacity-0 stagger-2">
+            <span className="block mb-2">Connect. Create.</span>
+            <span className="gradient-text block">Celebrate.</span>
           </h1>
-          <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto drop-shadow-sm animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
-            Your central hub for all college clubs, events, and student activities. Never miss out on what's happening.
+
+          {/* Subtitle */}
+          <p className="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto leading-relaxed animate-fade-in-up opacity-0 stagger-3">
+            Your central hub for all college clubs, events, and student activities. 
+            <span className="text-white font-semibold"> Never miss out</span> on what's happening.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-300">
-            <Button 
-              size="xl" 
-              className="shadow-xl shadow-primary/25 h-14 px-8 text-lg"
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4 animate-fade-in-up opacity-0 stagger-4">
+            <button 
               onClick={handleSignUp}
+              className="group relative px-8 py-4 rounded-xl font-semibold text-lg overflow-hidden transition-all duration-300 hover:scale-105 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50"
             >
-              Explore Events
-            </Button>
-            <Button 
-              size="xl" 
-              variant="outline" 
-              className="bg-background/50 backdrop-blur-sm h-14 px-8 text-lg border-primary/20"
+              <span className="relative z-10 flex items-center gap-2">
+                Explore Events
+                <Zap className="h-5 w-5" />
+              </span>
+            </button>
+            
+            <button 
               onClick={handleSignUp}
+              className="glass-card px-8 py-4 rounded-xl font-semibold text-lg border border-white/20 hover:border-white/40 hover:bg-white/10 transition-all duration-300 hover:scale-105"
             >
               Find Clubs
-            </Button>
+            </button>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-8 pt-12 max-w-2xl mx-auto animate-fade-in-up opacity-0 stagger-4">
+            {[
+              { label: 'Active Events', value: '50+' },
+              { label: 'Student Clubs', value: '30+' },
+              { label: 'Members', value: '5K+' }
+            ].map((stat, i) => (
+              <div key={i} className="glass-card rounded-xl p-4 border border-white/10">
+                <div className="text-3xl font-bold gradient-text">{stat.value}</div>
+                <div className="text-sm text-gray-400 mt-1">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Featured Events */}
-      <section className="container mx-auto px-4">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">Trending Events</h2>
-            <p className="text-muted-foreground mt-1">Don't miss the hottest events on campus this week.</p>
+      <section className="relative container mx-auto px-4 py-20">
+        {/* Section Header */}
+        <div className="flex items-center justify-between mb-12">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <TrendingUp className="h-6 w-6 text-primary" />
+              <h2 className="text-4xl font-bold">Trending Events</h2>
+            </div>
+            <p className="text-gray-400 text-lg">Don't miss the hottest events on campus this week</p>
           </div>
-          <Button variant="ghost" className="gap-2" onClick={handleSignUp}>
+          <Button 
+            variant="ghost" 
+            className="gap-2 text-gray-400 hover:text-white border border-white/10 hover:border-white/20" 
+            onClick={handleSignUp}
+          >
             View All <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
 
+        {/* Event Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featuredEvents.map((event) => (
-            <Card key={event.id} className="group overflow-hidden border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5">
-              <div className="relative h-48 overflow-hidden">
-                <img 
-                  src={event.image} 
-                  alt={event.title} 
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute top-4 left-4">
-                  <Badge className="bg-background/80 backdrop-blur-md text-foreground hover:bg-background/90">
-                    {event.category}
-                  </Badge>
-                </div>
-                <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white">
-                  <div className="font-bold text-lg">{format(new Date(event.date), "MMM d, yyyy")}</div>
-                </div>
-              </div>
-              <CardHeader>
-                <CardTitle className="line-clamp-1 text-xl group-hover:text-primary transition-colors">{event.title}</CardTitle>
-                <div className="flex items-center text-sm text-muted-foreground gap-4">
-                  <div className="flex items-center gap-1">
-                    <MapPin className="h-4 w-4" />
-                    {event.location}
+          {featuredEvents.map((event, index) => (
+            <div 
+              key={event.id} 
+              className="group animate-fade-in-up opacity-0"
+              style={{ animationDelay: `${index * 0.1}s`, animationFillMode: 'forwards' }}
+            >
+              <Card className="glass-card overflow-hidden border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] glow-hover h-full flex flex-col">
+                {/* Image */}
+                <div className="relative h-56 overflow-hidden">
+                  <img 
+                    src={event.image} 
+                    alt={event.title} 
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  {/* Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent opacity-60" />
+                  
+                  {/* Category Badge */}
+                  <div className="absolute top-4 left-4">
+                    <Badge className="glass-card border-white/20 backdrop-blur-xl">
+                      {event.category}
+                    </Badge>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Users className="h-4 w-4" />
-                    {event.registered} / {event.capacity}
+
+                  {/* Date Badge */}
+                  <div className="absolute bottom-4 left-4 glass-card px-3 py-2 rounded-lg border border-white/20">
+                    <div className="text-white font-bold text-sm">
+                      {format(new Date(event.date), "MMM d, yyyy")}
+                    </div>
                   </div>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground line-clamp-2 text-sm">
-                  {event.description}
-                </p>
-              </CardContent>
-              <CardFooter>
-                <Button className="w-full group-hover:bg-primary/90" variant="secondary" onClick={handleSignUp}>
-                  Register Now
-                </Button>
-              </CardFooter>
-            </Card>
+
+                {/* Content */}
+                <CardHeader className="flex-1">
+                  <CardTitle className="text-xl group-hover:text-primary transition-colors line-clamp-1">
+                    {event.title}
+                  </CardTitle>
+                  <div className="flex items-center gap-4 text-sm text-gray-400 pt-2">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="h-4 w-4" />
+                      <span className="line-clamp-1">{event.location}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Users className="h-4 w-4" />
+                      <span>{event.registered}/{event.capacity}</span>
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="flex-1">
+                  <p className="text-gray-400 line-clamp-2 text-sm leading-relaxed">
+                    {event.description}
+                  </p>
+                </CardContent>
+
+                {/* Footer */}
+                <CardFooter>
+                  <button 
+                    onClick={handleSignUp}
+                    className="w-full relative group/btn overflow-hidden rounded-lg py-3 font-semibold transition-all duration-300 bg-primary/20 hover:bg-primary text-white"
+                  >
+                    <span className="relative z-10">Register Now</span>
+                  </button>
+                </CardFooter>
+              </Card>
+            </div>
           ))}
         </div>
       </section>
 
       {/* Clubs Preview */}
-      <section className="bg-muted/30 py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12 max-w-2xl mx-auto">
-            <h2 className="text-3xl font-bold tracking-tight mb-4">Join a Community</h2>
-            <p className="text-muted-foreground">
+      <section className="relative py-20">
+        {/* Background Gradient */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent" />
+        
+        <div className="relative container mx-auto px-4">
+          {/* Section Header */}
+          <div className="text-center mb-16 max-w-2xl mx-auto space-y-4">
+            <h2 className="text-4xl md:text-5xl font-bold">
+              Join a <span className="gradient-text">Community</span>
+            </h2>
+            <p className="text-gray-400 text-lg">
               Find your tribe. Whether you're into coding, music, or robotics, there's a club for you.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {clubs.map((club) => (
+          {/* Clubs Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {clubs.map((club, index) => (
               <div 
                 key={club.id} 
-                className="group relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer"
+                className="group relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer animate-fade-in-up opacity-0"
+                style={{ animationDelay: `${index * 0.15}s`, animationFillMode: 'forwards' }}
                 onClick={handleSignUp}
               >
+                {/* Image */}
                 <img 
                   src={club.image} 
                   alt={club.name} 
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-colors" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-6 text-center">
-                  <h3 className="text-2xl font-bold mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">{club.name}</h3>
-                  <p className="opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75 text-sm max-w-xs">
+                
+                {/* Overlay with Gradient */}
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40 group-hover:from-background/95 group-hover:via-background/90 transition-all duration-500" />
+                
+                {/* Glassmorphic Border */}
+                <div className="absolute inset-0 border-2 border-white/10 group-hover:border-primary/50 rounded-2xl transition-colors duration-500" />
+
+                {/* Content */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+                  <h3 className="text-2xl font-bold mb-3 transform group-hover:scale-110 transition-transform duration-500">
+                    {club.name}
+                  </h3>
+                  <p className="text-gray-400 text-sm max-w-xs opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-100">
                     {club.description}
                   </p>
-                  <Badge variant="outline" className="mt-4 border-white text-white opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-150">
+                  <Badge 
+                    variant="outline" 
+                    className="mt-4 border-white/30 glass-card opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-200"
+                  >
                     {club.category}
                   </Badge>
                 </div>
@@ -161,27 +252,56 @@ export default function HomePage() {
       </section>
 
       {/* Call to Action */}
-      <section className="container mx-auto px-4 py-12">
-        <div className="bg-primary rounded-3xl p-8 md:p-12 relative overflow-hidden text-primary-foreground">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full blur-3xl -translate-x-1/3 translate-y-1/3" />
+      <section className="container mx-auto px-4 py-20">
+        <div className="relative glass-card rounded-3xl p-12 md:p-16 overflow-hidden border border-primary/30">
+          {/* Gradient Orbs */}
+          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px]" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/20 rounded-full blur-[120px]" />
           
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-4 text-center md:text-left">
-              <h2 className="text-3xl md:text-4xl font-bold">Ready to get involved?</h2>
-              <p className="text-primary-foreground/80 max-w-lg text-lg">
-                Sign up today to manage your schedule, join exclusive clubs, and get notified about upcoming events.
-              </p>
+          {/* Content - Changes based on authentication */}
+          {isAuthenticated ? (
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="space-y-4 text-center md:text-left max-w-xl">
+                <h2 className="text-4xl md:text-5xl font-bold">
+                  Welcome back, <span className="gradient-text">{currentUser?.name.split(' ')[0]}!</span>
+                </h2>
+                <p className="text-gray-400 text-lg leading-relaxed">
+                  Check out your dashboard to view your registered events, club memberships, and personalized recommendations.
+                </p>
+              </div>
+              
+              <button 
+                onClick={handleDashboard}
+                className="group relative px-10 py-5 rounded-xl font-bold text-lg overflow-hidden transition-all duration-300 hover:scale-105 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  Go to Dashboard
+                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </button>
             </div>
-            <Button 
-              size="xl" 
-              variant="secondary" 
-              className="shadow-xl h-14 px-8 text-lg"
-              onClick={handleSignUp}
-            >
-              Create Account
-            </Button>
-          </div>
+          ) : (
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="space-y-4 text-center md:text-left max-w-xl">
+                <h2 className="text-4xl md:text-5xl font-bold">
+                  Ready to get <span className="gradient-text">involved?</span>
+                </h2>
+                <p className="text-gray-400 text-lg leading-relaxed">
+                  Sign up today to manage your schedule, join exclusive clubs, and get notified about upcoming events.
+                </p>
+              </div>
+              
+              <button 
+                onClick={handleSignUp}
+                className="group relative px-10 py-5 rounded-xl font-bold text-lg overflow-hidden transition-all duration-300 hover:scale-105 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  Create Account
+                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </div>

@@ -164,15 +164,26 @@ CampusSync/
 │   │   └── stock_images/       # Event and club images
 │   ├── components/
 │   │   ├── layout/
-│   │   │   ├── Navbar.tsx      # Main navigation component
-│   │   │   └── Layout.tsx      # Page layout wrapper
-│   │   └── ui/                 # shadcn/ui components
-│   ├── hooks/                  # Custom React hooks
+│   │   │   ├── navbar.tsx      # Main navigation component
+│   │   │   └── layout.tsx      # Page layout wrapper
+│   │   └── ui/              
+│   │       ├── badge.tsx    
+│   │       └── button.tsx   
+│   │       ├── card.tsx     
+│   │       └── form.tsx     
+│   │       ├── input.tsx      
+│   │       └── label.tsx     
+│   │       ├── select.tsx      
+│   │       └── tabs.tsx      
+│   │       ├── toast.tsx      
+│   ├── hooks/                  
+│   │       ├── use-toast.ts      
 │   ├── lib/
 │   │   ├── store.ts            # Zustand state management
 │   │   └── utils.ts            # Utility functions
 │   ├── pages/
 │   │   ├── dashboard/          # Dashboard pages
+│   │   ├── auth.tsx            # Dashboard pages
 │   │   ├── club.tsx            # Club details page
 │   │   ├── event.tsx           # Event details page
 │   │   └── home.tsx            # Landing page
