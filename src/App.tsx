@@ -1,6 +1,8 @@
 import { Route } from "wouter";
 import Layout from "@/components/layout/layout";
 import HomePage from "@/pages/home";
+import SignIn from "./pages/SignIn";
+
 
 function App() {
   return (
