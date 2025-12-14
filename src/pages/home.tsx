@@ -1,5 +1,5 @@
 import { useStore } from "@/lib/store";
-import { Link } from "wouter";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,8 +10,14 @@ import { format } from "date-fns";
 import heroImg from '@assets/stock_images/college_music_concer_20da0fc7.jpg';
 
 export default function HomePage() {
-  const { events, clubs } = useStore();
+  const { events, clubs, login } = useStore();
+  const [, setLocation] = useLocation();
   const featuredEvents = events.slice(0, 3);
+
+  const handleSignUp = () => {
+    login('student@college.edu', 'student');
+    setLocation('/dashboard');
+  };
 
   return (
     <div className="space-y-12 pb-12">
@@ -39,16 +45,21 @@ export default function HomePage() {
             Your central hub for all college clubs, events, and student activities. Never miss out on what's happening.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-in fade-in slide-in-from-bottom-10 duration-700 delay-300">
-            <Link href="/events">
-              <Button size="xl" className="shadow-xl shadow-primary/25 h-14 px-8 text-lg">
-                Explore Events
-              </Button>
-            </Link>
-            <Link href="/clubs">
-              <Button size="xl" variant="outline" className="bg-background/50 backdrop-blur-sm h-14 px-8 text-lg border-primary/20">
-                Find Clubs
-              </Button>
-            </Link>
+            <Button 
+              size="xl" 
+              className="shadow-xl shadow-primary/25 h-14 px-8 text-lg"
+              onClick={handleSignUp}
+            >
+              Explore Events
+            </Button>
+            <Button 
+              size="xl" 
+              variant="outline" 
+              className="bg-background/50 backdrop-blur-sm h-14 px-8 text-lg border-primary/20"
+              onClick={handleSignUp}
+            >
+              Find Clubs
+            </Button>
           </div>
         </div>
       </section>
@@ -60,9 +71,9 @@ export default function HomePage() {
             <h2 className="text-3xl font-bold tracking-tight">Trending Events</h2>
             <p className="text-muted-foreground mt-1">Don't miss the hottest events on campus this week.</p>
           </div>
-          <Link href="/events">
-            <Button variant="ghost" className="gap-2">View All <ArrowRight className="h-4 w-4" /></Button>
-          </Link>
+          <Button variant="ghost" className="gap-2" onClick={handleSignUp}>
+            View All <ArrowRight className="h-4 w-4" />
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -102,7 +113,9 @@ export default function HomePage() {
                 </p>
               </CardContent>
               <CardFooter>
-                <Button className="w-full group-hover:bg-primary/90" variant="secondary">Register Now</Button>
+                <Button className="w-full group-hover:bg-primary/90" variant="secondary" onClick={handleSignUp}>
+                  Register Now
+                </Button>
               </CardFooter>
             </Card>
           ))}
@@ -121,25 +134,27 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {clubs.map((club) => (
-              <Link key={club.id} href={`/clubs/${club.id}`}>
-                <div className="group relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer">
-                  <img 
-                    src={club.image} 
-                    alt={club.name} 
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-colors" />
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-6 text-center">
-                    <h3 className="text-2xl font-bold mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">{club.name}</h3>
-                    <p className="opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75 text-sm max-w-xs">
-                      {club.description}
-                    </p>
-                    <Badge variant="outline" className="mt-4 border-white text-white opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-150">
-                      {club.category}
-                    </Badge>
-                  </div>
+              <div 
+                key={club.id} 
+                className="group relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer"
+                onClick={handleSignUp}
+              >
+                <img 
+                  src={club.image} 
+                  alt={club.name} 
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-colors" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-6 text-center">
+                  <h3 className="text-2xl font-bold mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">{club.name}</h3>
+                  <p className="opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75 text-sm max-w-xs">
+                    {club.description}
+                  </p>
+                  <Badge variant="outline" className="mt-4 border-white text-white opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-150">
+                    {club.category}
+                  </Badge>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </div>
@@ -158,11 +173,14 @@ export default function HomePage() {
                 Sign up today to manage your schedule, join exclusive clubs, and get notified about upcoming events.
               </p>
             </div>
-            <Link href="/auth?mode=signup">
-              <Button size="xl" variant="secondary" className="shadow-xl h-14 px-8 text-lg">
-                Create Account
-              </Button>
-            </Link>
+            <Button 
+              size="xl" 
+              variant="secondary" 
+              className="shadow-xl h-14 px-8 text-lg"
+              onClick={handleSignUp}
+            >
+              Create Account
+            </Button>
           </div>
         </div>
       </section>
