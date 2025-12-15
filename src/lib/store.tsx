@@ -48,6 +48,8 @@ interface AppState {
   users: User[];
   clubs: Club[];
   events: Event[];
+  isLoading: boolean;
+  setLoading: (loading: boolean) => void;
   
   login: (email: string, role: Role) => void;
   logout: () => void;
@@ -152,6 +154,7 @@ export const useStore = create<AppState>()(
       users: MOCK_USERS,
       clubs: MOCK_CLUBS,
       events: MOCK_EVENTS,
+      isLoading: false,
 
       login: (email, role) => {
         const user = get().users.find(u => u.email === email) || {
@@ -175,7 +178,9 @@ export const useStore = create<AppState>()(
               : e
           )
         }));
-      }
+      },
+
+      setLoading: (loading) => set({ isLoading: loading }),
     }),
     {
       name: 'campus-sync-storage',

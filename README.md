@@ -168,22 +168,29 @@ CampusSync/
 │   │   │   └── layout.tsx      # Page layout wrapper
 │   │   └── ui/              
 │   │       ├── badge.tsx    
-│   │       └── button.tsx   
-│   │       ├── card.tsx     
-│   │       └── form.tsx     
+│   │       ├── button.tsx   
+│   │       ├── card.tsx   
+│   │       ├── dialog.tsx   
+│   │       ├── form.tsx     
 │   │       ├── input.tsx      
-│   │       └── label.tsx     
-│   │       ├── select.tsx      
-│   │       └── tabs.tsx      
-│   │       ├── toast.tsx      
+│   │       ├── label.tsx     
+│   │       ├── select.tsx
+│   │       ├── spinner.tsx 
+│   │       ├── tabs.tsx 
+│   │       ├── textarea.tsx   
+│   │       └── toast.tsx
 │   ├── hooks/                  
-│   │       ├── use-toast.ts      
+│   │       └── use-toast.ts
 │   ├── lib/
 │   │   ├── store.ts            # Zustand state management
 │   │   └── utils.ts            # Utility functions
 │   ├── pages/
 │   │   ├── dashboard/          # Dashboard pages
-│   │   ├── auth.tsx            # Dashboard pages
+│   │       ├── admin.tsx            
+│   │       ├── club-admin.tsx            
+│   │       ├── main.tsx            
+│   │       └── student.tsx           
+│   │   ├── auth.tsx            
 │   │   ├── club.tsx            # Club details page
 │   │   ├── event.tsx           # Event details page
 │   │   └── home.tsx            # Landing page
