@@ -49,11 +49,13 @@ interface AppState {
   clubs: Club[];
   events: Event[];
   isLoading: boolean;
-  setLoading: (loading: boolean) => void;
+  isSettingsOpen: boolean; // New State
   
   login: (email: string, role: Role) => void;
   logout: () => void;
   registerEvent: (eventId: string) => void;
+  setLoading: (loading: boolean) => void;
+  setSettingsOpen: (open: boolean) => void; // New Action
 }
 
 const MOCK_USERS: User[] = [
@@ -79,7 +81,7 @@ const MOCK_CLUBS: Club[] = [
     category: 'Cultural', 
     image: concertImg, 
     members: 85,
-    adminId: 'u4' // nonexistent for now
+    adminId: 'u4'
   },
   { 
     id: 'c3', 
@@ -150,11 +152,12 @@ const MOCK_EVENTS: Event[] = [
 export const useStore = create<AppState>()(
   persist(
     (set, get) => ({
-      currentUser: null, // Start logged out
+      currentUser: null,
       users: MOCK_USERS,
       clubs: MOCK_CLUBS,
       events: MOCK_EVENTS,
       isLoading: false,
+      isSettingsOpen: false,
 
       login: (email, role) => {
         const user = get().users.find(u => u.email === email) || {
@@ -181,6 +184,7 @@ export const useStore = create<AppState>()(
       },
 
       setLoading: (loading) => set({ isLoading: loading }),
+      setSettingsOpen: (open) => set({ isSettingsOpen: open }),
     }),
     {
       name: 'campus-sync-storage',
