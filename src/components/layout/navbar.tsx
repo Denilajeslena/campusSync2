@@ -1,4 +1,4 @@
-import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles } from 'lucide-react';
+import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, Trophy, BarChart2 } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { useStore } from '@/lib/store';
 import { useState, useRef, useEffect } from 'react';
@@ -27,6 +27,7 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
   const navItems = isAuthenticated 
     ? [
         { name: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
+        { name: 'Activity', path: '/activities', icon: BarChart2 },
         { name: 'Events', path: '/events', icon: Calendar },
         { name: 'Clubs', path: '/clubs', icon: Users },
       ]
