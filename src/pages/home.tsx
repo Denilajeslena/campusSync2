@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react"; // [1] Import useState & useEffect
 import { useStore } from "@/lib/store";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -6,20 +7,48 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarDays, MapPin, ArrowRight, Users, Sparkles, TrendingUp, Zap } from "lucide-react";
 import { format } from "date-fns";
 import heroImg from '@assets/stock_images/college_music_concer_20da0fc7.jpg';
+import { Spinner } from "@/components/ui/spinner"; // [2] Import your Spinner
 
 export default function HomePage() {
-  const { events, clubs, login, currentUser } = useStore();
+  const { events, clubs, currentUser } = useStore();
   const [, setLocation] = useLocation();
   const featuredEvents = events.slice(0, 3);
   const isAuthenticated = currentUser !== null;
 
-  const handleSignUp = () => {
+  // [3] Local state for loading effects
+  const [isNavigating, setIsNavigating] = useState(false);
+  const [isPageLoading, setIsPageLoading] = useState(true);
+
+  // [4] Simulate initial page data load (gives a "pro" feel)
+  useEffect(() => {
+    const timer = setTimeout(() => setIsPageLoading(false), 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleSignUp = async () => {
+    setIsNavigating(true);
+    // Simulate processing delay so user sees the spinner
+    await new Promise(resolve => setTimeout(resolve, 800));
     setLocation('/auth');
   };
 
-  const handleDashboard = () => {
+  const handleDashboard = async () => {
+    setIsNavigating(true);
+    await new Promise(resolve => setTimeout(resolve, 800));
     setLocation('/dashboard');
   };
+
+  // [5] Show full screen spinner on initial load
+  if (isPageLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Spinner className="h-12 w-12 text-primary" />
+          <p className="text-gray-400 animate-pulse">Loading CampusSync...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen pb-20 pt-24">
@@ -66,18 +95,31 @@ export default function HomePage() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4 animate-fade-in-up opacity-0 stagger-4">
+            
+            {/* [6] Integrated Spinner into the Primary Button */}
             <button 
               onClick={handleSignUp}
-              className="group relative px-8 py-4 rounded-xl font-semibold text-lg overflow-hidden transition-all duration-300 hover:scale-105 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50"
+              disabled={isNavigating} // Disable button while loading
+              className="group relative px-8 py-4 rounded-xl font-semibold text-lg overflow-hidden transition-all duration-300 hover:scale-105 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               <span className="relative z-10 flex items-center gap-2">
-                Explore Events
-                <Zap className="h-5 w-5" />
+                {isNavigating ? (
+                  <>
+                    <Spinner className="h-5 w-5 text-white" />
+                    <span>Processing...</span>
+                  </>
+                ) : (
+                  <>
+                    Explore Events
+                    <Zap className="h-5 w-5" />
+                  </>
+                )}
               </span>
             </button>
             
             <button 
               onClick={handleSignUp}
+              disabled={isNavigating}
               className="glass-card px-8 py-4 rounded-xl font-semibold text-lg border border-white/20 hover:border-white/40 hover:bg-white/10 transition-all duration-300 hover:scale-105"
             >
               Find Clubs
@@ -102,7 +144,6 @@ export default function HomePage() {
 
       {/* Featured Events */}
       <section className="relative container mx-auto px-4 py-20">
-        {/* Section Header */}
         <div className="flex items-center justify-between mb-12">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
@@ -120,7 +161,6 @@ export default function HomePage() {
           </Button>
         </div>
 
-        {/* Event Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {featuredEvents.map((event, index) => (
             <div 
@@ -129,24 +169,18 @@ export default function HomePage() {
               style={{ animationDelay: `${index * 0.1}s`, animationFillMode: 'forwards' }}
             >
               <Card className="glass-card overflow-hidden border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] glow-hover h-full flex flex-col">
-                {/* Image */}
                 <div className="relative h-56 overflow-hidden">
                   <img 
                     src={event.image} 
                     alt={event.title} 
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
-                  {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent opacity-60" />
-                  
-                  {/* Category Badge */}
                   <div className="absolute top-4 left-4">
                     <Badge className="glass-card border-white/20 backdrop-blur-xl">
                       {event.category}
                     </Badge>
                   </div>
-
-                  {/* Date Badge */}
                   <div className="absolute bottom-4 left-4 glass-card px-3 py-2 rounded-lg border border-white/20">
                     <div className="text-white font-bold text-sm">
                       {format(new Date(event.date), "MMM d, yyyy")}
@@ -154,7 +188,6 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Content */}
                 <CardHeader className="flex-1">
                   <CardTitle className="text-xl group-hover:text-primary transition-colors line-clamp-1">
                     {event.title}
@@ -177,10 +210,10 @@ export default function HomePage() {
                   </p>
                 </CardContent>
 
-                {/* Footer */}
                 <CardFooter>
                   <button 
                     onClick={handleSignUp}
+                    disabled={isNavigating}
                     className="w-full relative group/btn overflow-hidden rounded-lg py-3 font-semibold transition-all duration-300 bg-primary/20 hover:bg-primary text-white"
                   >
                     <span className="relative z-10">Register Now</span>
@@ -194,11 +227,8 @@ export default function HomePage() {
 
       {/* Clubs Preview */}
       <section className="relative py-20">
-        {/* Background Gradient */}
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent" />
-        
         <div className="relative container mx-auto px-4">
-          {/* Section Header */}
           <div className="text-center mb-16 max-w-2xl mx-auto space-y-4">
             <h2 className="text-4xl md:text-5xl font-bold">
               Join a <span className="gradient-text">Community</span>
@@ -208,7 +238,6 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Clubs Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {clubs.map((club, index) => (
               <div 
@@ -217,20 +246,13 @@ export default function HomePage() {
                 style={{ animationDelay: `${index * 0.15}s`, animationFillMode: 'forwards' }}
                 onClick={handleSignUp}
               >
-                {/* Image */}
                 <img 
                   src={club.image} 
                   alt={club.name} 
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                
-                {/* Overlay with Gradient */}
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40 group-hover:from-background/95 group-hover:via-background/90 transition-all duration-500" />
-                
-                {/* Glassmorphic Border */}
                 <div className="absolute inset-0 border-2 border-white/10 group-hover:border-primary/50 rounded-2xl transition-colors duration-500" />
-
-                {/* Content */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
                   <h3 className="text-2xl font-bold mb-3 transform group-hover:scale-110 transition-transform duration-500">
                     {club.name}
@@ -254,11 +276,9 @@ export default function HomePage() {
       {/* Call to Action */}
       <section className="container mx-auto px-4 py-20">
         <div className="relative glass-card rounded-3xl p-12 md:p-16 overflow-hidden border border-primary/30">
-          {/* Gradient Orbs */}
           <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-[120px]" />
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary/20 rounded-full blur-[120px]" />
           
-          {/* Content - Changes based on authentication */}
           {isAuthenticated ? (
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="space-y-4 text-center md:text-left max-w-xl">
@@ -272,11 +292,15 @@ export default function HomePage() {
               
               <button 
                 onClick={handleDashboard}
-                className="group relative px-10 py-5 rounded-xl font-bold text-lg overflow-hidden transition-all duration-300 hover:scale-105 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50"
+                disabled={isNavigating}
+                className="group relative px-10 py-5 rounded-xl font-bold text-lg overflow-hidden transition-all duration-300 hover:scale-105 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50 disabled:opacity-70"
               >
                 <span className="relative z-10 flex items-center gap-2">
-                  Go to Dashboard
-                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                  {isNavigating ? (
+                    <>Processing <Spinner className="h-5 w-5 text-white" /></>
+                  ) : (
+                    <>Go to Dashboard <ArrowRight className="h-5 w-5" /></>
+                  )}
                 </span>
               </button>
             </div>
@@ -293,11 +317,15 @@ export default function HomePage() {
               
               <button 
                 onClick={handleSignUp}
-                className="group relative px-10 py-5 rounded-xl font-bold text-lg overflow-hidden transition-all duration-300 hover:scale-105 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50"
+                disabled={isNavigating}
+                className="group relative px-10 py-5 rounded-xl font-bold text-lg overflow-hidden transition-all duration-300 hover:scale-105 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-primary/50 disabled:opacity-70"
               >
                 <span className="relative z-10 flex items-center gap-2">
-                  Create Account
-                  <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                  {isNavigating ? (
+                    <>Creating Account... <Spinner className="h-5 w-5 text-white" /></>
+                  ) : (
+                    <>Create Account <ArrowRight className="h-5 w-5" /></>
+                  )}
                 </span>
               </button>
             </div>
