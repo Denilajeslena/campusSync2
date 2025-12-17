@@ -78,6 +78,7 @@ export default function AuthPage() {
   }
 
   return (
+    <>
     <div className="h-screen flex items-center justify-center bg-background p-4 relative overflow-hidden">
       <Button
         variant="ghost"
@@ -325,5 +326,6 @@ export default function AuthPage() {
         </Tabs>
       </div>
     </div>
+    </>
   );
 }
