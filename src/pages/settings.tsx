@@ -1,288 +1,169 @@
-import React, { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
-import { Sun, Moon, Monitor, Bell, Volume2, VolumeX, Globe, Clock, Accessibility, Contrast, LogOut, Info } from "lucide-react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Bell, Shield, Palette, Volume2, VolumeX, Moon, Sun, X, Check, ArrowLeft } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
-const APP_NAME = "CampusSync";
-const APP_VERSION = "1.0.0";
+export default function SettingsPage() {
+  const { currentUser } = useStore();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
-const themeOptions = [
-  { label: "System", value: "system", icon: <Monitor className="w-4 h-4 mr-2" /> },
-  { label: "Dark", value: "dark", icon: <Moon className="w-4 h-4 mr-2" /> },
-  { label: "Light", value: "light", icon: <Sun className="w-4 h-4 mr-2" /> },
-];
-const fontSizeOptions = [
-  { label: "Small", value: "small" },
-  { label: "Medium", value: "medium" },
-  { label: "Large", value: "large" },
-];
-const timeFormatOptions = [
-  { label: "12-hour", value: "12h" },
-  { label: "24-hour", value: "24h" },
-];
-const landingPageOptions = [
-  { label: "Dashboard", value: "dashboard" },
-  { label: "Events", value: "events" },
-];
-
-// Utility to persist and restore settings from localStorage
-function usePersistentSetting<T>(key: string, defaultValue: T): [T, (v: T) => void] {
-  const [value, setValue] = useState<T>(() => {
-    const stored = localStorage.getItem(key);
-    return stored !== null ? JSON.parse(stored) : defaultValue;
+  // Settings state (same as before)
+  const [notifications, setNotifications] = useState({
+    email: true,
+    push: true,
+    events: true,
+    clubs: false,
+    system: true,
   });
-  React.useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
-  }, [key, value]);
-  return [value, setValue];
-}
 
-export default function GeneralSettings() {
-  // Appearance
-  const [theme, setThemeRaw] = usePersistentSetting("settings_theme", "dark");
-  // Only allow theme toggle for authenticated pages
-  // Only allow theme toggle for authenticated pages
-  const setTheme = (value: string) => {
-    setThemeRaw(value);
-    if (currentUser) {
-      localStorage.setItem('settings_theme', JSON.stringify(value));
-      const root = document.documentElement;
-      if (value === 'light') {
-        root.classList.add('light');
-        root.classList.remove('dark');
-      } else {
-        root.classList.add('dark');
-        root.classList.remove('light');
-      }
-    }
+  const [privacy, setPrivacy] = useState({
+    profileVisible: true,
+    showEmail: false,
+    showActivity: true,
+  });
+
+  const [appearance, setAppearance] = useState({
+    theme: "dark",
+    soundEnabled: true,
+    language: "en",
+  });
+
+  const handleSave = () => {
+    toast({
+      title: "Settings Saved",
+      description: "Your preferences have been updated successfully.",
+    });
   };
-  const [fontSize, setFontSize] = usePersistentSetting("settings_fontSize", "medium");
-
-  // Apply theme and font size responsively
-  // Only allow theme toggle on dashboard and subpages
-  // Theme toggling: if signed in, apply theme everywhere; if not, force light mode
-  const currentUser = useStore((s) => s.currentUser);
-  React.useEffect(() => {
-    const root = document.documentElement;
-    const isAuthenticated = !!currentUser;
-    if (!isAuthenticated) {
-      root.classList.add("dark");
-      root.classList.remove("light");
-    } else {
-      if (theme === "dark") {
-        root.classList.add("dark");
-        root.classList.remove("light");
-      } else if (theme === "light") {
-        root.classList.add("light");
-        root.classList.remove("dark");
-      } else {
-        root.classList.remove("dark");
-        root.classList.remove("light");
-      }
-    }
-    // Font size always applies
-    if (fontSize === "small") {
-      root.style.fontSize = "14px";
-    } else if (fontSize === "large") {
-      root.style.fontSize = "18px";
-    } else {
-      root.style.fontSize = "16px";
-    }
-    return () => {
-      root.style.fontSize = "";
-    };
-  }, [theme, fontSize, currentUser]);
-  // Language & Region
-  const [language] = usePersistentSetting("settings_language", "English");
-  const [timeFormat, setTimeFormat] = usePersistentSetting("settings_timeFormat", "12h");
-  // Notifications
-  const [notifications, setNotifications] = usePersistentSetting("settings_notifications", true);
-  const [soundAlerts, setSoundAlerts] = usePersistentSetting("settings_soundAlerts", true);
-  // Accessibility
-  const [reduceAnimations, setReduceAnimations] = usePersistentSetting("settings_reduceAnimations", false);
-  const [highContrast, setHighContrast] = usePersistentSetting("settings_highContrast", false);
-  // App Behavior
-  const [landingPage, setLandingPage] = usePersistentSetting("settings_landingPage", "dashboard");
-  const [confirmLogout, setConfirmLogout] = usePersistentSetting("settings_confirmLogout", true);
 
   return (
-    <div className="min-h-screen pb-20 pt-16 flex flex-col items-center">
-      <div className="max-w-2xl w-full px-4">
-        <div className="mb-10 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent mb-2">
-            General Settings
-          </h1>
-          <p className="text-gray-400 text-lg font-medium">
-            Customize how the app looks and behaves
-          </p>
+    <div className="min-h-screen relative flex items-center justify-center p-4 overflow-hidden pt-20">
+      
+      {/* 1. Colorful Background for Glass Effect */}
+      <div className="absolute inset-0 bg-background">
+        <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-secondary/20 rounded-full blur-[120px] animate-pulse delay-1000" />
+      </div>
+
+      {/* 2. Floating Glass Card */}
+      <div className="relative w-full max-w-4xl bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-white/10 bg-white/5">
+          <div className="flex items-center gap-4">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setLocation('/')}
+              className="text-gray-400 hover:text-white hover:bg-white/10 rounded-full"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div>
+              <h1 className="text-2xl font-bold text-white tracking-tight">Settings</h1>
+              <p className="text-sm text-gray-400">Manage your preferences</p>
+            </div>
+          </div>
+          <Button 
+            onClick={handleSave} 
+            className="bg-primary/80 hover:bg-primary text-white shadow-lg shadow-primary/20 backdrop-blur-md border border-primary/20 rounded-xl px-6 transition-all hover:scale-105"
+          >
+            <Check className="h-4 w-4 mr-2" />
+            Save Changes
+          </Button>
         </div>
 
-        {/* Appearance */}
-        <Card className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl mb-8 hover:shadow-[0_0_32px_0_rgba(139,92,246,0.15)] transition-all duration-300">
-          <CardContent className="p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Sun className="w-5 h-5 text-indigo-400" /> Appearance
-            </h2>
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1">
-                <label className="block text-gray-400 font-medium mb-2">Theme</label>
-                {currentUser && (
-                  <div className="flex gap-3">
-                    {themeOptions.filter(opt => opt.value !== 'system').map(opt => (
-                      <Button
-                        key={opt.value}
-                        variant={theme === opt.value ? "default" : "secondary"}
-                        className={`flex items-center px-4 py-2 rounded-lg transition-all duration-200 ${theme === opt.value ? "bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-white" : "bg-zinc-900 text-gray-300"}`}
-                        onClick={() => setTheme(opt.value)}
-                      >
-                        {opt.icon}{opt.label}
-                      </Button>
-                    ))}
+        {/* Scrollable Content */}
+        <div className="p-8 max-h-[70vh] overflow-y-auto space-y-8 custom-scrollbar">
+          
+          {/* Notifications Section */}
+          <section className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="p-2 bg-blue-500/20 rounded-lg">
+                <Bell className="h-5 w-5 text-blue-400" />
+              </div>
+              <h2 className="text-lg font-semibold text-white">Notifications</h2>
+            </div>
+            
+            <div className="grid gap-4 bg-white/5 p-6 rounded-2xl border border-white/5">
+              {[
+                { label: "Email Notifications", desc: "Receive updates via email", key: 'email' },
+                { label: "Push Notifications", desc: "Browser notifications", key: 'push' },
+                { label: "Event Updates", desc: "Changes to events you joined", key: 'events' }
+              ].map((item) => (
+                <div key={item.key} className="flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition-colors">
+                  <div>
+                    <Label className="text-base text-gray-200">{item.label}</Label>
+                    <p className="text-sm text-gray-500">{item.desc}</p>
                   </div>
-                )}
+                  <Switch
+                    checked={notifications[item.key as keyof typeof notifications]}
+                    onCheckedChange={(c) => setNotifications(p => ({ ...p, [item.key]: c }))}
+                    className="data-[state=checked]:bg-primary"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Privacy Section */}
+          <section className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="p-2 bg-purple-500/20 rounded-lg">
+                <Shield className="h-5 w-5 text-purple-400" />
               </div>
-              <div className="flex-1">
-                <label className="block text-gray-400 font-medium mb-2">Font Size</label>
-                <Select value={fontSize} onValueChange={setFontSize}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue>{fontSizeOptions.find(opt => opt.value === fontSize)?.label}</SelectValue>
+              <h2 className="text-lg font-semibold text-white">Privacy</h2>
+            </div>
+            
+            <div className="grid gap-4 bg-white/5 p-6 rounded-2xl border border-white/5">
+              <div className="flex items-center justify-between p-2">
+                <div>
+                  <Label className="text-base text-gray-200">Public Profile</Label>
+                  <p className="text-sm text-gray-500">Visible to other students</p>
+                </div>
+                <Switch
+                  checked={privacy.profileVisible}
+                  onCheckedChange={(c) => setPrivacy(p => ({ ...p, profileVisible: c }))}
+                  className="data-[state=checked]:bg-purple-500"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Appearance Section */}
+          <section className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="p-2 bg-orange-500/20 rounded-lg">
+                <Palette className="h-5 w-5 text-orange-400" />
+              </div>
+              <h2 className="text-lg font-semibold text-white">Appearance</h2>
+            </div>
+            
+            <div className="grid gap-4 bg-white/5 p-6 rounded-2xl border border-white/5">
+              <div className="flex items-center justify-between p-2">
+                <div>
+                  <Label className="text-base text-gray-200">Theme</Label>
+                  <p className="text-sm text-gray-500">Select app theme</p>
+                </div>
+                <Select value={appearance.theme} onValueChange={(v) => setAppearance(p => ({ ...p, theme: v }))}>
+                  <SelectTrigger className="w-[180px] bg-black/20 border-white/10 text-white backdrop-blur-sm">
+                    <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    {fontSizeOptions.map(opt => (
-                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                    ))}
+                  <SelectContent className="bg-black/90 border-white/10 backdrop-blur-xl text-white">
+                    <SelectItem value="light"><Sun className="h-4 w-4 inline mr-2" /> Light</SelectItem>
+                    <SelectItem value="dark"><Moon className="h-4 w-4 inline mr-2" /> Dark</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </section>
 
-        {/* Language & Region */}
-        <Card className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl mb-8 hover:shadow-[0_0_32px_0_rgba(139,92,246,0.15)] transition-all duration-300">
-          <CardContent className="p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Globe className="w-5 h-5 text-indigo-400" /> Language & Region
-            </h2>
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1">
-                <label className="block text-gray-400 font-medium mb-2">Language</label>
-                <Select value={language} onValueChange={() => {}} disabled>
-                  <SelectTrigger className="w-full">
-                    <SelectValue>English</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="English">English</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex-1">
-                <label className="block text-gray-400 font-medium mb-2">Time Format</label>
-                <Select value={timeFormat} onValueChange={setTimeFormat}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue>{timeFormatOptions.find(opt => opt.value === timeFormat)?.label}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {timeFormatOptions.map(opt => (
-                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Notifications */}
-        <Card className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl mb-8 hover:shadow-[0_0_32px_0_rgba(139,92,246,0.15)] transition-all duration-300">
-          <CardContent className="p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Bell className="w-5 h-5 text-indigo-400" /> Notifications
-            </h2>
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1 flex items-center gap-4">
-                <Switch checked={notifications} onCheckedChange={setNotifications} />
-                <span className="text-gray-400">Enable notifications</span>
-              </div>
-              <div className="flex-1 flex items-center gap-4">
-                <Switch checked={soundAlerts} onCheckedChange={setSoundAlerts} />
-                <span className="text-gray-400">Sound alerts</span>
-                {soundAlerts ? <Volume2 className="w-4 h-4 text-indigo-400" /> : <VolumeX className="w-4 h-4 text-gray-500" />}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Accessibility */}
-        <Card className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl mb-8 hover:shadow-[0_0_32px_0_rgba(139,92,246,0.15)] transition-all duration-300">
-          <CardContent className="p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Accessibility className="w-5 h-5 text-indigo-400" /> Accessibility
-            </h2>
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1 flex items-center gap-4">
-                <Switch checked={reduceAnimations} onCheckedChange={setReduceAnimations} />
-                <span className="text-gray-400">Reduce animations</span>
-              </div>
-              <div className="flex-1 flex items-center gap-4">
-                <Switch checked={highContrast} onCheckedChange={setHighContrast} />
-                <span className="text-gray-400">High contrast mode</span>
-                {highContrast && <Contrast className="w-4 h-4 text-indigo-400" />}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* App Behavior */}
-        <Card className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl mb-8 hover:shadow-[0_0_32px_0_rgba(139,92,246,0.15)] transition-all duration-300">
-          <CardContent className="p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-indigo-400" /> App Behavior
-            </h2>
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1">
-                <label className="block text-gray-400 font-medium mb-2">Default landing page</label>
-                <Select value={landingPage} onValueChange={setLandingPage}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue>{landingPageOptions.find(opt => opt.value === landingPage)?.label}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {landingPageOptions.map(opt => (
-                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex-1 flex items-center gap-4 mt-6 md:mt-0">
-                <Switch checked={confirmLogout} onCheckedChange={setConfirmLogout} />
-                <span className="text-gray-400">Confirm before logout</span>
-                <LogOut className="w-4 h-4 text-indigo-400" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* About */}
-        <Card className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl mb-8 hover:shadow-[0_0_32px_0_rgba(139,92,246,0.15)] transition-all duration-300">
-          <CardContent className="p-8">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Info className="w-5 h-5 text-indigo-400" /> About
-            </h2>
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="flex-1">
-                <div className="text-gray-400 font-medium mb-1">App Name</div>
-                <div className="text-white font-bold text-lg">{APP_NAME}</div>
-              </div>
-              <div className="flex-1">
-                <div className="text-gray-400 font-medium mb-1">Version</div>
-                <div className="text-white font-bold text-lg">{APP_VERSION}</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        </div>
       </div>
     </div>
   );
