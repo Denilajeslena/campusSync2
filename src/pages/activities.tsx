@@ -1,10 +1,10 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays, CheckCircle2, XCircle, Clock } from "lucide-react";
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { X } from "lucide-react";
 // Modal component for details
-function ActivityModal({ activity, onClose }: { activity: any; onClose: () => void }) {
+function ActivityModal({ activity, onClose }: { activity: { id: number; eventName: string; clubName: string; date: string; status: "present" | "absent" | "pending"; image: string; description: string }; onClose: () => void }) {
   if (!activity) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
