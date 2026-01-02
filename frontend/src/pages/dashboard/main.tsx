@@ -25,6 +25,7 @@ export default function UnifiedDashboard() {
   }, [activeTab]);
 
   if (!currentUser) {
+    // Only show this if user manually navigates to /dashboard unauthenticated
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <h1 className="text-2xl font-bold">Access Denied</h1>

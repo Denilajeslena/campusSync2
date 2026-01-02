@@ -15,11 +15,7 @@ export default function Layout({ children }: LayoutProps) {
   const isLoading = useStore((state) => state.isLoading);
   const setLoading = useStore((state) => state.setLoading);
   
-  useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 500); // Simulate loading time
-    return () => clearTimeout(timer);
-  }, [location, setLoading]);
+  // Remove auto-loading on mount/location change for clean routing
   
   // Hide navbar on auth page
   const showNavbar = location !== '/auth';

@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useEffect } from 'react';
+import { useAuthStore } from '@/lib/store';
+
 
 // Import stock images
 import hackathonImg from '@assets/stock_images/college_students_hac_e706212a.jpg';
@@ -152,7 +155,7 @@ const MOCK_EVENTS: Event[] = [
 export const useStore = create<AppState>()(
   persist(
     (set, get) => ({
-      currentUser: null,
+      currentUser: null, // isAuthenticated is always false by default
       users: MOCK_USERS,
       clubs: MOCK_CLUBS,
       events: MOCK_EVENTS,

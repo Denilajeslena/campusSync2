@@ -13,12 +13,24 @@ export default function HomePage() {
   const { events, clubs, currentUser } = useStore();
   const [, setLocation] = useLocation();
   const featuredEvents = events.slice(0, 3);
+  // isAuthenticated is always false by default until user signs in
   const isAuthenticated = currentUser !== null;
 
   // [3] Local state for loading effects
   const [isNavigating, setIsNavigating] = useState(false);
   const [isPageLoading, setIsPageLoading] = useState(true);
 
+  // Test backend connection on mount
+  useEffect(() => {
+    fetch('http://localhost:3001/')
+      .then(res => res.text())
+      .then(data => {
+        console.log('Backend response:', data);
+      })
+      .catch(err => {
+        console.error('Backend connection error:', err);
+      });
+  }, []);
   // [4] Simulate initial page data load (gives a "pro" feel)
   useEffect(() => {
     const timer = setTimeout(() => setIsPageLoading(false), 800);
@@ -32,7 +44,9 @@ export default function HomePage() {
     setLocation('/auth');
   };
 
+  // Only allow dashboard navigation if authenticated
   const handleDashboard = async () => {
+    if (!isAuthenticated) return;
     setIsNavigating(true);
     await new Promise(resolve => setTimeout(resolve, 800));
     setLocation('/dashboard');
