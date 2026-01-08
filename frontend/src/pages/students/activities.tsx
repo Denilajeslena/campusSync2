@@ -1,14 +1,18 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CalendarDays, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { CalendarDays, CheckCircle2, XCircle, Clock, X } from "lucide-react";
 import { useState, useMemo } from "react";
-import { X } from "lucide-react";
+import hackathonImg from "@/assets/stock_images/college_students_hac_e706212a.jpg";
+import concertImg from "@/assets/stock_images/college_music_concer_20da0fc7.jpg";
+import bloodDonationImg from "@/assets/stock_images/bloodDonation.jpg";
+import natureImg from "@/assets/stock_images/nature.jpg";
+
 // Modal component for details
-function ActivityModal({ activity, onClose }: { activity: { id: number; eventName: string; clubName: string; date: string; status: "present" | "absent" | "pending"; image: string; description: string }; onClose: () => void }) {
+function ActivityModal({ activity, onClose }: { activity: any; onClose: () => void }) {
   if (!activity) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-zinc-950 rounded-2xl shadow-2xl max-w-md w-full p-6 relative border border-white/10 animate-fade-in-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="bg-zinc-950 rounded-2xl shadow-2xl max-w-md w-full p-6 relative border border-white/10">
         <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
           <X className="w-6 h-6" />
         </button>
@@ -17,14 +21,6 @@ function ActivityModal({ activity, onClose }: { activity: { id: number; eventNam
             src={activity.image}
             alt={activity.eventName}
             className="object-cover object-center w-full h-full"
-            style={{
-              objectFit: 'cover',
-              objectPosition: activity.clubName === 'NSS' ? 'center 30%' : 'center',
-              width: '100%',
-              height: '100%',
-              aspectRatio: '16/9',
-              maxHeight: '192px',
-            }}
           />
         </div>
         <h2 className="text-2xl font-bold text-white mb-2">{activity.eventName}</h2>
@@ -37,21 +33,13 @@ function ActivityModal({ activity, onClose }: { activity: { id: number; eventNam
           {statusMap[activity.status].icon}
           {statusMap[activity.status].label}
         </Badge>
-        <div className="text-gray-300 text-base mt-2 animate-fade-in-up">
+        <div className="text-gray-300 text-base mt-2">
           {activity.description}
         </div>
       </div>
     </div>
   );
 }
-import hackathonImg from "@/assets/stock_images/college_students_hac_e706212a.jpg";
-import concertImg from "@/assets/stock_images/college_music_concer_20da0fc7.jpg";
-import roboticsImg from "@/assets/stock_images/robotics_club_studen_5b48a21d.jpg";
-import campusImg from "@/assets/stock_images/university_campus_bu_9aae28f3.jpg";
-import bloodDonationImg from "@/assets/stock_images/bloodDonation.jpg";
-import natureImg from "@/assets/stock_images/nature.jpg";
-
-// Dummy data for activities with images, new clubs, and descriptions
 const activities = [
   {
     id: 1,
@@ -141,21 +129,21 @@ export default function Activities() {
     <div className="min-h-screen pb-20 pt-16 relative overflow-x-hidden">
       {/* Animated gradient background mesh */}
       <div className="pointer-events-none select-none absolute inset-0 -z-10">
-        <div className="absolute left-1/2 top-0 w-[600px] h-[600px] -translate-x-1/2 blur-3xl opacity-40 animate-pulse-slow bg-gradient-to-br from-purple-700 via-indigo-600 to-blue-500 rounded-full" />
-        <div className="absolute right-0 bottom-0 w-[400px] h-[400px] blur-2xl opacity-30 animate-pulse bg-gradient-to-tr from-blue-500 via-indigo-400 to-purple-500 rounded-full" />
+        <div className="absolute left-1/2 top-0 w-[600px] h-[600px] -translate-x-1/2 blur-3xl opacity-40 bg-gradient-to-br from-purple-700 via-indigo-600 to-blue-500 rounded-full" />
+        <div className="absolute right-0 bottom-0 w-[400px] h-[400px] blur-2xl opacity-30 bg-gradient-to-tr from-blue-500 via-indigo-400 to-purple-500 rounded-full" />
       </div>
       <div className="max-w-3xl mx-auto px-4">
         <div className="mb-10 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent mb-2 animate-fade-in">
+          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent mb-2">
             My Activities
           </h1>
-          <p className="text-gray-400 text-lg font-medium animate-fade-in delay-100">
+          <p className="text-gray-400 text-lg font-medium">
             Registered events and attendance status
           </p>
         </div>
 
         {/* Controls: Search, Filter, Sort */}
-        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-8 animate-fade-in-up">
+        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-8">
           <input
             type="text"
             placeholder="Search by event or club..."
@@ -185,7 +173,7 @@ export default function Activities() {
 
         <div className="space-y-8">
           {filteredActivities.length === 0 && (
-            <div className="text-center text-gray-500 py-12 animate-fade-in-up">No activities found.</div>
+            <div className="text-center text-gray-500 py-12">No activities found.</div>
           )}
           {filteredActivities.map((activity, idx) => {
             const status = statusMap[activity.status];
@@ -193,16 +181,7 @@ export default function Activities() {
               <Card
                 key={activity.id}
                 onClick={() => setModalActivity(activity)}
-                className={
-                  `cursor-pointer rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl transition-all duration-300 group overflow-hidden
-                  hover:shadow-[0_0_32px_0_rgba(139,92,246,0.25)] hover:border-indigo-400/40
-                  hover:scale-[1.025] hover:-translate-y-1
-                  active:shadow-[0_0_40px_0_rgba(139,92,246,0.35)] active:scale-[0.98] active:border-indigo-400/60
-                  touch-manipulation
-                  animate-fade-in-up` +
-                  ` delay-${idx * 100}`
-                }
-                style={{ animationDelay: `${idx * 100}ms` }}
+                className="cursor-pointer rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl transition-all duration-300 group overflow-hidden hover:shadow-[0_0_32px_0_rgba(139,92,246,0.25)] hover:border-indigo-400/40 hover:scale-[1.025] hover:-translate-y-1"
                 tabIndex={0}
                 aria-label={`View details for ${activity.eventName}`}
               >
@@ -211,18 +190,8 @@ export default function Activities() {
                     <img
                       src={activity.image}
                       alt={activity.eventName}
-                      className="object-cover object-center w-full h-full rounded-t-xl md:rounded-l-xl md:rounded-t-none scale-100 group-hover:scale-105 group-active:scale-110 transition-transform duration-500"
-                      style={{
-                        objectFit: 'cover',
-                        objectPosition: activity.clubName === 'NSS' ? 'center 30%' : 'center',
-                        width: '100%',
-                        height: '100%',
-                        aspectRatio: '16/9',
-                        maxHeight: '180px',
-                      }}
+                      className="object-cover object-center w-full h-full rounded-t-xl md:rounded-l-xl md:rounded-t-none"
                     />
-                    {/* Subtle overlay for image aesthetic */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                   </div>
                   <CardContent className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 w-full">
                     <div className="flex-1 min-w-0">

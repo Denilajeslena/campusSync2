@@ -12,7 +12,7 @@ import { Spinner } from "@/components/ui/spinner"; // [2] Import your Spinner
 export default function HomePage() {
   const { events, clubs, currentUser } = useStore();
   const [, setLocation] = useLocation();
-  const featuredEvents = events.slice(0, 3);
+  const featuredEvents = events.slice(0, 6);
   // isAuthenticated is always false by default until user signs in
   const isAuthenticated = currentUser !== null;
 
@@ -143,9 +143,9 @@ export default function HomePage() {
           {/* Stats */}
           <div className="grid grid-cols-3 gap-8 pt-12 max-w-2xl mx-auto animate-fade-in-up opacity-0 stagger-4">
             {[
-              { label: 'Active Events', value: '50+' },
-              { label: 'Student Clubs', value: '30+' },
-              { label: 'Members', value: '5K+' }
+              { label: 'Active Events', value: `${events.filter(e => e.status === 'upcoming').length}+` },
+              { label: 'Student Clubs', value: `${clubs.length}+` },
+              { label: 'Members', value: `${clubs.reduce((sum, club) => sum + club.members, 0).toLocaleString()}+` }
             ].map((stat, i) => (
               <div key={i} className="glass-card rounded-xl p-4 border border-white/10">
                 <div className="text-3xl font-bold gradient-text">{stat.value}</div>

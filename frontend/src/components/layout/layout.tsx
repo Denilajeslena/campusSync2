@@ -1,8 +1,7 @@
-import Navbar from './navbar';
-import { useStore } from '@/lib/store';
-import { useLocation } from 'wouter';
-import { Spinner } from '@/components/ui/spinner';
-import { useEffect } from 'react';
+import Navbar from "./navbar";
+import { useStore } from "@/lib/store";
+import { useLocation } from "wouter";
+import { Spinner } from "@/components/ui/spinner";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -10,28 +9,22 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const currentUser = useStore((state) => state.currentUser);
-  const isAuthenticated = currentUser !== null;
-  const [location] = useLocation();
   const isLoading = useStore((state) => state.isLoading);
-  const setLoading = useStore((state) => state.setLoading);
-  
-  // Remove auto-loading on mount/location change for clean routing
-  
-  // Hide navbar on auth page
-  const showNavbar = location !== '/auth';
-  
-  // No top padding for home page (hero handles it), add padding for other pages
-  const isHomePage = location === '/';
+  const isAuthenticated = currentUser !== null;
+
+  const [location] = useLocation();
+
+  // Hide navbar only on auth page
+  const showNavbar = location !== "/auth";
+
+  // Home page controls its own spacing
+  const isHomePage = location === "/";
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       {showNavbar && <Navbar isAuthenticated={isAuthenticated} />}
+
       <main className={showNavbar && !isHomePage ? "pt-24" : ""}>
-        {isLoading && !isHomePage && (
-          <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
-            <Spinner className="size-8" />
-          </div>
-        )}
         {children}
       </main>
     </div>
