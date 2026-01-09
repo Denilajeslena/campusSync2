@@ -1,0 +1,397 @@
+import { useStore } from "@/lib/store";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from "@/components/ui/card";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useLocation } from "wouter";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Lock,
+  Mail,
+  User,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+} from "lucide-react";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { useState } from "react";
+
+/* =======================
+   SCHEMAS
+======================= */
+
+const authSchema = z.object({
+  email: z.string().email({ message: "Invalid email" }),
+  password: z.string().min(6, { message: "Min 6 characters" }),
+  role: z.enum(["student", "club_admin", "super_admin"]),
+});
+
+const registerSchema = z
+  .object({
+    name: z.string().min(2),
+    email: z.string().email(),
+    password: z.string().min(6),
+    confirmPassword: z.string().min(6),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
+/* =======================
+   COMPONENT
+======================= */
+
+export default function AuthPage() {
+  const [, setLocation] = useLocation();
+  const { login } = useStore();
+  const { toast } = useToast();
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const loginForm = useForm<z.infer<typeof authSchema>>({
+    resolver: zodResolver(authSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      role: "student",
+    },
+  });
+
+  const registerForm = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  /* =======================
+     LOGIN HANDLER
+  ======================= */
+
+  function onLoginSubmit(values: z.infer<typeof authSchema>) {
+    setTimeout(() => {
+      login(values.email, values.role);
+
+      toast({
+        title: "Welcome back!",
+        description: "You have successfully logged in.",
+      });
+
+      if (values.role === "club_admin") {
+        setLocation("/club-admin/dashboard");
+      } else if (values.role === "super_admin") {
+        setLocation("/super-admin/dashboard");
+      } else {
+        setLocation("/dashboard");
+      }
+    }, 600);
+  }
+
+  /* =======================
+     REGISTER HANDLER
+  ======================= */
+
+  function onRegisterSubmit(values: z.infer<typeof registerSchema>) {
+    setTimeout(() => {
+      login(values.email, "student");
+
+      toast({
+        title: "Account Created!",
+        description: "Welcome to CampusSync!",
+      });
+
+      setLocation("/dashboard");
+    }, 600);
+  }
+
+  /* =======================
+     UI
+  ======================= */
+
+  return (
+    <div className="h-screen flex items-center justify-center bg-background p-4 relative overflow-hidden">
+      {/* Back Button */}
+      <Button
+        variant="ghost"
+        className="fixed top-6 left-6 z-20 gap-2 text-gray-400 hover:text-white"
+        onClick={() => setLocation("/")}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Home
+      </Button>
+
+      {/* Mesh Gradient */}
+      <div className="absolute inset-0 mesh-gradient opacity-30" />
+
+      {/* Glow Orbs */}
+      <div className="absolute top-[-10%] right-[-5%] w-[520px] h-[520px] bg-primary/20 rounded-full blur-[140px] animate-pulse pointer-events-none" />
+      <div className="absolute bottom-[-10%] left-[-5%] w-[520px] h-[520px] bg-secondary/20 rounded-full blur-[140px] animate-pulse pointer-events-none" />
+
+      {/* Main Card */}
+      <div className="relative z-10 w-full max-w-md space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <div className="inline-flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-white font-bold text-2xl shadow-2xl mb-3">
+            CS
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-white">
+            Welcome to CampusSync
+          </h1>
+          <p className="text-gray-400">
+            Your gateway to campus life and events.
+          </p>
+        </div>
+
+        <Tabs defaultValue="login">
+          <TabsList className="grid w-full grid-cols-2 mb-4 glass-card border-white/10">
+            <TabsTrigger value="login">Login</TabsTrigger>
+            <TabsTrigger value="register">Register</TabsTrigger>
+          </TabsList>
+
+          {/* ================= LOGIN ================= */}
+          <TabsContent value="login">
+            <Card className="glass-card border-white/10 shadow-2xl">
+              <CardHeader>
+                <CardTitle>Sign In</CardTitle>
+                <CardDescription>
+                  Enter your credentials to continue
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="space-y-3">
+                <Form {...loginForm}>
+                  <form
+                    onSubmit={loginForm.handleSubmit(onLoginSubmit)}
+                    className="space-y-3"
+                  >
+                    <FormField
+                      control={loginForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Mail className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                              <Input
+                                {...field}
+                                className="pl-9 bg-white/5 border-white/10"
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={loginForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Password</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Lock className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                              <Input
+                                type={showPassword ? "text" : "password"}
+                                {...field}
+                                className="pl-9 pr-10 bg-white/5 border-white/10"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setShowPassword(!showPassword)
+                                }
+                                className="absolute right-3 top-2.5 text-gray-400 hover:text-white"
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4" />
+                                ) : (
+                                  <Eye className="h-4 w-4" />
+                                )}
+                              </button>
+                            </div>
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <Button type="submit" className="w-full">
+                      Sign In <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+
+              {/* Demo Accounts */}
+              <CardFooter className="flex flex-col gap-3">
+                <p className="text-xs text-gray-400 text-center">
+                  Demo Accounts
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      loginForm.setValue(
+                        "email",
+                        "student@karunya.edu.in"
+                      );
+                      loginForm.setValue("password", "password");
+                      loginForm.setValue("role", "student");
+                    }}
+                  >
+                    Student
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      loginForm.setValue(
+                        "email",
+                        "club@karunya.edu.in"
+                      );
+                      loginForm.setValue("password", "password");
+                      loginForm.setValue("role", "club_admin");
+                    }}
+                  >
+                    Club Admin
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      loginForm.setValue(
+                        "email",
+                        "admin@karunya.edu.in"
+                      );
+                      loginForm.setValue("password", "password");
+                      loginForm.setValue("role", "super_admin");
+                    }}
+                  >
+                    Super Admin
+                  </Button>
+                </div>
+              </CardFooter>
+            </Card>
+          </TabsContent>
+
+          {/* ================= REGISTER ================= */}
+          <TabsContent value="register">
+            <Card className="glass-card border-white/10 shadow-2xl">
+              <CardHeader>
+                <CardTitle>Create Account</CardTitle>
+                <CardDescription>
+                  Join CampusSync today
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent>
+                <Form {...registerForm}>
+                  <form
+                    onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
+                    className="space-y-3"
+                  >
+                    <FormField
+                      control={registerForm.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Name</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={registerForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                            <Input {...field} />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={registerForm.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Password</FormLabel>
+                          <FormControl>
+                            <Input
+                              type={showRegPassword ? "text" : "password"}
+                              {...field}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={registerForm.control}
+                      name="confirmPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Confirm Password</FormLabel>
+                          <FormControl>
+                            <Input
+                              type={
+                                showConfirmPassword
+                                  ? "text"
+                                  : "password"
+                              }
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <Button type="submit" className="w-full">
+                      Create Account
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
