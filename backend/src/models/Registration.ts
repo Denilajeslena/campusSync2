@@ -1,22 +1,47 @@
-import { Schema, model, Types } from "mongoose";
+import mongoose, { Schema, Document } from "mongoose";
 
-const RegistrationSchema = new Schema(
+export interface IRegistration extends Document {
+  student: mongoose.Types.ObjectId;
+  event: mongoose.Types.ObjectId;
+  status: "pending" | "approved" | "rejected";
+  attendance: "pending" | "present" | "absent";
+  qrCode?: string;
+}
+
+const RegistrationSchema = new Schema<IRegistration>(
   {
-    userId: {
-      type: Types.ObjectId,
+    student: {
+      type: Schema.Types.ObjectId,
       ref: "User",
-      required: true
+      required: true,
     },
-    eventId: {
-      type: Types.ObjectId,
+    event: {
+      type: Schema.Types.ObjectId,
       ref: "Event",
-      required: true
-    }
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
+    },
+    attendance: {
+      type: String,
+      enum: ["pending", "present", "absent"],
+      default: "pending",
+    },
+    qrCode: {
+      type: String,
+      default: null,
+    },
   },
   { timestamps: true }
 );
 
-// Prevent duplicate registrations
-RegistrationSchema.index({ userId: 1, eventId: 1 }, { unique: true });
+// prevent duplicate registration
+RegistrationSchema.index({ student: 1, event: 1 }, { unique: true });
 
-export default model("Registration", RegistrationSchema);
+export default mongoose.model<IRegistration>(
+  "Registration",
+  RegistrationSchema
+);

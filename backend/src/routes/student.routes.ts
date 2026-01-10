@@ -1,44 +1,53 @@
 import { Router } from "express";
+import {
+  getEvents,
+  registerForEvent,
+  scanEvent,
+  getAnalytics,
+  getActivities,
+} from "../controllers/student.controller";
 import { auth } from "../middleware/auth";
-import { getEvents, registerEvent, getStudentAnalytics } from "../controllers/student.controller";
-import Attendance from "../models/Attendance";
-import Analytics from "../models/Analytics";
+import Event from "../models/Event";
 
 const router = Router();
 
-router.get("/events", auth, getEvents);
-router.post("/events/:id/register", auth, registerEvent);
-router.get("/analytics", auth, getStudentAnalytics);
+/* ---------------- PUBLIC / TEST ROUTES (TEMPORARY) ---------------- */
 
-// QR scan attendance
-router.post("/events/:eventId/scan", auth, async (req: any, res) => {
-  const { eventId } = req.params;
-  const userId = req.user.id;
-
-  // Prevent duplicate scan
-  const alreadyScanned = await Attendance.findOne({
-    eventId,
-    userId
-  });
-
-  if (alreadyScanned) {
-    return res.status(400).json({ message: "Attendance already marked" });
+// Public events (no auth)
+router.get("/events/public", async (req, res) => {
+  try {
+    const events = await Event.find({ status: "approved" }).lean();
+    const eventsWithStatus = events.map((event) => ({
+      ...event,
+      registrationStatus: "not_registered",
+    }));
+    res.json(eventsWithStatus);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch public events" });
   }
-
-  // Mark attendance
-  await Attendance.create({
-    eventId,
-    userId
-  });
-
-  // Update analytics
-  await Analytics.updateOne(
-    { eventId },
-    { $inc: { totalAttendance: 1 } },
-    { upsert: true }
-  );
-
-  res.json({ message: "Attendance marked successfully" });
 });
+
+// Test route
+router.get("/events/test", async (req, res) => {
+  try {
+    const events = await Event.find({ status: "approved" }).lean();
+    res.json({
+      message: "API working",
+      eventCount: events.length,
+      events,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Test route failed" });
+  }
+});
+
+/* ---------------- AUTHENTICATED STUDENT ROUTES ---------------- */
+
+router.get("/events", auth, getEvents);
+router.post("/events/:eventId/register", auth, registerForEvent);
+router.post("/events/:eventId/scan", auth, scanEvent);
+
+router.get("/activities", auth, getActivities);
+router.get("/analytics", auth, getAnalytics);
 
 export default router;

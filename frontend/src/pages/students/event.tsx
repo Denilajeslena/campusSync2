@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar, MapPin, Users, Filter, Search } from "lucide-react";
 import { format } from "date-fns";
-import { QRCodeDialog } from "@/components/qrcode-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useStore } from "@/lib/store";
 
@@ -16,9 +15,8 @@ export default function EventsPage() {
   const { events } = useStore();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [qrCodeDialogOpen, setQrCodeDialogOpen] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<any>(null);
-  const [isVerifyingCode, setIsVerifyingCode] = useState(false);
+  const [registeredEvents, setRegisteredEvents] = useState<Set<string>>(new Set());
+  const [registering, setRegistering] = useState<string | null>(null);
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch = event.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -27,69 +25,66 @@ export default function EventsPage() {
     return matchesSearch && matchesCategory;
   });
 
-  const handleViewDetails = (event: any) => {
-    setSelectedEvent(event);
-    setQrCodeDialogOpen(true);
-  };
-
-  const handleQRCodeSubmit = (joinCode: string) => {
-    setIsVerifyingCode(true);
-    api
-      .post(`/student/events/${selectedEvent.id}/register`)
-      .then(() => {
-        toast({
-          title: "Successfully Registered!",
-          description: `You've registered for "${selectedEvent.title}"`,
-        });
-      })
-      .catch(() => {
-        toast({
-          title: "Registration Failed",
-          description: "Already registered or event is full",
-        });
-      })
-      .finally(() => {
-        setIsVerifyingCode(false);
-        setQrCodeDialogOpen(false);
-        setSelectedEvent(null);
+  const handleRegister = async (eventId: string) => {
+    setRegistering(eventId);
+    try {
+      await api.post(`/student/events/${eventId}/register`);
+      
+      // Update UI to show "Pending Approval"
+      setRegisteredEvents(prev => new Set([...prev, eventId]));
+      
+      toast({
+        title: "Registration Submitted!",
+        description: "Your registration is pending approval.",
       });
+    } catch (error: any) {
+      toast({
+        title: "Registration Failed",
+        description: error.response?.data?.message || "Failed to register",
+      });
+    } finally {
+      setRegistering(null);
+    }
   };
 
   return (
-    <>
-      <div className="container mx-auto p-4 md:p-8 space-y-8">
-        <h1 className="text-3xl font-bold tracking-tight">Explore Events</h1>
-        <p className="text-muted-foreground">Discover what's happening on campus.</p>
+    <div className="container mx-auto p-4 md:p-8 space-y-8">
+      <h1 className="text-3xl font-bold tracking-tight">Explore Events</h1>
+      <p className="text-muted-foreground">Discover what's happening on campus.</p>
 
-        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mb-4">
-          <div className="relative w-full md:w-64">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search events..." 
-              className="pl-9"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger className="w-full md:w-40">
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4" />
-                <SelectValue placeholder="Category" />
-              </div>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              <SelectItem value="Workshop">Workshop</SelectItem>
-              <SelectItem value="Competition">Competition</SelectItem>
-              <SelectItem value="Seminar">Seminar</SelectItem>
-              <SelectItem value="Social">Social</SelectItem>
-            </SelectContent>
-          </Select>
+      <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mb-4">
+        <div className="relative w-full md:w-64">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input 
+            placeholder="Search events..." 
+            className="pl-9"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
+        <Select value={category} onValueChange={setCategory}>
+          <SelectTrigger className="w-full md:w-40">
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4" />
+              <SelectValue placeholder="Category" />
+            </div>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            <SelectItem value="Workshop">Workshop</SelectItem>
+            <SelectItem value="Competition">Competition</SelectItem>
+            <SelectItem value="Seminar">Seminar</SelectItem>
+            <SelectItem value="Social">Social</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEvents.map((event) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredEvents.map((event) => {
+          const isRegistered = registeredEvents.has(event.id);
+          const isRegistering = registering === event.id;
+          
+          return (
             <Card key={event.id} className="h-full hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group overflow-hidden border-border/60">
               <div className="relative h-48 overflow-hidden">
                 <img 
@@ -139,24 +134,24 @@ export default function EventsPage() {
                 </div>
               </CardContent>
               <CardFooter>
-                <Button 
-                  className="w-full group-hover:bg-primary/90" 
-                  onClick={() => handleViewDetails(event)}
-                >
-                  Register Now
-                </Button>
+                {isRegistered ? (
+                  <Badge variant="secondary" className="w-full justify-center py-2">
+                    Pending Approval
+                  </Badge>
+                ) : (
+                  <Button 
+                    className="w-full group-hover:bg-primary/90" 
+                    onClick={() => handleRegister(event.id)}
+                    disabled={isRegistering}
+                  >
+                    {isRegistering ? "Registering..." : "Register Now"}
+                  </Button>
+                )}
               </CardFooter>
             </Card>
-          ))}
-        </div>
+          );
+        })}
       </div>
-
-      <QRCodeDialog
-        open={qrCodeDialogOpen}
-        onOpenChange={setQrCodeDialogOpen}
-        onSubmit={handleQRCodeSubmit}
-        isLoading={isVerifyingCode}
-      />
-    </>
+    </div>
   );
 }

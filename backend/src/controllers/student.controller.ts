@@ -1,66 +1,137 @@
 import { Request, Response } from "express";
 import Event from "../models/Event";
 import Registration from "../models/Registration";
-import Analytics from "../models/Analytics";
-import Attendance from "../models/Attendance";
 
-export const getEvents = async (_: Request, res: Response) => {
+/* ---------------- EVENTS LIST ---------------- */
+
+export const getEvents = async (req: any, res: Response) => {
   try {
-    const events = await Event.find({ status: "approved" });
-    res.json(events);
-  } catch (err) {
+    const studentId = req.user._id;
+
+    const events = await Event.find({ status: "approved" }).lean();
+
+    const registrations = await Registration.find({
+      student: studentId,
+    }).lean();
+
+    const registrationMap = new Map(
+      registrations.map((r) => [r.event.toString(), r.status])
+    );
+
+    const eventsWithStatus = events.map((event) => ({
+      ...event,
+      registrationStatus:
+        registrationMap.get(event._id.toString()) || "not_registered",
+    }));
+
+    res.json(eventsWithStatus);
+  } catch (error) {
     res.status(500).json({ message: "Failed to fetch events" });
   }
 };
 
-export const registerEvent = async (req: any, res: Response) => {
+/* ---------------- EVENT REGISTRATION ---------------- */
+
+export const registerForEvent = async (req: any, res: Response) => {
   try {
-    const existing = await Registration.findOne({
-      userId: req.user.id,
-      eventId: req.params.id
-    });
-    
-    if (existing) {
-      return res.status(400).json({ message: "Already registered" });
+    const studentId = req.user._id;
+    const { eventId } = req.params;
+
+    const event = await Event.findById(eventId);
+    if (!event) {
+      return res.status(404).json({ message: "Event not found" });
     }
 
-    await Registration.create({
-      userId: req.user.id,
-      eventId: req.params.id
+    const registration = await Registration.create({
+      student: studentId,
+      event: eventId,
     });
-    
-    await Analytics.findOneAndUpdate(
-      { eventId: req.params.id },
-      { $inc: { totalRegistrations: 1 } },
-      { upsert: true }
-    );
-    
-    res.json({ message: "Registered successfully" });
-  } catch (err) {
-    res.status(500).json({ message: "Registration failed" });
+
+    res.status(201).json({
+      message: "Registration submitted for approval",
+      registration,
+    });
+  } catch (error: any) {
+    if (error.code === 11000) {
+      return res
+        .status(400)
+        .json({ message: "You have already registered for this event" });
+    }
+
+    res.status(500).json({ message: "Failed to register for event" });
   }
 };
 
-export const getStudentAnalytics = async (req: any, res: any) => {
+/* ---------------- QR SCAN PLACEHOLDER ---------------- */
+
+export const scanEvent = async (req: Request, res: Response) => {
+  res.json({ message: "QR scan feature coming soon" });
+};
+
+/* ---------------- STUDENT ACTIVITIES ---------------- */
+
+export const getActivities = async (req: any, res: Response) => {
   try {
-    console.log("Student analytics hit");
+    const studentId = req.user._id;
 
-    if (!req.user || !req.user.id) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
+    const registrations = await Registration.find({
+      student: studentId,
+    })
+      .populate("event", "title date category")
+      .lean();
 
-    const userId = req.user.id;
+    const activities = registrations.map((r) => ({
+      eventId: r.event?._id,
+      eventTitle: r.event?.title,
+      eventDate: r.event?.date,
+      category: r.event?.category,
+      registrationStatus: r.status,
+      attendanceStatus: r.attendance,
+    }));
 
-    const totalRegistered = await Registration.countDocuments({ userId });
-    const totalAttended = await Attendance.countDocuments({ userId });
-
-    return res.json({
-      totalRegisteredEvents: totalRegistered,
-      totalAttendedEvents: totalAttended
-    });
-  } catch (err) {
-    console.error("STUDENT ANALYTICS ERROR:", err);
-    return res.status(500).json({ message: "Analytics failed" });
+    res.json(activities);
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch activities" });
   }
 };
 
+/* ---------------- STUDENT ANALYTICS ---------------- */
+
+export const getAnalytics = async (req: any, res: Response) => {
+  try {
+    const studentId = req.user._id;
+
+    const registrations = await Registration.find({
+      student: studentId,
+    }).lean();
+
+    const totalEvents = registrations.length;
+
+    const present = registrations.filter(
+      (r) => r.attendance === "present"
+    ).length;
+
+    const absent = registrations.filter(
+      (r) => r.attendance === "absent"
+    ).length;
+
+    const pending = registrations.filter(
+      (r) => r.attendance === "pending"
+    ).length;
+
+    const attendancePercentage =
+      totalEvents === 0
+        ? 0
+        : Math.round((present / totalEvents) * 100);
+
+    res.json({
+      totalEvents,
+      present,
+      absent,
+      pending,
+      attendancePercentage,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch analytics" });
+  }
+};
