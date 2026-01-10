@@ -80,7 +80,7 @@ export const getActivities = async (req: any, res: Response) => {
       .populate("event", "title date category")
       .lean();
 
-    const activities = registrations.map((r) => ({
+    const activities = registrations.map((r: any) => ({
       eventId: r.event?._id,
       eventTitle: r.event?.title,
       eventDate: r.event?.date,
