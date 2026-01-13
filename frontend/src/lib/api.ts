@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // Fallback to hardcoded URL if env var is not loaded
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5002/api";
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5003/api";
 
 console.log('🌐 API Configuration:', {
   VITE_API_URL: import.meta.env.VITE_API_URL,

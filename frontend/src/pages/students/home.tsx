@@ -37,6 +37,16 @@ export default function HomePage() {
     return () => clearTimeout(timer);
   }, []);
 
+  const handleRegister = async () => {
+    setIsNavigating(true);
+    await new Promise(resolve => setTimeout(resolve, 800));
+    if (!isAuthenticated) {
+      setLocation('/auth');
+    } else {
+      setLocation('/student/scan');
+    }
+  };
+
   const handleSignUp = async () => {
     setIsNavigating(true);
     // Simulate processing delay so user sees the spinner
@@ -226,7 +236,7 @@ export default function HomePage() {
 
                 <CardFooter>
                   <button 
-                    onClick={handleSignUp}
+                    onClick={handleRegister}
                     disabled={isNavigating}
                     className="w-full relative group/btn overflow-hidden rounded-lg py-3 font-semibold transition-all duration-300 bg-primary/20 hover:bg-primary text-white"
                   >

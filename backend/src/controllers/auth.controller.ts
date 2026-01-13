@@ -26,7 +26,7 @@ export const register = async (req: Request, res: Response) => {
     console.log(`✅ User registered: ${email}`);
 
     const token = jwt.sign(
-      { id: user._id },
+      { id: user._id, role: user.role },
       process.env.JWT_SECRET || "your_jwt_secret_key_here",
       { expiresIn: "7d" }
     );
@@ -46,29 +46,54 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
+export const createTestUsers = async (req: Request, res: Response) => {
+  try {
+    const hashedPassword = await bcrypt.hash('123', 12);
+    
+    await User.deleteMany({ email: { $in: ['admin@test.com', 'club@test.com'] } });
+    
+    const users = await User.create([
+      {
+        name: 'Admin User',
+        email: 'admin@test.com',
+        password: hashedPassword,
+        role: 'admin'
+      },
+      {
+        name: 'Club Admin',
+        email: 'club@test.com', 
+        password: hashedPassword,
+        role: 'club_admin'
+      }
+    ]);
+    
+    res.json({ message: 'Test users created', users: users.map(u => ({ email: u.email, role: u.role })) });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 export const login = async (req: Request, res: Response) => {
   try {
-    console.log('Login request body:', req.body);
     const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
-    }
-
-    const user = await User.findOne({ email });
+    console.log('Login attempt:', email);
+    
+    const user = await User.findOne({ email }).populate('club');
+    console.log('User found:', user ? user.email : 'none');
+    
     if (!user) {
-      return res.status(400).json({ message: "Invalid credentials" });
+      return res.status(400).json({ message: "User not found" });
     }
-
+    
     const isMatch = await bcrypt.compare(password, user.password);
+    console.log('Password match:', isMatch);
+    
     if (!isMatch) {
-      return res.status(400).json({ message: "Invalid credentials" });
+      return res.status(400).json({ message: "Wrong password" });
     }
-
-    console.log(`✅ User logged in: ${email}`);
 
     const token = jwt.sign(
-      { id: user._id },
+      { id: user._id, role: user.role },
       process.env.JWT_SECRET || "your_jwt_secret_key_here",
       { expiresIn: "7d" }
     );
@@ -79,11 +104,12 @@ export const login = async (req: Request, res: Response) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        club: user.club
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Login error:', error);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: error.message });
   }
 };

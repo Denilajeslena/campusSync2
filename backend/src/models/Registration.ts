@@ -1,47 +1,46 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { Schema, model, Document } from "mongoose";
 
 export interface IRegistration extends Document {
-  student: mongoose.Types.ObjectId;
-  event: mongoose.Types.ObjectId;
-  status: "pending" | "approved" | "rejected";
+  event: Schema.Types.ObjectId;
+  registrationStatus: "pending" | "approved" | "rejected";
   attendance: "pending" | "present" | "absent";
-  qrCode?: string;
+  formData: {
+    name: string;
+    department: string;
+    year: string;
+    email: string;
+    phone: string;
+  };
+  submittedAt: Date;
+  approvedAt?: Date;
+  attendanceMarkedAt?: Date;
 }
 
-const RegistrationSchema = new Schema<IRegistration>(
-  {
-    student: {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    event: {
-      type: Schema.Types.ObjectId,
-      ref: "Event",
-      required: true,
-    },
-    status: {
-      type: String,
-      enum: ["pending", "approved", "rejected"],
-      default: "pending",
-    },
-    attendance: {
-      type: String,
-      enum: ["pending", "present", "absent"],
-      default: "pending",
-    },
-    qrCode: {
-      type: String,
-      default: null,
-    },
+const RegistrationSchema = new Schema({
+  event: { type: Schema.Types.ObjectId, ref: "Event", required: true },
+  registrationStatus: { 
+    type: String, 
+    enum: ["pending", "approved", "rejected"], 
+    default: "pending" 
   },
-  { timestamps: true }
-);
+  attendance: { 
+    type: String, 
+    enum: ["pending", "present", "absent"], 
+    default: "pending" 
+  },
+  formData: {
+    name: { type: String, required: true },
+    department: { type: String, required: true },
+    year: { type: String, required: true },
+    email: { type: String, required: true },
+    phone: { type: String, required: true }
+  },
+  submittedAt: { type: Date, default: Date.now },
+  approvedAt: Date,
+  attendanceMarkedAt: Date
+}, { timestamps: true });
 
-// prevent duplicate registration
-RegistrationSchema.index({ student: 1, event: 1 }, { unique: true });
+// Unique registration per event per email
+RegistrationSchema.index({ event: 1, "formData.email": 1 }, { unique: true });
 
-export default mongoose.model<IRegistration>(
-  "Registration",
-  RegistrationSchema
-);
+export default model<IRegistration>("Registration", RegistrationSchema);

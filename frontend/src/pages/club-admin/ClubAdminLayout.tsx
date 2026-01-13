@@ -1,8 +1,9 @@
-import { ReactNode, useState } from "react";
-import { Link, useLocation } from "wouter";
-import { Menu, X, LogOut, Settings, User } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useStore } from "@/lib/store";
+import { ReactNode } from "react";
+import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, PlusCircle, UserCheck } from 'lucide-react';
+import { useLocation } from 'wouter';
+import { useStore } from '@/lib/store';
+import { useState, useRef, useEffect } from 'react';
+import NotificationPopup from '@/components/ui/notification-popup';
 
 interface ClubAdminLayoutProps {
   children: ReactNode;
@@ -10,141 +11,189 @@ interface ClubAdminLayoutProps {
 
 export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
   const [location, setLocation] = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { logout } = useStore();
+  const logout = useStore((state) => state.logout);
+  const currentUser = useStore((state) => state.currentUser);
+  const setLoading = useStore((state) => state.setLoading);
+  const setSettingsOpen = useStore((state) => state.setSettingsOpen);
+  
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const notificationRef = useRef<HTMLButtonElement>(null);
+
+  const handleNavigation = async (path: string) => {
+    if (location === path) return;
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    setLocation(path);
+    setIsDropdownOpen(false);
+  };
+
+  const handleLogout = async () => {
+    setLoading(true);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    logout();
+    setIsDropdownOpen(false);
+    setLocation('/auth');
+  };
+
+  const getInitials = () => {
+    if (!currentUser) return 'CA';
+    return currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
+        setIsNotificationOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const navItems = [
-    { path: "/club-admin/dashboard", label: "Dashboard" },
-    { path: "/club-admin/events", label: "Events" },
-    { path: "/club-admin/members", label: "Members" },
-    { path: "/club-admin/analytics", label: "Analytics" },
-    { path: "/club-admin/settings", label: "Club Settings" },
+    { name: 'Dashboard', path: '/club-admin/dashboard', icon: LayoutGrid },
+    { name: 'Events', path: '/club-admin/events', icon: Calendar },
+    { name: 'Registrations', path: '/club-admin/registrations', icon: UserCheck },
+    { name: 'Members', path: '/club-admin/members', icon: Users },
+    { name: 'Analytics', path: '/club-admin/analytics', icon: BarChart2 },
   ];
 
-  const handleLogout = () => {
-    logout();
-    setLocation("/auth");
-  };
-
-  const handleProfileClick = () => {
-    setLocation("/club-admin/profile");
-    setSidebarOpen(false);
-  };
-
   return (
-    <div className="min-h-screen w-full bg-background flex">
-      {/* Mobile Menu Button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="fixed top-4 left-4 z-50 lg:hidden text-foreground hover:bg-accent"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-      >
-        {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-      </Button>
-
-      {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden" 
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside className={`
-        fixed lg:static inset-y-0 left-0 z-50
-        w-72 lg:w-80
-        bg-card border-r border-border
-        py-6 flex flex-col
-        transform transition-transform duration-300 ease-in-out
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-      `}>
-        {/* Club Header */}
-        <div className="px-6 mb-8">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-xl font-bold text-primary-foreground">
-              TI
-            </div>
-            <div>
-              <h2 className="text-foreground text-lg font-semibold">
-                Tech Innovators
-              </h2>
-              <p className="text-muted-foreground text-sm">
-                Club Admin
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation */}
-        <nav className="px-4 flex-1">
-          {navItems.map((item) => {
-            const isActive = location === item.path;
-            return (
-              <Link key={item.path} href={item.path}>
-                <div 
-                  className={`
-                    block px-4 py-3 my-1 rounded-xl cursor-pointer
-                    text-sm font-medium transition-all duration-200
-                    ${isActive 
-                      ? 'text-primary-foreground bg-primary shadow-lg' 
-                      : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                    }
-                  `}
-                  onClick={() => setSidebarOpen(false)}
-                >
-                  {item.label}
-                </div>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Profile Section */}
-        <div className="px-4 mt-auto space-y-2">
-          <Button 
-            variant="ghost" 
-            className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-accent"
-            onClick={handleProfileClick}
-          >
-            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-              <User className="w-4 h-4 text-primary-foreground" />
-            </div>
-            <div className="text-left">
-              <p className="text-sm font-medium">Sarah Chen</p>
-              <p className="text-xs text-muted-foreground">Admin</p>
-            </div>
-          </Button>
+    <div className="min-h-screen bg-background">
+      {/* Top Navbar */}
+      <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
+        <div className="glass-nav rounded-full px-6 h-16 flex items-center gap-8 shadow-2xl border border-white/20">
           
-          <div className="flex gap-2">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              className="flex-1 gap-2 text-muted-foreground hover:text-foreground hover:bg-accent"
-              onClick={handleProfileClick}
-            >
-              <Settings className="w-4 h-4" />
-              Settings
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm"
-              className="flex-1 gap-2 text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={handleLogout}
-            >
-              <LogOut className="w-4 h-4" />
-              Logout
-            </Button>
+          {/* Logo */}
+          <div onClick={() => handleNavigation('/club-admin/dashboard')} className="cursor-pointer">
+            <div className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg">
+                <Sparkles className="h-5 w-5 text-white" />
+              </div>
+            </div>
+          </div>
+
+          {/* Nav Items */}
+          <div className="flex items-center gap-6">
+            {navItems.map((item) => {
+              const isActive = location === item.path;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.path}
+                  onClick={() => handleNavigation(item.path)}
+                  className={`group relative px-4 py-2 rounded-xl transition-all duration-300 flex flex-col items-center gap-1 min-w-[80px] ${
+                    isActive
+                      ? 'bg-white/10'
+                      : 'hover:bg-white/5'
+                  }`}
+                >
+                  <Icon className={`h-6 w-6 ${
+                    isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                  } transition-colors`} />
+                  <span className={`text-xs font-medium ${
+                    isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                  } transition-colors`}>
+                    {item.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Side Items */}
+          <div className="flex items-center gap-4">
+            {/* Search */}
+            <div className="relative hidden lg:block">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search events..."
+                className="pl-9 pr-4 py-2.5 w-64 text-sm bg-white/5 border border-white/10 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all placeholder:text-gray-500 text-white backdrop-blur-xl"
+              />
+            </div>
+
+            {/* Bell Icon */}
+            <div className="relative">
+              <button
+                ref={notificationRef}
+                className="relative p-3 rounded-full hover:bg-white/10 transition-all duration-300"
+                onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+              >
+                <Bell className="h-5 w-5 text-gray-400 hover:text-white transition-colors" />
+                <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full ring-2 ring-[#0a0a0f]" />
+              </button>
+              <NotificationPopup
+                isOpen={isNotificationOpen}
+                onClose={() => setIsNotificationOpen(false)}
+                triggerRef={notificationRef}
+              />
+            </div>
+
+            {/* Profile */}
+            <div className="relative" ref={dropdownRef}>
+              <button 
+                className="relative group"
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              >
+                <div className="w-10 h-10 bg-gradient-to-br from-[#6366f1] to-[#a855f7] rounded-full flex items-center justify-center ring-2 ring-white/10 group-hover:ring-white/30 transition-all duration-300">
+                  <span className="text-sm font-bold text-white">{getInitials()}</span>
+                </div>
+              </button>
+
+              {/* Dropdown Menu */}
+              {isDropdownOpen && (
+                <div className="absolute right-0 mt-4 w-72 rounded-[24px] bg-[#1a1a1f] border border-white/10 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right z-50">
+                  <div className="p-6 bg-[#0f0f12]">
+                     <h3 className="text-lg font-bold text-white">{currentUser?.name}</h3>
+                     <p className="text-sm text-gray-400 mt-1">{currentUser?.email}</p>
+                     <div className="mt-3 inline-flex items-center px-3 py-1 rounded-full bg-[#6366f1] text-white text-xs font-bold">
+                        Club Admin
+                     </div>
+                  </div>
+
+                  <div className="p-2 bg-[#1a1a1f]">
+                    <button 
+                      onClick={() => handleNavigation('/club-admin/profile')}
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors group"
+                    >
+                      <UserIcon className="h-4 w-4 text-gray-500 group-hover:text-white transition-colors" />
+                      <span className="font-medium">My Profile</span>
+                    </button>
+                    <button 
+                      onClick={() => handleNavigation('/club-admin/settings')}
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors group"
+                    >
+                      <Settings className="h-4 w-4 text-gray-500 group-hover:text-white transition-colors" />
+                      <span className="font-medium">Settings</span>
+                    </button>
+                  </div>
+
+                  <div className="border-t border-white/20 p-2 bg-[#1a1a1f]">
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors group"
+                    >
+                      <LogOut className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                      <span className="font-medium">Logout</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </aside>
+      </nav>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto lg:ml-0">
-        <div className="p-4 lg:p-8 pt-16 lg:pt-8">
-          {children}
-        </div>
+      <main className="pt-24 px-4 lg:px-8">
+        {children}
       </main>
     </div>
   );

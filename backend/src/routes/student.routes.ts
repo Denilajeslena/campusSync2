@@ -1,53 +1,50 @@
 import { Router } from "express";
-import {
-  getEvents,
-  registerForEvent,
-  scanEvent,
-  getAnalytics,
-  getActivities,
-} from "../controllers/student.controller";
 import { auth } from "../middleware/auth";
-import Event from "../models/Event";
+import {
+  submitRegistration,
+  scanAttendanceQR,
+  getMyRegistrations,
+  getRegistrationStatus
+} from "../controllers/student.controller";
+import {
+  getNotifications,
+  markAsRead,
+  getUnreadCount
+} from "../controllers/notification.controller";
 
 const router = Router();
 
-/* ---------------- PUBLIC / TEST ROUTES (TEMPORARY) ---------------- */
+// Test endpoint
+router.get("/test", (req, res) => {
+  res.json({ message: "Student routes working", timestamp: new Date() });
+});
 
-// Public events (no auth)
-router.get("/events/public", async (req, res) => {
+// Get all events for testing
+router.get("/test-events", async (req, res) => {
   try {
-    const events = await Event.find({ status: "approved" }).lean();
-    const eventsWithStatus = events.map((event) => ({
-      ...event,
-      registrationStatus: "not_registered",
-    }));
-    res.json(eventsWithStatus);
-  } catch (error) {
-    res.status(500).json({ message: "Failed to fetch public events" });
+    const Event = require('../models/Event').default;
+    const events = await Event.find().limit(5);
+    res.json({ message: "Available events", events });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
   }
 });
 
-// Test route
-router.get("/events/test", async (req, res) => {
-  try {
-    const events = await Event.find({ status: "approved" }).lean();
-    res.json({
-      message: "API working",
-      eventCount: events.length,
-      events,
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Test route failed" });
-  }
-});
+// Check registration status
+router.get("/registration-status", getRegistrationStatus);
 
-/* ---------------- AUTHENTICATED STUDENT ROUTES ---------------- */
+// PHASE 1: Registration submission (no auth required)
+router.post("/events/:eventId/register", submitRegistration);
 
-router.get("/events", auth, getEvents);
-router.post("/events/:eventId/register", auth, registerForEvent);
-router.post("/events/:eventId/scan", auth, scanEvent);
+// PHASE 2: Attendance scanning (auth required)
+router.post("/scan-attendance", auth, scanAttendanceQR);
 
-router.get("/activities", auth, getActivities);
-router.get("/analytics", auth, getAnalytics);
+// Get my registrations
+router.get("/registrations", getMyRegistrations);
+
+// Notifications
+router.get("/notifications", getNotifications);
+router.patch("/notifications/:notificationId/read", markAsRead);
+router.get("/notifications/unread-count", getUnreadCount);
 
 export default router;

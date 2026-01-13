@@ -17,16 +17,37 @@ const seedData = async () => {
     await Event.deleteMany({});
     await User.deleteMany({});
     
-    // Create sample user with registeredEvents array
+    // Create sample users with registeredEvents array
     const hashedPassword = await bcrypt.hash("password", 12);
-    const user = new User({
-      name: "Test Student",
-      email: "student@karunya.edu.in",
-      password: hashedPassword,
-      role: "student",
-      registeredEvents: []
-    });
-    await user.save();
+    
+    const users = [
+      {
+        name: "Test Student",
+        email: "student@karunya.edu.in",
+        password: hashedPassword,
+        role: "student",
+        registeredEvents: []
+      },
+      {
+        name: "Club Admin",
+        email: "club@karunya.edu.in",
+        password: hashedPassword,
+        role: "club_admin",
+        registeredEvents: []
+      },
+      {
+        name: "Super Admin",
+        email: "admin@karunya.edu.in",
+        password: hashedPassword,
+        role: "super_admin",
+        registeredEvents: []
+      }
+    ];
+    
+    await User.insertMany(users);
+    
+    // Get the club admin user ID for events
+    const clubAdmin = await User.findOne({ email: "club@karunya.edu.in" });
     
     // Create sample events with registeredStudents array
     const events = [
@@ -39,6 +60,7 @@ const seedData = async () => {
         category: "Competition",
         image: "/api/placeholder/400/300",
         status: "approved",
+        createdBy: clubAdmin?._id,
         registeredStudents: []
       },
       {
@@ -50,6 +72,7 @@ const seedData = async () => {
         category: "Workshop",
         image: "/api/placeholder/400/300",
         status: "approved",
+        createdBy: clubAdmin?._id,
         registeredStudents: []
       },
       {
@@ -61,6 +84,7 @@ const seedData = async () => {
         category: "Seminar",
         image: "/api/placeholder/400/300",
         status: "approved",
+        createdBy: clubAdmin?._id,
         registeredStudents: []
       },
       {
@@ -72,6 +96,7 @@ const seedData = async () => {
         category: "Workshop",
         image: "/api/placeholder/400/300",
         status: "approved",
+        createdBy: clubAdmin?._id,
         registeredStudents: []
       },
       {
@@ -83,6 +108,7 @@ const seedData = async () => {
         category: "Social",
         image: "/api/placeholder/400/300",
         status: "approved",
+        createdBy: clubAdmin?._id,
         registeredStudents: []
       }
     ];
@@ -91,7 +117,7 @@ const seedData = async () => {
     
     console.log("✅ Database seeded successfully!");
     console.log("📊 Created:");
-    console.log("   - 1 test user (student@karunya.edu.in)");
+    console.log("   - 3 test users (student, club admin, super admin)");
     console.log("   - 5 sample events");
     console.log("🔗 Check your MongoDB Atlas dashboard to see the data");
     process.exit(0);

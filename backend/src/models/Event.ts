@@ -1,56 +1,24 @@
-import mongoose, { Document, Schema } from "mongoose";
+import { Schema, model, Types, Document } from "mongoose";
 
 export interface IEvent extends Document {
-  title: string;
-  description: string;
+  name: string;
   date: Date;
-  status: "approved" | "pending";
-  location: string;
-  capacity: number;
-  category: string;
-  image?: string;
+  clubId: string;
+  // ...other event fields
+  qrToken?: string | null;
+  qrActive?: boolean;
 }
 
-const EventSchema: Schema = new Schema({
-  title: {
-    type: String,
-    required: true,
-    trim: true
+const eventSchema = new Schema(
+  {
+    name: { type: String, required: true },
+    date: { type: Date, required: true },
+    clubId: { type: String, required: true },
+    // ...other event fields
+    qrToken: { type: String, default: null },
+    qrActive: { type: Boolean, default: false },
   },
-  description: {
-    type: String,
-    required: true
-  },
-  date: {
-    type: Date,
-    required: true
-  },
-  location: {
-    type: String,
-    required: true
-  },
-  capacity: {
-    type: Number,
-    required: true
-  },
-  category: {
-    type: String,
-    required: true
-  },
-  image: {
-    type: String,
-    default: null
-  },
-  status: {
-    type: String,
-    enum: ["approved", "pending"],
-    default: "pending"
-  },
-  registeredStudents: [
-    { type: Schema.Types.ObjectId, ref: "User" }
-  ]
-}, {
-  timestamps: true
-});
+  { timestamps: true }
+);
 
-export default mongoose.model<IEvent>("Event", EventSchema);
+export default model<IEvent>("Event", eventSchema);

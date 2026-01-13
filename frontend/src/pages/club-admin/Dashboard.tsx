@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useStore } from "@/lib/store";
 import { useLocation } from "wouter";
+import PendingRegistrations from "@/components/PendingRegistrations";
 
 export default function Dashboard() {
   const { events, clubs } = useStore();
@@ -90,6 +91,9 @@ export default function Dashboard() {
           );
         })}
       </div>
+
+      {/* Pending Registrations Section */}
+      <PendingRegistrations />
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-6">
         {/* Upcoming Events */}

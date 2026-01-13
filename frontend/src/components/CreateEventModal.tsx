@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Upload, X, Calendar, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 
 interface CreateEventModalProps {
   open: boolean;
@@ -88,18 +89,36 @@ export function CreateEventModal({ open, onOpenChange, onEventCreated }: CreateE
 
     setIsSubmitting(true);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    toast({
-      title: "Event Created!",
-      description: `Event ${isDraft ? 'saved as draft' : 'submitted for approval'} successfully`,
-    });
-    
-    setIsSubmitting(false);
-    onEventCreated();
-    onOpenChange(false);
-    resetForm();
+    try {
+      const eventData = {
+        title: formData.title,
+        description: formData.description,
+        category: formData.category,
+        date: `${formData.date}T${formData.time}`,
+        location: formData.venueType === "offline" ? formData.venue : formData.onlineLink,
+        capacity: formData.maxCapacity,
+        registrationDeadline: formData.registrationDeadline
+      };
+
+      await api.post('/club-admin/events', eventData);
+      
+      toast({
+        title: "Event Created!",
+        description: `Event ${isDraft ? 'saved as draft' : 'submitted for approval'} successfully`,
+      });
+      
+      onEventCreated();
+      onOpenChange(false);
+      resetForm();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.response?.data?.message || "Failed to create event",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const resetForm = () => {

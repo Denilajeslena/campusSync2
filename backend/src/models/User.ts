@@ -4,7 +4,8 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password: string;
-  role: string;
+  role: "student" | "club_admin" | "admin";
+  club?: mongoose.Types.ObjectId;
 }
 
 const UserSchema: Schema = new Schema({
@@ -25,7 +26,12 @@ const UserSchema: Schema = new Schema({
   },
   role: {
     type: String,
+    enum: ["student", "club_admin", "admin"],
     default: "student"
+  },
+  club: {
+    type: Schema.Types.ObjectId,
+    ref: "Club"
   },
   registeredEvents: [
     { type: Schema.Types.ObjectId, ref: "Event" }

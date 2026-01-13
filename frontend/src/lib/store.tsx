@@ -72,7 +72,7 @@ interface AppState {
   isSettingsOpen: boolean;
 
   // ACTIONS
-  login: (email: string, role: Role) => void;
+  login: (email: string, role: Role, userData?: Partial<User>) => void;
   logout: () => void;
   registerEvent: (eventId: string) => void;
   setLoading: (loading: boolean) => void;
@@ -329,8 +329,8 @@ export const useStore = create<AppState>()(
       isSettingsOpen: false,
 
       // ACTIONS
-      login: (email, role) => {
-        const user =
+      login: (email, role, userData?) => {
+        const user = userData || 
           get().users.find((u) => u.email === email) || {
             id: `u-${Date.now()}`,
             name: email.split("@")[0],

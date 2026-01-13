@@ -3,6 +3,7 @@ import { useLocation } from 'wouter';
 import { useStore } from '@/lib/store';
 import { useState, useRef, useEffect } from 'react';
 import NotificationPopup from '@/components/ui/notification-popup';
+import NotificationBell from '@/components/NotificationBell';
 
 interface NavbarProps {
   isAuthenticated?: boolean;
@@ -70,10 +71,11 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
     { name: 'Clubs', path: '/clubs', icon: Users },
   ];
 
-  // Auth items include Dashboard + Activity + Common items
+  // Auth items include Dashboard + Activity + My Events + Common items
   const authItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
     { name: 'Activity', path: '/activities', icon: BarChart2 },
+    { name: 'My Events', path: '/student/my-events', icon: Calendar },
     ...commonItems,
   ];
 
@@ -135,22 +137,8 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
                 />
               </div>
 
-              {/* Bell Icon */}
-              <div className="relative">
-                <button
-                  ref={notificationRef}
-                  className="relative p-3 rounded-full hover:bg-white/10 transition-all duration-300"
-                  onClick={() => setIsNotificationOpen(!isNotificationOpen)}
-                >
-                  <Bell className="h-5 w-5 text-gray-400 hover:text-white transition-colors" />
-                  <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full ring-2 ring-[#0a0a0f]" />
-                </button>
-                <NotificationPopup
-                  isOpen={isNotificationOpen}
-                  onClose={() => setIsNotificationOpen(false)}
-                  triggerRef={notificationRef}
-                />
-              </div>
+              {/* Notification Bell */}
+              <NotificationBell />
 
               {/* Profile */}
               <div className="relative" ref={dropdownRef}>

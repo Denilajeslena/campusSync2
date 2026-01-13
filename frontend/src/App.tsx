@@ -16,6 +16,8 @@ import ClubMembersPage from "@/pages/club-admin/Members";
 import ClubSettingsPage from "@/pages/club-admin/Settings";
 import ClubAdminProfile from "@/pages/club-admin/Profile";
 import ClubAdminAnalytics from "@/pages/club-admin/Analytics";
+import ClubAdminRegistrations from "@/pages/club-admin/Registrations";
+import MyEvents from "@/pages/my-events";
 import SuperAdminLayout from "@/pages/super-admin/SuperAdminLayout";
 import SuperAdminDashboard from "@/pages/super-admin/Dashboard";
 import SuperAdminClubAdmins from "@/pages/super-admin/ClubAdmins";
@@ -25,6 +27,8 @@ import SuperAdminClubs from "@/pages/super-admin/Clubs";
 import SuperAdminApprovals from "@/pages/super-admin/Approvals";
 import SuperAdminAnalytics from "@/pages/super-admin/Analytics";
 import SuperAdminSystem from "@/pages/super-admin/System";
+import ScanQR from "@/pages/scan";
+import EventRegistration from "@/pages/EventRegistration";
 
 function App() {
   const currentUser = useStore((state) => state.currentUser);
@@ -174,6 +178,14 @@ function App() {
           </AdminRoute>
         </Route>
 
+        <Route path="/club-admin/registrations">
+          <AdminRoute requiredRole="club_admin">
+            <ClubAdminLayout>
+              <ClubAdminRegistrations />
+            </ClubAdminLayout>
+          </AdminRoute>
+        </Route>
+
         <Route path="/club-admin/profile">
           <AdminRoute requiredRole="club_admin">
             <ClubAdminLayout>
@@ -190,6 +202,24 @@ function App() {
           </AdminRoute>
         </Route>
         
+        <Route path="/event/:eventId/register">
+          <Layout>
+            <EventRegistration />
+          </Layout>
+        </Route>
+        
+        <Route path="/student/scan">
+          <Layout>
+            <ScanQR />
+          </Layout>
+        </Route>
+        
+        <Route path="/student/my-events">
+          <Layout>
+            <MyEvents />
+          </Layout>
+        </Route>
+
         <Route path="/auth">
           <Layout>
             <AuthPage />
