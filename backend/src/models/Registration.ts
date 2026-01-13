@@ -1,22 +1,46 @@
-import { Schema, model, Types } from "mongoose";
+import { Schema, model, Document } from "mongoose";
 
-const RegistrationSchema = new Schema(
-  {
-    userId: {
-      type: Types.ObjectId,
-      ref: "User",
-      required: true
-    },
-    eventId: {
-      type: Types.ObjectId,
-      ref: "Event",
-      required: true
-    }
+export interface IRegistration extends Document {
+  event: Schema.Types.ObjectId;
+  registrationStatus: "pending" | "approved" | "rejected";
+  attendance: "pending" | "present" | "absent";
+  formData: {
+    name: string;
+    department: string;
+    year: string;
+    email: string;
+    phone: string;
+  };
+  submittedAt: Date;
+  approvedAt?: Date;
+  attendanceMarkedAt?: Date;
+}
+
+const RegistrationSchema = new Schema({
+  event: { type: Schema.Types.ObjectId, ref: "Event", required: true },
+  registrationStatus: { 
+    type: String, 
+    enum: ["pending", "approved", "rejected"], 
+    default: "pending" 
   },
-  { timestamps: true }
-);
+  attendance: { 
+    type: String, 
+    enum: ["pending", "present", "absent"], 
+    default: "pending" 
+  },
+  formData: {
+    name: { type: String, required: true },
+    department: { type: String, required: true },
+    year: { type: String, required: true },
+    email: { type: String, required: true },
+    phone: { type: String, required: true }
+  },
+  submittedAt: { type: Date, default: Date.now },
+  approvedAt: Date,
+  attendanceMarkedAt: Date
+}, { timestamps: true });
 
-// Prevent duplicate registrations
-RegistrationSchema.index({ userId: 1, eventId: 1 }, { unique: true });
+// Unique registration per event per email
+RegistrationSchema.index({ event: 1, "formData.email": 1 }, { unique: true });
 
-export default model("Registration", RegistrationSchema);
+export default model<IRegistration>("Registration", RegistrationSchema);

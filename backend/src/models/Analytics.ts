@@ -1,23 +1,21 @@
-import { Schema, model, Types } from "mongoose";
+import mongoose, { Document, Schema } from "mongoose";
 
-const AnalyticsSchema = new Schema(
-  {
-    eventId: {
-      type: Types.ObjectId,
-      ref: "Event",
-      required: true,
-      unique: true
-    },
-    totalRegistrations: {
-      type: Number,
-      default: 0
-    },
-    totalAttendance: {
-      type: Number,
-      default: 0
-    }
+export interface IAnalytics extends Document {
+  type: string;
+  data: any;
+}
+
+const AnalyticsSchema: Schema = new Schema({
+  type: {
+    type: String,
+    required: true
   },
-  { timestamps: true }
-);
+  data: {
+    type: Schema.Types.Mixed,
+    required: true
+  }
+}, {
+  timestamps: true
+});
 
-export default model("Analytics", AnalyticsSchema);
+export default mongoose.model<IAnalytics>("Analytics", AnalyticsSchema);

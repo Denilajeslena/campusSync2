@@ -17,9 +17,10 @@ interface QRCodeDialogProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (joinCode: string) => void;
   isLoading?: boolean;
+  selectedEvent?: any;
 }
 
-export function QRCodeDialog({ open, onOpenChange, onSubmit, isLoading = false }: QRCodeDialogProps) {
+export function QRCodeDialog({ open, onOpenChange, onSubmit, isLoading = false, selectedEvent }: QRCodeDialogProps) {
   const [method, setMethod] = useState<"qr" | "code">("code");
   
   const form = useForm<z.infer<typeof joinCodeSchema>>({
@@ -38,9 +39,9 @@ export function QRCodeDialog({ open, onOpenChange, onSubmit, isLoading = false }
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="text-2xl">Join Community</DialogTitle>
+          <DialogTitle className="text-2xl">Join Event: {selectedEvent?.title}</DialogTitle>
           <DialogDescription>
-            Scan a QR code or enter a join code to register
+            Enter the unique QR code: <strong>{selectedEvent?.qrCode}</strong>
           </DialogDescription>
         </DialogHeader>
 

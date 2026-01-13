@@ -1,44 +1,50 @@
 import { Router } from "express";
 import { auth } from "../middleware/auth";
-import { getEvents, registerEvent, getStudentAnalytics } from "../controllers/student.controller";
-import Attendance from "../models/Attendance";
-import Analytics from "../models/Analytics";
+import {
+  submitRegistration,
+  scanAttendanceQR,
+  getMyRegistrations,
+  getRegistrationStatus
+} from "../controllers/student.controller";
+import {
+  getNotifications,
+  markAsRead,
+  getUnreadCount
+} from "../controllers/notification.controller";
 
 const router = Router();
 
-router.get("/events", auth, getEvents);
-router.post("/events/:id/register", auth, registerEvent);
-router.get("/analytics", auth, getStudentAnalytics);
-
-// QR scan attendance
-router.post("/events/:eventId/scan", auth, async (req: any, res) => {
-  const { eventId } = req.params;
-  const userId = req.user.id;
-
-  // Prevent duplicate scan
-  const alreadyScanned = await Attendance.findOne({
-    eventId,
-    userId
-  });
-
-  if (alreadyScanned) {
-    return res.status(400).json({ message: "Attendance already marked" });
-  }
-
-  // Mark attendance
-  await Attendance.create({
-    eventId,
-    userId
-  });
-
-  // Update analytics
-  await Analytics.updateOne(
-    { eventId },
-    { $inc: { totalAttendance: 1 } },
-    { upsert: true }
-  );
-
-  res.json({ message: "Attendance marked successfully" });
+// Test endpoint
+router.get("/test", (req, res) => {
+  res.json({ message: "Student routes working", timestamp: new Date() });
 });
+
+// Get all events for testing
+router.get("/test-events", async (req, res) => {
+  try {
+    const Event = require('../models/Event').default;
+    const events = await Event.find().limit(5);
+    res.json({ message: "Available events", events });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Check registration status
+router.get("/registration-status", getRegistrationStatus);
+
+// PHASE 1: Registration submission (no auth required)
+router.post("/events/:eventId/register", submitRegistration);
+
+// PHASE 2: Attendance scanning (auth required)
+router.post("/scan-attendance", auth, scanAttendanceQR);
+
+// Get my registrations
+router.get("/registrations", getMyRegistrations);
+
+// Notifications
+router.get("/notifications", getNotifications);
+router.patch("/notifications/:notificationId/read", markAsRead);
+router.get("/notifications/unread-count", getUnreadCount);
 
 export default router;

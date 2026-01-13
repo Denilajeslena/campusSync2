@@ -1,4 +1,5 @@
 import { useStore } from "@/lib/store";
+import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,7 +42,6 @@ import { useState } from "react";
 const authSchema = z.object({
   email: z.string().email({ message: "Invalid email" }),
   password: z.string().min(6, { message: "Min 6 characters" }),
-  role: z.enum(["student", "club_admin", "super_admin"]),
 });
 
 const registerSchema = z
@@ -74,7 +74,6 @@ export default function AuthPage() {
     defaultValues: {
       email: "",
       password: "",
-      role: "student",
     },
   });
 
@@ -93,22 +92,63 @@ export default function AuthPage() {
   ======================= */
 
   function onLoginSubmit(values: z.infer<typeof authSchema>) {
-    setTimeout(() => {
-      login(values.email, values.role);
+    console.log('🔄 Login form submitted with values:', values);
+    console.log('🌐 API baseURL:', import.meta.env.VITE_API_URL);
+    
+    api.post('/auth/login', {
+      email: values.email,
+      password: values.password
+    })
+    .then((response) => {
+      console.log('✅ Login API success:', response.data);
+      const { token, user } = response.data;
+      
+      if (!token || !user) {
+        console.error('❌ Invalid response format:', response.data);
+        throw new Error('Invalid response format');
+      }
+      
+      // Store token in localStorage
+      localStorage.setItem('token', token);
+      console.log('💾 Token stored in localStorage');
+      
+      // Store user in Zustand
+      login(user.email, user.role, {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      });
+      console.log('👤 User stored in Zustand:', user);
 
       toast({
         title: "Welcome back!",
         description: "You have successfully logged in.",
       });
 
-      if (values.role === "club_admin") {
-        setLocation("/club-admin/dashboard");
-      } else if (values.role === "super_admin") {
-        setLocation("/super-admin/dashboard");
-      } else {
-        setLocation("/dashboard");
-      }
-    }, 600);
+      // Navigate based on role
+      const redirectPath = user.role === "club_admin" ? "/club-admin/dashboard" : 
+                          user.role === "super_admin" ? "/super-admin/dashboard" : 
+                          "/dashboard";
+      
+      console.log('🔄 Redirecting to:', redirectPath);
+      setLocation(redirectPath);
+    })
+    .catch((error) => {
+      console.error('❌ Login API error:', error);
+      console.error('❌ Error response:', error.response?.data);
+      console.error('❌ Error config:', error.config);
+      
+      const errorMessage = error.response?.data?.message || 
+                          error.message || 
+                          "Login failed. Please try again.";
+      
+      toast({
+        title: "Login Failed",
+        description: errorMessage,
+        variant: "destructive"
+      });
+    });
   }
 
   /* =======================
@@ -116,16 +156,38 @@ export default function AuthPage() {
   ======================= */
 
   function onRegisterSubmit(values: z.infer<typeof registerSchema>) {
-    setTimeout(() => {
-      login(values.email, "student");
+    api.post('/auth/register', {
+      name: values.name,
+      email: values.email,
+      password: values.password
+    })
+    .then((response) => {
+      const { token, user } = response.data;
+      
+      // Store token in localStorage
+      localStorage.setItem('token', token);
+      
+      // Store user in Zustand
+      login(user.email, user.role, {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      });
 
       toast({
         title: "Account Created!",
         description: "Welcome to CampusSync!",
       });
 
-      setLocation("/dashboard");
-    }, 600);
+      setLocation("/student/scan");
+    })
+    .catch((error) => {
+      toast({
+        title: "Registration Failed",
+        description: error.response?.data?.message || "Registration failed",
+      });
+    });
   }
 
   /* =======================
@@ -241,7 +303,11 @@ export default function AuthPage() {
                       )}
                     />
 
-                    <Button type="submit" className="w-full">
+                    <Button 
+                      type="submit" 
+                      className="w-full"
+                      onClick={() => console.log('💆 Sign In button clicked')}
+                    >
                       Sign In <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </form>
@@ -263,7 +329,6 @@ export default function AuthPage() {
                         "student@karunya.edu.in"
                       );
                       loginForm.setValue("password", "password");
-                      loginForm.setValue("role", "student");
                     }}
                   >
                     Student
@@ -278,7 +343,6 @@ export default function AuthPage() {
                         "club@karunya.edu.in"
                       );
                       loginForm.setValue("password", "password");
-                      loginForm.setValue("role", "club_admin");
                     }}
                   >
                     Club Admin
@@ -293,7 +357,6 @@ export default function AuthPage() {
                         "admin@karunya.edu.in"
                       );
                       loginForm.setValue("password", "password");
-                      loginForm.setValue("role", "super_admin");
                     }}
                   >
                     Super Admin

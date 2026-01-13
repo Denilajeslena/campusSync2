@@ -1,40 +1,57 @@
-import { Response } from "express";
-import Club from "../models/Club";
+import { Request, Response } from "express";
 import Event from "../models/Event";
-import Analytics from "../models/Analytics";
+import { AuthRequest } from "../middleware/auth";
 
-export const approveEvent = async (req: any, res: Response) => {
-  await Event.findByIdAndUpdate(req.params.eventId, { status: "approved" });
-  res.json({ message: "Event approved" });
+/**
+ * 📋 GET PENDING EVENTS (Admin Dashboard)
+ */
+export const getPendingEvents = async (req: AuthRequest, res: Response) => {
+  try {
+    console.log("🔍 Fetching pending events...");
+    
+    const events = await Event.find({ status: "pending" })
+      .populate("createdBy", "name email")
+      .populate("club", "name")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    console.log(`📊 Found ${events.length} pending events`);
+    
+    res.json(events);
+  } catch (error) {
+    console.error("❌ Fetch pending events error:", error);
+    res.status(500).json({ message: "Failed to fetch pending events" });
+  }
 };
 
-export const rejectEvent = async (req: any, res: Response) => {
-  await Event.findByIdAndUpdate(req.params.eventId, { status: "rejected" });
-  res.json({ message: "Event rejected" });
-};
+/**
+ * 🛡️ APPROVE / REJECT EVENT (Admin only)
+ */
+export const updateEventStatus = async (req: Request, res: Response) => {
+  try {
+    const { eventId } = req.params;
+    const { status } = req.body;
 
-export const getPlatformAnalytics = async (req: any, res: Response) => {
-  const totalClubs = await Club.countDocuments();
-  const totalEvents = await Event.countDocuments();
-  const pendingEvents = await Event.countDocuments({ status: "pending" });
-  const approvedEvents = await Event.countDocuments({ status: "approved" });
-
-  const analytics = await Analytics.aggregate([
-    {
-      $group: {
-        _id: null,
-        totalRegistrations: { $sum: "$totalRegistrations" },
-        totalAttendance: { $sum: "$totalAttendance" }
-      }
+    if (!["approved", "rejected"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status value" });
     }
-  ]);
 
-  res.json({
-    totalClubs,
-    totalEvents,
-    pendingEvents,
-    approvedEvents,
-    totalRegistrations: analytics[0]?.totalRegistrations || 0,
-    totalAttendance: analytics[0]?.totalAttendance || 0
-  });
+    const event = await Event.findByIdAndUpdate(
+      eventId,
+      { status },
+      { new: true }
+    );
+
+    if (!event) {
+      return res.status(404).json({ message: "Event not found" });
+    }
+
+    res.json({
+      message: `Event ${status} successfully`,
+      event,
+    });
+  } catch (error) {
+    console.error("❌ Admin event status error:", error);
+    res.status(500).json({ message: "Failed to update event status" });
+  }
 };

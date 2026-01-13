@@ -1,10 +1,28 @@
-import "./config/env";   // 👈 MUST BE FIRST
+import dotenv from "dotenv";
+
+// Load environment variables FIRST
+dotenv.config();
+
 import app from "./app";
 import connectDB from "./config/db";
 
-connectDB();
+const PORT = process.env.PORT || 5003;
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    console.log("🚀 Starting server...");
+    
+    // Connect to MongoDB BEFORE starting server
+    await connectDB();
+    
+    app.listen(PORT, () => {
+      console.log(`✅ Server running on port ${PORT}`);
+      console.log(`🌐 API available at http://localhost:${PORT}/api`);
+    });
+  } catch (error) {
+    console.error("❌ Failed to start server:", error);
+    process.exit(1);
+  }
+};
+
+startServer();

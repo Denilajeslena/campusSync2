@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { useLocation } from "wouter";
 
 export default function EventPage() {
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     api.get("/student/events")
@@ -12,6 +14,15 @@ export default function EventPage() {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  const handleRegister = async (eventId: string) => {
+    try {
+      await api.post(`/student/events/${eventId}/register`);
+      setLocation("/student/scan");
+    } catch (error) {
+      alert("Registration failed or already registered");
+    }
+  };
 
   if (loading) {
     return <div className="p-6">Loading events...</div>;
@@ -35,16 +46,11 @@ export default function EventPage() {
             {event.description}
           </p>
 
-          {/* REGISTER BUTTON */}
           <button
             className="mt-2 bg-blue-600 text-white px-3 py-1 rounded"
-            onClick={() =>
-              api.post(`/student/events/${event._id}/register`)
-                .then(() => alert("Registered successfully"))
-                .catch(() => alert("Already registered"))
-            }
+            onClick={() => handleRegister(event._id)}
           >
-            Register
+            Register Now
           </button>
         </div>
       ))}

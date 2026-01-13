@@ -19,6 +19,7 @@ import {
   BookOpen,
   ArrowRight,
 } from "lucide-react";
+import StudentNotifications from "@/components/StudentNotifications";
 
 export default function StudentDashboard() {
   const { currentUser } = useStore();
@@ -126,6 +127,9 @@ export default function StudentDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Notifications Section */}
+      <StudentNotifications />
 
       {/* Actions */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -54,6 +54,7 @@ export interface Event {
   image: string;
   category: "Workshop" | "Competition" | "Seminar" | "Social";
   status: "upcoming" | "live" | "past" | "cancelled";
+  qrCode: string;
 }
 
 interface AppState {
@@ -71,7 +72,7 @@ interface AppState {
   isSettingsOpen: boolean;
 
   // ACTIONS
-  login: (email: string, role: Role) => void;
+  login: (email: string, role: Role, userData?: Partial<User>) => void;
   logout: () => void;
   registerEvent: (eventId: string) => void;
   setLoading: (loading: boolean) => void;
@@ -200,6 +201,7 @@ const MOCK_EVENTS: Event[] = [
     image: hackathonImg,
     category: "Competition",
     status: "upcoming",
+    qrCode: "HACK2025",
   },
   {
     id: "e2",
@@ -213,6 +215,7 @@ const MOCK_EVENTS: Event[] = [
     image: roboticsImg,
     category: "Workshop",
     status: "upcoming",
+    qrCode: "ROBOT2025",
   },
   {
     id: "e3",
@@ -226,6 +229,7 @@ const MOCK_EVENTS: Event[] = [
     image: concertImg,
     category: "Social",
     status: "upcoming",
+    qrCode: "SPRING2025",
   },
   {
     id: "e4",
@@ -239,6 +243,7 @@ const MOCK_EVENTS: Event[] = [
     image: campusImg,
     category: "Seminar",
     status: "past",
+    qrCode: "AI2025",
   },
   {
     id: "e5",
@@ -252,6 +257,7 @@ const MOCK_EVENTS: Event[] = [
     image: hackathonImg,
     category: "Workshop",
     status: "upcoming",
+    qrCode: "WEBDEV2025",
   },
   {
     id: "e6",
@@ -265,6 +271,7 @@ const MOCK_EVENTS: Event[] = [
     image: concertImg,
     category: "Social",
     status: "upcoming",
+    qrCode: "CULTURE2025",
   },
   {
     id: "e7",
@@ -278,6 +285,7 @@ const MOCK_EVENTS: Event[] = [
     image: campusImg,
     category: "Competition",
     status: "upcoming",
+    qrCode: "STARTUP2025",
   },
   {
     id: "e8",
@@ -291,6 +299,7 @@ const MOCK_EVENTS: Event[] = [
     image: campusImg,
     category: "Workshop",
     status: "upcoming",
+    qrCode: "PHOTO2025",
   }
 ];
 
@@ -320,8 +329,8 @@ export const useStore = create<AppState>()(
       isSettingsOpen: false,
 
       // ACTIONS
-      login: (email, role) => {
-        const user =
+      login: (email, role, userData?) => {
+        const user = userData || 
           get().users.find((u) => u.email === email) || {
             id: `u-${Date.now()}`,
             name: email.split("@")[0],
@@ -336,10 +345,12 @@ export const useStore = create<AppState>()(
         });
       },
 
-      logout: () =>
+      logout: () => {
+        localStorage.removeItem('token');
         set({
           currentUser: null,
-        }),
+        });
+      },
 
       registerEvent: (eventId) => {
         set((state) => ({

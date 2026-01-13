@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { User, Crown, Mail, Calendar, Search, Filter, MoreHorizontal, UserPlus } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -276,10 +276,10 @@ export default function Members() {
 
               {/* Badges */}
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge className={getRoleColor(member.role)} className="text-xs">
+                <Badge className={`${getRoleColor(member.role)} text-xs`}>
                   {member.role}
                 </Badge>
-                <Badge className={getStatusColor(member.status)} className="text-xs">
+                <Badge className={`${getStatusColor(member.status)} text-xs`}>
                   {member.status}
                 </Badge>
                 <Badge variant="outline" className="text-xs">
