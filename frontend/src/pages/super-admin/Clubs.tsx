@@ -145,19 +145,19 @@ export default function SuperAdminClubs() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {filteredClubs.map((club) => (
-          <Card key={club.id} className="glass-card hover:border-primary/50 transition-all">
+          <Card key={club.id} className="glass-card hover:border-primary/50 transition-all group">
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
                     <Building2 className="w-6 h-6 text-primary" />
                   </div>
-                  <div>
-                    <h3 className="font-semibold">{club.name}</h3>
-                    <p className="text-sm text-muted-foreground">{club.adminName}</p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold glass-title-hover truncate">{club.name}</h3>
+                    <p className="text-sm text-muted-foreground truncate">{club.adminName}</p>
                   </div>
                 </div>
-                <Badge variant={club.status === 'active' ? 'default' : 'secondary'}>
+                <Badge variant={club.status === 'active' ? 'default' : 'secondary'} className="flex-shrink-0">
                   {club.status === 'active' ? (
                     <CheckCircle className="h-3 w-3 mr-1" />
                   ) : (

@@ -145,16 +145,16 @@ export default function ClubAdmins() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {filteredAdmins.map((admin) => (
-          <Card key={admin.id} className="glass-card hover:border-primary/50 transition-all">
+          <Card key={admin.id} className="glass-card hover:border-primary/50 transition-all group">
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
                     <UserCheck className="w-6 h-6 text-primary" />
                   </div>
-                  <div>
-                    <h3 className="font-semibold">{admin.name}</h3>
-                    <p className="text-sm text-muted-foreground">{admin.email}</p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold glass-title-hover truncate">{admin.name}</h3>
+                    <p className="text-sm text-muted-foreground truncate">{admin.email}</p>
                   </div>
                 </div>
               </div>
@@ -164,7 +164,7 @@ export default function ClubAdmins() {
                 <p className="text-sm font-medium">Club</p>
                 <div className="flex items-center gap-2 mt-1">
                   <Building2 className="h-4 w-4 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">{admin.clubName}</p>
+                  <p className="text-sm text-muted-foreground glass-title-hover">{admin.clubName}</p>
                 </div>
               </div>
               

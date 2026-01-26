@@ -23,6 +23,7 @@ import StudentNotifications from "@/components/StudentNotifications";
 
 export default function StudentDashboard() {
   const { currentUser } = useStore();
+  const { hoverMagnification } = useStore();
   const [, setLocation] = useLocation();
 
   const [analytics, setAnalytics] = useState<{
@@ -81,7 +82,7 @@ export default function StudentDashboard() {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/30 hover:border-purple-500/50" onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = `scale(${hoverMagnification})`}} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)'}}>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
@@ -97,7 +98,7 @@ export default function StudentDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/30 hover:border-purple-500/50" onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = `scale(${hoverMagnification})`}} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)'}}>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
@@ -113,7 +114,7 @@ export default function StudentDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/30 hover:border-purple-500/50" onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = `scale(${hoverMagnification})`}} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)'}}>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
@@ -133,7 +134,7 @@ export default function StudentDashboard() {
 
       {/* Actions */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/30 hover:scale-[1.05] hover:border-purple-500/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CalendarDays className="h-5 w-5" />
@@ -154,7 +155,7 @@ export default function StudentDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/30 hover:border-purple-500/50" onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = `scale(${hoverMagnification})`}} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)'}}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BookOpen className="h-5 w-5" />
@@ -166,7 +167,6 @@ export default function StudentDashboard() {
               Explore and join student clubs.
             </p>
             <Button
-              variant="outline"
               className="w-full justify-between"
               onClick={() => setLocation("/clubs")}
             >
@@ -178,7 +178,7 @@ export default function StudentDashboard() {
       </div>
 
       {/* Status */}
-      <Card className="bg-muted/40">
+      <Card className="bg-muted/40 transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/30 hover:border-purple-500/50" onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = `scale(${hoverMagnification})`}} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)'}}>
         <CardContent className="pt-6 flex items-center justify-between">
           <div>
             <p className="text-sm text-muted-foreground">

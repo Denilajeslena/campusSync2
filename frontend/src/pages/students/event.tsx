@@ -63,7 +63,7 @@ export default function EventsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredEvents.map((event) => (
-          <Card key={event.id} className="h-full hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group overflow-hidden border-border/60">
+          <Card key={event.id} className="h-full hover:shadow-2xl hover:shadow-purple-500/30 transition-all duration-300 hover:-translate-y-1 hover:scale-[1.08] group overflow-hidden border-border/60 hover:border-purple-500/50">
             <div className="relative h-48 overflow-hidden">
               <img 
                 src={event.image} 

@@ -106,8 +106,8 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
                 onClick={() => handleNavigation(item.path)}
                 className={`group relative px-4 py-2 rounded-xl transition-all duration-300 flex flex-col items-center gap-1 min-w-[80px] ${
                   isActive
-                    ? 'bg-white/10'
-                    : 'hover:bg-white/5'
+                    ? 'bg-gradient-to-b from-white/20 to-white/5 backdrop-blur-md border border-white/20 shadow-lg shadow-white/10 scale-110'
+                    : 'hover:bg-gradient-to-br hover:from-white/25 hover:via-white/15 hover:to-white/5 hover:backdrop-blur-xl hover:border hover:border-white/30 hover:shadow-2xl hover:shadow-purple-500/30 hover:scale-110'
                 }`}
               >
                 <Icon className={`h-6 w-6 ${

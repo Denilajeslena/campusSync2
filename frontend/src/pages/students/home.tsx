@@ -192,7 +192,7 @@ export default function HomePage() {
               className="group animate-fade-in-up opacity-0"
               style={{ animationDelay: `${index * 0.1}s`, animationFillMode: 'forwards' }}
             >
-              <Card className="glass-card overflow-hidden border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] glow-hover h-full flex flex-col">
+              <Card className="glass-card overflow-hidden border-white/10 hover:border-purple-500/50 transition-all duration-500 hover:scale-[1.08] hover:shadow-2xl hover:shadow-purple-500/30 h-full flex flex-col">
                 <div className="relative h-56 overflow-hidden">
                   <img 
                     src={event.image} 
