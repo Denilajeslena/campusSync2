@@ -86,9 +86,9 @@ interface SuperAdminState {
 }
 
 const MOCK_CLUB_ADMINS: AdminUser[] = [
-  { id: "ca1", name: "Sarah Chen", email: "sarah@college.edu", clubName: "Tech Innovators", status: "active", joinedDate: "2023-09-15" },
-  { id: "ca2", name: "Alex Rivera", email: "alex@college.edu", clubName: "Music Society", status: "active", joinedDate: "2023-10-22" },
-  { id: "ca3", name: "Emily Johnson", email: "emily@college.edu", clubName: "Drama Club", status: "suspended", joinedDate: "2023-11-05" },
+  { id: "ca1", name: "Sarah Chen", email: "sarah@college.edu", clubName: "Nature Club", status: "active", joinedDate: "2023-09-15" },
+  { id: "ca2", name: "Alex Rivera", email: "alex@college.edu", clubName: "NSS", status: "active", joinedDate: "2023-10-22" },
+  { id: "ca3", name: "Emily Johnson", email: "emily@college.edu", clubName: "KALA - Karunya Art & Cultural Association", status: "active", joinedDate: "2023-11-05" },
   { id: "ca4", name: "Michael Brown", email: "michael@college.edu", clubName: "Photography Club", status: "active", joinedDate: "2024-01-10" },
 ];
 
@@ -101,44 +101,44 @@ const MOCK_STUDENTS: Student[] = [
 ];
 
 const MOCK_EVENTS: AdminEvent[] = [
-  { id: "e1", title: "Annual Hackathon", clubName: "Tech Innovators", date: "2025-04-15", status: "upcoming", attendees: 150 },
-  { id: "e2", title: "Spring Concert", clubName: "Music Society", date: "2025-05-01", status: "live", attendees: 800 },
-  { id: "e3", title: "Drama Performance", clubName: "Drama Club", date: "2025-03-25", status: "upcoming", attendees: 200 },
+  { id: "e1", title: "Nature Walk", clubName: "Nature Club", date: "2025-04-15", status: "upcoming", attendees: 150 },
+  { id: "e2", title: "Blood Donation Camp", clubName: "NSS", date: "2025-05-01", status: "live", attendees: 220 },
+  { id: "e3", title: "Kala Fest", clubName: "KALA - Karunya Art & Cultural Association", date: "2025-03-25", status: "upcoming", attendees: 300 },
   { id: "e4", title: "Photo Exhibition", clubName: "Photography Club", date: "2025-04-10", status: "flagged", attendees: 75 },
 ];
 
 const MOCK_CLUBS: Club[] = [
   {
     id: "c1",
-    name: "Tech Innovators",
-    description: "Exploring cutting-edge technology and innovation",
+    name: "Nature Club",
+    description: "Explore the beauty of nature and environmental conservation",
     adminName: "Sarah Chen",
     adminEmail: "sarah@college.edu",
-    memberCount: 45,
+    memberCount: 145,
     eventCount: 8,
     status: "active",
     createdDate: "2023-09-15"
   },
   {
     id: "c2",
-    name: "Music Society",
-    description: "Celebrating music and performing arts",
+    name: "NSS",
+    description: "National Service Scheme - Service to society and community development",
     adminName: "Alex Rivera",
     adminEmail: "alex@college.edu",
-    memberCount: 32,
+    memberCount: 220,
     eventCount: 12,
     status: "active",
     createdDate: "2023-10-22"
   },
   {
     id: "c3",
-    name: "Drama Club",
-    description: "Theater and dramatic performances",
+    name: "KALA - Karunya Art & Cultural Association",
+    description: "Celebrating arts and cultural expressions through various performances",
     adminName: "Emily Johnson",
     adminEmail: "emily@college.edu",
-    memberCount: 28,
-    eventCount: 6,
-    status: "suspended",
+    memberCount: 156,
+    eventCount: 15,
+    status: "active",
     createdDate: "2023-11-05"
   },
   {
@@ -147,7 +147,7 @@ const MOCK_CLUBS: Club[] = [
     description: "Capturing moments and artistic expression",
     adminName: "Michael Brown",
     adminEmail: "michael@college.edu",
-    memberCount: 19,
+    memberCount: 89,
     eventCount: 4,
     status: "active",
     createdDate: "2024-01-10"

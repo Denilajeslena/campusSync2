@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,7 @@ interface Notification {
 }
 
 export default function StudentNotifications() {
+  const { hoverMagnification } = useStore();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -62,7 +64,7 @@ export default function StudentNotifications() {
   }
 
   return (
-    <Card>
+    <Card className="transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/30 hover:scale-[1.02] hover:border-purple-500/50" onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.transform = `scale(${hoverMagnification})`}} onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.transform = 'scale(1)'}}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bell className="h-5 w-5" />

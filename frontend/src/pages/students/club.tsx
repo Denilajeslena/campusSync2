@@ -57,7 +57,7 @@ export default function ClubsPage() {
                   {club.members > 100 ? "Popular" : "Join Club"}
                 </Button>
               </div>
-              <CardTitle className="text-xl mb-1">{club.name}</CardTitle>
+              <CardTitle className="text-xl mb-1 glass-title-hover">{club.name}</CardTitle>
               <Badge variant="outline">{club.category}</Badge>
             </CardHeader>
             <CardContent className="px-6 pb-6">

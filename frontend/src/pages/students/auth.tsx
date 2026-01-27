@@ -68,6 +68,11 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
   const loginForm = useForm<z.infer<typeof authSchema>>({
     resolver: zodResolver(authSchema),
@@ -92,6 +97,7 @@ export default function AuthPage() {
   ======================= */
 
   function onLoginSubmit(values: z.infer<typeof authSchema>) {
+    setLoginError("");
     console.log('🔄 Login form submitted with values:', values);
     console.log('🌐 API baseURL:', import.meta.env.VITE_API_URL);
     
@@ -143,12 +149,45 @@ export default function AuthPage() {
                           error.message || 
                           "Login failed. Please try again.";
       
+      setLoginError(errorMessage);
+      
       toast({
         title: "Login Failed",
         description: errorMessage,
         variant: "destructive"
       });
     });
+  }
+
+  /* =======================
+     FORGOT PASSWORD HANDLER
+  ======================= */
+
+  async function handleForgotPassword(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      setResetLoading(true);
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      setResetSent(true);
+      toast({
+        title: "Email Sent",
+        description: `Password reset link sent to ${forgotEmail}`,
+      });
+      setTimeout(() => {
+        setResetSent(false);
+        setShowForgotPassword(false);
+        setForgotEmail("");
+      }, 3000);
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: "Failed to send reset link",
+        variant: "destructive"
+      });
+    } finally {
+      setResetLoading(false);
+    }
   }
 
   /* =======================
@@ -299,9 +338,29 @@ export default function AuthPage() {
                               </button>
                             </div>
                           </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
+
+                    {/* Error Message Display */}
+                    {loginError && (
+                      <div className="bg-destructive/10 border border-destructive/30 text-destructive text-sm p-3 rounded-lg flex items-center gap-2 animate-wiggle">
+                        <span>⚠️</span>
+                        <span>{loginError}</span>
+                      </div>
+                    )}
+
+                    {/* Forgot Password Link */}
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setShowForgotPassword(true)}
+                        className="text-xs text-primary hover:text-primary/80 transition-colors font-medium hover:underline"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
 
                     <Button 
                       type="submit" 
@@ -329,6 +388,7 @@ export default function AuthPage() {
                         "student@karunya.edu.in"
                       );
                       loginForm.setValue("password", "password");
+                      setLoginError("");
                     }}
                   >
                     Student
@@ -343,6 +403,7 @@ export default function AuthPage() {
                         "club@karunya.edu.in"
                       );
                       loginForm.setValue("password", "password");
+                      setLoginError("");
                     }}
                   >
                     Club Admin
@@ -357,6 +418,7 @@ export default function AuthPage() {
                         "admin@karunya.edu.in"
                       );
                       loginForm.setValue("password", "password");
+                      setLoginError("");
                     }}
                   >
                     Super Admin
@@ -454,6 +516,74 @@ export default function AuthPage() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Forgot Password Modal */}
+        {showForgotPassword && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <Card className="glass-card border-white/10 shadow-2xl w-full max-w-md animate-scale-in">
+              <CardHeader>
+                <button
+                  onClick={() => {
+                    setShowForgotPassword(false);
+                    setResetSent(false);
+                    setForgotEmail("");
+                  }}
+                  className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-sm font-medium mb-2"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Login
+                </button>
+                <CardTitle>Reset Password</CardTitle>
+                <CardDescription>
+                  {resetSent
+                    ? "Check your email for a password reset link"
+                    : "Enter your email address and we'll send you a link to reset your password"}
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent>
+                {!resetSent ? (
+                  <form onSubmit={handleForgotPassword} className="space-y-4">
+                    <div>
+                      <label className="text-sm font-medium text-foreground block mb-2">Email Address</label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                        <Input
+                          type="email"
+                          placeholder="you@example.com"
+                          value={forgotEmail}
+                          onChange={(e) => setForgotEmail(e.target.value)}
+                          className="pl-9 bg-white/5 border-white/10"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <Button
+                      type="submit"
+                      disabled={resetLoading}
+                      className="w-full"
+                    >
+                      {resetLoading ? "Sending..." : "Send Reset Link"}
+                    </Button>
+                  </form>
+                ) : (
+                  <div className="text-center space-y-4">
+                    <div className="flex justify-center mb-4">
+                      <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center animate-bounce">
+                        <span className="text-3xl">✓</span>
+                      </div>
+                    </div>
+                    <p className="text-foreground font-medium">Email sent successfully!</p>
+                    <p className="text-sm text-muted-foreground">
+                      We've sent a password reset link to <span className="font-medium text-foreground">{forgotEmail}</span>
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );

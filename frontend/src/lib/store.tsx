@@ -70,6 +70,7 @@ interface AppState {
   // UI STATE
   isLoading: boolean;
   isSettingsOpen: boolean;
+  hoverMagnification: number;
 
   // ACTIONS
   login: (email: string, role: Role, userData?: Partial<User>) => void;
@@ -77,6 +78,7 @@ interface AppState {
   registerEvent: (eventId: string) => void;
   setLoading: (loading: boolean) => void;
   setSettingsOpen: (open: boolean) => void;
+  setHoverMagnification: (value: number) => void;
 }
 
 // =====================
@@ -134,56 +136,56 @@ const MOCK_USERS: User[] = [
 const MOCK_CLUBS: Club[] = [
   {
     id: "c1",
-    name: "Tech Innovators",
-    description: "Building the future with code and hardware. Join us for workshops, hackathons, and tech talks.",
-    category: "Technical",
+    name: "Nature Club",
+    description: "Explore the beauty of nature and environmental conservation.",
+    category: "Academic",
     image: roboticsImg,
-    members: 156,
+    members: 145,
     adminId: "u2",
   },
   {
     id: "c2",
-    name: "Music Society",
-    description: "For those who live and breathe rhythm. From classical to contemporary, we celebrate all genres.",
-    category: "Cultural",
+    name: "NSS",
+    description: "National Service Scheme - Service to society and community development.",
+    category: "Academic",
     image: concertImg,
-    members: 89,
+    members: 220,
     adminId: "u2",
   },
   {
     id: "c3",
-    name: "Hack Club",
-    description: "Sleep is for the weak. Code is forever. Join the most active coding community on campus.",
-    category: "Technical",
+    name: "KALA - Karunya Art & Cultural Association",
+    description: "Celebrating arts and cultural expressions through various performances.",
+    category: "Cultural",
     image: hackathonImg,
-    members: 234,
+    members: 156,
     adminId: "u2",
   },
   {
     id: "c4",
     name: "Photography Club",
-    description: "Capture moments, create memories. Learn photography techniques and showcase your work.",
+    description: "Capture moments and explore the art of visual storytelling.",
     category: "Cultural",
     image: campusImg,
-    members: 67,
+    members: 89,
     adminId: "u2",
   },
   {
     id: "c5",
-    name: "Debate Society",
-    description: "Where words become weapons and arguments become art. Sharpen your speaking skills.",
-    category: "Academic",
+    name: "Music Club",
+    description: "For music enthusiasts and performers of all genres.",
+    category: "Cultural",
     image: campusImg,
-    members: 45,
+    members: 120,
     adminId: "u2",
   },
   {
     id: "c6",
-    name: "Drama Club",
-    description: "All the world's a stage. Join us for theatrical performances and acting workshops.",
-    category: "Cultural",
+    name: "Rotaract Club",
+    description: "Action-oriented community service and leadership development.",
+    category: "Academic",
     image: concertImg,
-    members: 78,
+    members: 95,
     adminId: "u2",
   }
 ];
@@ -327,6 +329,7 @@ export const useStore = create<AppState>()(
       // UI
       isLoading: false,
       isSettingsOpen: false,
+      hoverMagnification: 1.05,
 
       // ACTIONS
       login: (email, role, userData?) => {
@@ -370,6 +373,7 @@ export const useStore = create<AppState>()(
 
       setLoading: (loading) => set({ isLoading: loading }),
       setSettingsOpen: (open) => set({ isSettingsOpen: open }),
+      setHoverMagnification: (value) => set({ hoverMagnification: value }),
     }),
     {
       name: "campus-sync-storage",
