@@ -5,19 +5,62 @@ import {
   scanAttendanceQR,
   getMyRegistrations,
   getRegistrationStatus,
-  getStudentAnalytics // 👈 ADDED
+  getStudentAnalytics
 } from "../controllers/student.controller";
 import {
   getNotifications,
   markAsRead,
   getUnreadCount
 } from "../controllers/notification.controller";
+import Student from '../models/Student';
+import Club from '../models/Club';
+import ClubRegistration from '../models/ClubRegistration';
 
 const router = Router();
 
-// Test endpoint
-router.get("/test", (req, res) => {
-  res.json({ message: "Student routes working", timestamp: new Date() });
+// Get all clubs with capacity info
+router.get('/clubs', async (req, res) => {
+  try {
+    const clubs = await Club.find({}, 'name slug category description maxStudents currentStudents capacityApproved');
+    res.json(clubs);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch clubs' });
+  }
+});
+
+// Check if student profile exists
+router.get('/profile/:studentId', async (req, res) => {
+  try {
+    const student = await Student.findOne({ studentId: req.params.studentId });
+    res.json(student);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch student' });
+  }
+});
+
+// Student registration
+router.post('/register', async (req, res) => {
+  try {
+    const { studentId, name, department, year, email, phone, clubs } = req.body;
+    let student = await Student.findOne({ studentId });
+    if (!student) {
+      student = await Student.create({ studentId, name, department, year, email, phone, clubs: [] });
+    }
+    const registrations = [];
+    for (const clubId of clubs) {
+      const club = await Club.findById(clubId);
+      if (!club.capacityApproved || club.currentStudents >= club.maxStudents) {
+        registrations.push({ clubId, status: 'Rejected' });
+        continue;
+      }
+      const reg = await ClubRegistration.create({ studentId: student._id, clubId, status: 'Pending' });
+      registrations.push({ clubId, status: 'Pending' });
+      // TODO: Socket.IO notification logic
+    }
+    res.json({ student, registrations });
+  } catch (err) {
+    res.status(500).json({ error: 'Registration failed' });
+  }
 });
 
 // Get all events for testing

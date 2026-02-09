@@ -7,6 +7,7 @@ export interface AuthRequest extends Request {
     id: string;
     role: string;
     clubId?: string;
+    email?: string;
   };
 }
 
@@ -33,7 +34,8 @@ export const auth = async (
     req.user = {
       id: user._id.toString(),
       role: user.role,
-      clubId: user.club ? user.club.toString() : undefined
+      clubId: user.club ? user.club.toString() : undefined,
+      email: user.email
     };
 
     next();

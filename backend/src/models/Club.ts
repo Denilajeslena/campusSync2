@@ -12,7 +12,10 @@ const clubSchema = new mongoose.Schema(
         ref: "User"
       }
     ],
-    isActive: { type: Boolean, default: true }
+    isActive: { type: Boolean, default: true },
+    maxStudents: { type: Number, default: 0 },
+    currentStudents: { type: Number, default: 0 },
+    capacityApproved: { type: Boolean, default: false }
   },
   { timestamps: true }
 );
