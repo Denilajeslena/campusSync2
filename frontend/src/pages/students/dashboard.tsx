@@ -79,12 +79,13 @@ export default function StudentDashboard() {
 
         // 2. Events
         try {
-          const eventsRes = await api.get("/events");
-          // Handle potential data wrapping (e.g. { data: [...] } or just [...])
-          const rawEvents = eventsRes.data?.data || eventsRes.data;
-          const allEvents = Array.isArray(rawEvents) ? rawEvents : [];
-
-          const futureEvents = allEvents
+          // Strictly filter by clubs student is registered in
+          const clubsRes = await api.get(`/student/profile/${currentUser.studentId}`);
+          const studentClubs = clubsRes.data?.clubs || [];
+          const eventsRes = await api.get(`/student/dashboard?studentId=${currentUser.studentId}`);
+          const clubEvents = Array.isArray(eventsRes.data?.events) ? eventsRes.data.events : [];
+          const filteredEvents = clubEvents.filter((e: Event) => studentClubs.includes(e.club));
+          const futureEvents = filteredEvents
             .filter((e: Event) => new Date(e.date) > new Date())
             .sort((a: Event, b: Event) => new Date(a.date).getTime() - new Date(b.date).getTime())
             .slice(0, 3);

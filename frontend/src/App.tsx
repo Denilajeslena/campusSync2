@@ -6,6 +6,7 @@ import HomePage from "@/pages/students/home";
 import EventPage from "@/pages/students/event";
 import StudentClubPage from "@/pages/students/club";
 import StudentDashboard from "@/pages/students/dashboard";
+import StudentApp from "@/pages/StudentApp";
 import Activities from "@/pages/students/activities";
 import Profile from "@/pages/students/profile";
 import MyEvents from "@/pages/my-events";
@@ -169,9 +170,9 @@ function App() {
           </Layout>
         </Route>
 
-        <Route path="/dashboard">
+        <Route path="/student">
           <Layout>
-            <StudentDashboard />
+            <StudentApp />
           </Layout>
         </Route>
 
