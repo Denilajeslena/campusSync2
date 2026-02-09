@@ -5,17 +5,24 @@ dotenv.config();
 
 import app from "./app";
 import connectDB from "./config/db";
+import http from "http";
+import { Server as SocketIOServer } from "socket.io";
+import Registration from "./models/Registration";
+import Event from "./models/Event";
 
-const PORT = process.env.PORT || 5003;
+const PORT = process.env.PORT || 5000;
+let io: SocketIOServer;
 
 const startServer = async () => {
   try {
     console.log("🚀 Starting server...");
-    
-    // Connect to MongoDB BEFORE starting server
     await connectDB();
-    
-    app.listen(PORT, () => {
+    const server = http.createServer(app);
+    io = new SocketIOServer(server, {
+      cors: { origin: "*" }
+    });
+    app.set("io", io);
+    server.listen(PORT, () => {
       console.log(`✅ Server running on port ${PORT}`);
       console.log(`🌐 API available at http://localhost:${PORT}/api`);
     });
@@ -25,4 +32,5 @@ const startServer = async () => {
   }
 };
 
+export { io };
 startServer();

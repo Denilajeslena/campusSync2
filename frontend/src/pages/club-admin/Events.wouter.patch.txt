@@ -1,0 +1,16 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+// ...existing imports...
+
+// ...existing code...
+
+// Replace the View button logic inside the event card actions:
+// <Button ... onClick={() => { setSelectedEvent(event); setShowDetailsModal(true); }}>
+//   <Eye ... /> View
+// </Button>
+// With:
+// <Button ... onClick={() => navigate(`/club-admin/events/${event._id}`)}>
+//   <Eye ... /> View
+// </Button>
+
+// Full patch will be applied to the main Events.tsx file.

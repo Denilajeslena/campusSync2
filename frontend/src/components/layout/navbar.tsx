@@ -1,20 +1,17 @@
-import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2 } from 'lucide-react';
+import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, UserCheck } from 'lucide-react';
 import { useLocation } from 'wouter';
-import { useStore } from '@/lib/store';
+import { useAuthStore } from '@/lib/authStore';
 import { useState, useRef, useEffect } from 'react';
 import NotificationPopup from '@/components/ui/notification-popup';
 import NotificationBell from '@/components/NotificationBell';
 
-interface NavbarProps {
-  isAuthenticated?: boolean;
-}
-
-export default function Navbar({ isAuthenticated = false }: NavbarProps) {
+export default function Navbar() {
   const [location, setLocation] = useLocation();
-  const logout = useStore((state) => state.logout);
-  const currentUser = useStore((state) => state.currentUser);
-  const setLoading = useStore((state) => state.setLoading);
-  const setSettingsOpen = useStore((state) => state.setSettingsOpen);
+  const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
+  const role = useAuthStore((state) => state.role);
+  const clubSlug = useAuthStore((state) => state.clubSlug);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
@@ -25,23 +22,19 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
 
   const handleNavigation = async (path: string) => {
     if (location === path) return;
-    setLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 800));
     setLocation(path);
     setIsDropdownOpen(false);
   };
 
   const handleLogout = async () => {
-    setLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 800));
     logout();
     setIsDropdownOpen(false);
     setLocation('/');
   };
 
   const getInitials = () => {
-    if (!currentUser) return 'U';
-    return currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    if (!user) return 'U';
+    return user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
   useEffect(() => {
@@ -65,22 +58,34 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Standard items always available (Events, Clubs)
-  const commonItems = [
-    { name: 'Events', path: '/events', icon: Calendar },
-    { name: 'Clubs', path: '/clubs', icon: Users },
-  ];
-
-  // Auth items include Dashboard + Activity + My Events + Common items
-  const authItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
-    { name: 'Activity', path: '/activities', icon: BarChart2 },
-    { name: 'My Events', path: '/student/my-events', icon: Calendar },
-    ...commonItems,
-  ];
-
-  // Select which items to show
-  const navItems = isAuthenticated ? authItems : commonItems;
+  // Role-based navigation items
+  let navItems = [];
+  
+  if (role === 'club_admin' && clubSlug) {
+    // Club admin navbar
+    navItems = [
+      { name: 'Dashboard', path: `/club/${clubSlug}/admin/dashboard`, icon: LayoutGrid },
+      { name: 'Events', path: `/club/${clubSlug}/admin/events`, icon: Calendar },
+      { name: 'Registrations', path: `/club/${clubSlug}/admin/registrations`, icon: UserCheck },
+      { name: 'Members', path: `/club/${clubSlug}/admin/members`, icon: Users },
+      { name: 'Analytics', path: `/club/${clubSlug}/admin/analytics`, icon: BarChart2 },
+    ];
+  } else if (isAuthenticated) {
+    // Student navbar
+    navItems = [
+      { name: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
+      { name: 'Activity', path: '/activities', icon: BarChart2 },
+      { name: 'My Events', path: '/student/my-events', icon: Calendar },
+      { name: 'Events', path: '/events', icon: Calendar },
+      { name: 'Clubs', path: '/clubs', icon: Users },
+    ];
+  } else {
+    // Public navbar
+    navItems = [
+      { name: 'Events', path: '/events', icon: Calendar },
+      { name: 'Clubs', path: '/clubs', icon: Users },
+    ];
+  }
 
   return (
     <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
@@ -155,10 +160,10 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
                 {isDropdownOpen && (
                   <div className="absolute right-0 mt-4 w-72 rounded-[24px] bg-[#1a1a1f] border border-white/10 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right z-50">
                     <div className="p-6 bg-[#0f0f12]">
-                       <h3 className="text-lg font-bold text-white">{currentUser?.name}</h3>
-                       <p className="text-sm text-gray-400 mt-1">{currentUser?.email}</p>
+                       <h3 className="text-lg font-bold text-white">{user?.name}</h3>
+                       <p className="text-sm text-gray-400 mt-1">{user?.email}</p>
                        <div className="mt-3 inline-flex items-center px-3 py-1 rounded-full bg-[#6366f1] text-white text-xs font-bold">
-                          {currentUser?.role === 'student' ? 'Student' : 'Admin'}
+                          {role === 'student' ? 'Student' : role === 'club_admin' ? 'Club Admin' : 'Admin'}
                        </div>
                     </div>
 
@@ -171,10 +176,7 @@ export default function Navbar({ isAuthenticated = false }: NavbarProps) {
                         <span className="font-medium">My Profile</span>
                       </button>
                       <button 
-                        onClick={() => {
-                          setIsDropdownOpen(false);
-                          setSettingsOpen(true);
-                        }}
+                        onClick={() => setIsDropdownOpen(false)}
                         className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors group"
                       >
                         <Settings className="h-4 w-4 text-gray-500 group-hover:text-white transition-colors" />

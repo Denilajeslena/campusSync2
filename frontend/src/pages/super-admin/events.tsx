@@ -9,13 +9,10 @@ import {
   Calendar,
   Search,
   Filter,
-  Edit,
   Download,
-  Eye,
   XCircle,
   CheckCircle,
   Clock,
-  AlertTriangle,
   Flag,
   Users
 } from "lucide-react";
@@ -25,61 +22,59 @@ export default function Events() {
   const [searchTerm, setSearchTerm] = useState("");
   const [actionDialog, setActionDialog] = useState<{
     open: boolean;
-    type: 'cancel' | 'flag' | null;
+    type: string | null;
     eventId: string | null;
   }>({ open: false, type: null, eventId: null });
 
-  const filteredEvents = events.filter(event =>
-    event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    event.clubName.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filtered events based on search
+  const filteredEvents = Array.isArray(events)
+    ? events.filter(e =>
+        e.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        e.clubName?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    : [];
 
-  const upcomingEvents = events.filter(e => e.status === 'upcoming').length;
-  const liveEvents = events.filter(e => e.status === 'live').length;
-  const cancelledEvents = events.filter(e => e.status === 'cancelled').length;
-  const flaggedEvents = events.filter(e => e.status === 'flagged').length;
+  // Event status counts
+  const upcomingEvents = filteredEvents.filter(e => e.status === 'upcoming').length;
+  const liveEvents = filteredEvents.filter(e => e.status === 'live').length;
+  const flaggedEvents = filteredEvents.filter(e => e.status === 'flagged').length;
+  const cancelledEvents = filteredEvents.filter(e => e.status === 'cancelled').length;
 
-  const handleAction = (type: 'cancel' | 'flag', eventId: string) => {
-    setActionDialog({ open: true, type, eventId });
-  };
-
-  const confirmAction = () => {
-    if (!actionDialog.eventId || !actionDialog.type) return;
-
-    switch (actionDialog.type) {
-      case 'cancel':
-        cancelEvent(actionDialog.eventId);
-        break;
-      case 'flag':
-        flagEvent(actionDialog.eventId);
-        break;
-    }
-
-    setActionDialog({ open: false, type: null, eventId: null });
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'upcoming': return 'default';
-      case 'live': return 'default';
-      case 'cancelled': return 'destructive';
-      case 'flagged': return 'secondary';
-      default: return 'secondary';
-    }
-  };
-
+  // Helpers for status
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'upcoming': return Clock;
       case 'live': return CheckCircle;
-      case 'cancelled': return XCircle;
       case 'flagged': return Flag;
-      default: return Clock;
+      case 'cancelled': return XCircle;
+      default: return Calendar;
+    }
+  };
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'upcoming': return 'secondary';
+      case 'live': return 'success';
+      case 'flagged': return 'warning';
+      case 'cancelled': return 'destructive';
+      default: return 'default';
     }
   };
 
+  // Action handlers
+  const handleAction = (type: string, eventId: string) => {
+    setActionDialog({ open: true, type, eventId });
+  };
+  const confirmAction = () => {
+    if (actionDialog.type === 'cancel' && actionDialog.eventId) {
+      cancelEvent(actionDialog.eventId);
+    } else if (actionDialog.type === 'flag' && actionDialog.eventId) {
+      flagEvent(actionDialog.eventId);
+    }
+    setActionDialog({ open: false, type: null, eventId: null });
+  };
+
   return (
-    <div className="p-6 space-y-6">
+    <>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-2">
@@ -106,7 +101,6 @@ export default function Events() {
             </div>
           </CardContent>
         </Card>
-        
         <Card className="glass-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -118,7 +112,6 @@ export default function Events() {
             </div>
           </CardContent>
         </Card>
-
         <Card className="glass-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -130,7 +123,6 @@ export default function Events() {
             </div>
           </CardContent>
         </Card>
-
         <Card className="glass-card">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -160,114 +152,96 @@ export default function Events() {
         </Button>
       </div>
 
-      <Card className="glass-card">
-        <CardHeader>
-          <CardTitle>All Events</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {filteredEvents.map((event) => {
-              const StatusIcon = getStatusIcon(event.status);
-              return (
-                <div key={event.id} className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                      <Calendar className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold">{event.title}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {event.clubName} • {new Date(event.date).toLocaleDateString()}
-                      </p>
-                    </div>
+              <Card className="glass-card">
+                <CardHeader>
+                  <CardTitle>All Events</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {Array.isArray(filteredEvents) && filteredEvents.length > 0 ? (
+                      filteredEvents.map((event) => {
+                        const StatusIcon = getStatusIcon(event.status);
+                        return (
+                          <div key={event.id} className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+                            <div className="flex items-center gap-4">
+                              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <Calendar className="w-6 h-6 text-primary" />
+                              </div>
+                              <div>
+                                <h4 className="font-semibold">{event.title}</h4>
+                                <p className="text-sm text-muted-foreground">
+                                  {event.clubName}  ¹ {new Date(event.date).toLocaleDateString()}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-6">
+                              <div className="text-center">
+                                <p className="text-sm font-medium flex items-center gap-1">
+                                  <Users className="h-3 w-3" />
+                                  {event.attendees}
+                                </p>
+                                <p className="text-xs text-muted-foreground">Attendees</p>
+                              </div>
+                              <Badge variant={getStatusColor(event.status)} className="gap-1">
+                                <StatusIcon className="h-3 w-3" />
+                                {event.status}
+                              </Badge>
+                              <div className="flex gap-2">
+                                <Button 
+                                  size="sm" 
+                                  variant="outline"
+                                  onClick={() => handleAction('flag', event.id)}
+                                >
+                                  <Flag className="h-3 w-3 mr-1" />
+                                  Flag
+                                </Button>
+                                <Button 
+                                  size="sm" 
+                                  variant="destructive"
+                                  onClick={() => handleAction('cancel', event.id)}
+                                >
+                                  <XCircle className="h-3 w-3 mr-1" />
+                                  Cancel
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="text-center text-muted-foreground py-12">
+                        <p className="text-lg font-semibold mb-2">No events found</p>
+                        <p>There are currently no events to display.</p>
+                      </div>
+                    )}
                   </div>
-                  
-                  <div className="flex items-center gap-6">
-                    <div className="text-center">
-                      <p className="text-sm font-medium flex items-center gap-1">
-                        <Users className="h-3 w-3" />
-                        {event.attendees}
-                      </p>
-                      <p className="text-xs text-muted-foreground">Attendees</p>
-                    </div>
-                    
-                    <Badge variant={getStatusColor(event.status)} className="gap-1">
-                      <StatusIcon className="h-3 w-3" />
-                      {event.status}
-                    </Badge>
-                    
-                    <div className="flex gap-2">
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                      >
-                        <Eye className="h-3 w-3" />
-                      </Button>
-                      
-                      {(event.status === 'upcoming' || event.status === 'live') && (
-                        <>
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => handleAction('flag', event.id)}
-                          >
-                            <Flag className="h-3 w-3" />
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="destructive"
-                            onClick={() => handleAction('cancel', event.id)}
-                          >
-                            <XCircle className="h-3 w-3" />
-                          </Button>
-                        </>
-                      )}
-                      
-                      {event.status === 'flagged' && (
-                        <Button 
-                          size="sm" 
-                          variant="destructive"
-                          onClick={() => handleAction('cancel', event.id)}
-                        >
-                          <XCircle className="h-3 w-3" />
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
+                </CardContent>
+              </Card>
 
-      <Dialog open={actionDialog.open} onOpenChange={(open) => setActionDialog({ ...actionDialog, open })}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirm Action</DialogTitle>
-            <DialogDescription>
-              {actionDialog.type === 'cancel' 
-                ? 'Are you sure you want to cancel this event? This action cannot be undone and will notify all attendees.'
-                : 'Are you sure you want to flag this event for review? This will mark it as requiring attention.'
-              }
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button 
-              variant="outline" 
-              onClick={() => setActionDialog({ open: false, type: null, eventId: null })}
-            >
-              Cancel
-            </Button>
-            <Button 
-              variant={actionDialog.type === 'cancel' ? 'destructive' : 'default'}
-              onClick={confirmAction}
-            >
-              {actionDialog.type === 'cancel' ? 'Cancel Event' : 'Flag Event'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
+              <Dialog open={actionDialog.open} onOpenChange={(open) => setActionDialog({ ...actionDialog, open })}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Confirm Action</DialogTitle>
+                    <DialogDescription>
+                      Are you sure you want to {actionDialog.type} this event?
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setActionDialog({ open: false, type: null, eventId: null })}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      variant={actionDialog.type === 'cancel' ? 'destructive' : 'default'}
+                      onClick={confirmAction}
+                    >
+                      {actionDialog.type === 'cancel' ? 'Cancel' : 'Flag'}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </>
+          );
 }

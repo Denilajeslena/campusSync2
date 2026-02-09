@@ -3,7 +3,11 @@ import jwt from "jsonwebtoken";
 import User from "../models/User";
 
 export interface AuthRequest extends Request {
-  user?: any;
+  user?: {
+    id: string;
+    role: string;
+    clubId?: string;
+  };
 }
 
 export const auth = async (
@@ -12,20 +16,30 @@ export const auth = async (
   next: NextFunction
 ) => {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-    if (!token) return res.status(401).json({ message: "No token" });
+    const authHeader = req.headers.authorization;
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "your_jwt_secret_key_here"
-    ) as { id: string; role: string; club?: string };
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ error: "No token provided" });
+    }
 
-    const user = await User.findById(decoded.id).select("-password").populate('club');
-    if (!user) return res.status(401).json({ message: "User not found" });
+    const token = authHeader.split(" ")[1];
+    const decoded: any = jwt.verify(token, process.env.JWT_SECRET as string);
 
-    req.user = user;
+    const user = await User.findById(decoded.id);
+    if (!user) {
+      return res.status(401).json({ error: "User not found" });
+    }
+
+    req.user = {
+      id: user._id.toString(),
+      role: user.role,
+      clubId: user.club ? user.club.toString() : undefined
+    };
+
     next();
-  } catch (error: any) {
-    res.status(401).json({ message: "Invalid token" });
+  } catch (error) {
+    return res.status(401).json({ error: "Invalid token" });
   }
 };
+
+export const requireAuth = auth;

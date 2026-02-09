@@ -1,25 +1,106 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import { auth } from "../middleware/auth";
 import { requireRole } from "../middleware/role";
 import {
+  createEvent,
   getEventRegistrations,
   approveRegistration,
   rejectRegistration,
   generateAttendanceQR,
   getAttendanceReport,
-  getPendingRegistrations
+  getPendingRegistrations,
+  getEventById,
+  endAttendanceQR,
+  getAttendanceAnalytics,
+  getEventAnalytics,
+  getMyClub,
+  getClubDashboardStats,
+  getClubAdminEvents,
+  getClubDashboardStatsBySlug,
+  getClubEventsBySlug,
+  updateEvent,
+  deleteEvent
 } from "../controllers/clubAdmin.controller";
+import Event from "../models/Event";
+import multer from "multer";
+import path from "path";
+
+interface AuthRequest extends Request {
+  user?: {
+    id: string;
+    clubId: string;
+    clubSlug: string;
+  };
+}
 
 const router = Router();
+const clubAdminAuth = [auth, requireRole("club_admin")];
 
-// PHASE 1: Registration management
-router.get("/pending-registrations", auth, requireRole("club_admin"), getPendingRegistrations);
-router.get("/events/:eventId/registrations", auth, requireRole("club_admin"), getEventRegistrations);
-router.patch("/registrations/:registrationId/approve", auth, requireRole("club_admin"), approveRegistration);
-router.patch("/registrations/:registrationId/reject", auth, requireRole("club_admin"), rejectRegistration);
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req: Request, file: Express.Multer.File, cb: (error: Error | null, destination: string) => void) => {
+    cb(null, 'uploads/');
+  },
+  filename: (req: Request, file: Express.Multer.File, cb: (error: Error | null, filename: string) => void) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
 
-// PHASE 2: Attendance QR
-router.post("/events/:eventId/attendance-qr", auth, requireRole("club_admin"), generateAttendanceQR);
-router.get("/events/:eventId/attendance", auth, requireRole("club_admin"), getAttendanceReport);
+const upload = multer({ 
+  storage,
+  fileFilter: (req: Request, file: Express.Multer.File, cb: (error: Error | null, acceptFile?: boolean) => void) => {
+    if (file.fieldname === 'permissionDoc') {
+      if (file.mimetype.includes('pdf') || file.mimetype.includes('document')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only PDF and document files allowed for permission document'));
+      }
+    } else if (file.fieldname === 'poster') {
+      if (file.mimetype.startsWith('image/')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only image files allowed for poster'));
+      }
+    } else {
+      cb(null, true);
+    }
+  },
+  limits: {
+    fileSize: 10 * 1024 * 1024 // 10MB limit
+  }
+});
+
+// Club info
+router.get("/my-club", ...clubAdminAuth, getMyClub);
+router.get("/dashboard/stats", ...clubAdminAuth, getClubDashboardStats);
+router.get("/events", ...clubAdminAuth, getClubAdminEvents);
+router.get("/analytics", ...clubAdminAuth, getAttendanceAnalytics);
+
+// Slug-based routes (with ownership checks in controllers)
+router.get("/:clubSlug/dashboard/stats", ...clubAdminAuth, getClubDashboardStatsBySlug);
+router.get("/:clubSlug/events", ...clubAdminAuth, getClubEventsBySlug);
+
+// Enhanced event creation with file upload
+router.post("/events", ...clubAdminAuth, upload.fields([
+  { name: 'permissionDoc', maxCount: 1 },
+  { name: 'poster', maxCount: 1 }
+]), createEvent);
+
+router.get("/events/:eventId", ...clubAdminAuth, getEventById);
+router.patch("/events/:id", ...clubAdminAuth, updateEvent);
+router.delete("/events/:id", ...clubAdminAuth, deleteEvent);
+router.get("/events/:eventId/registrations", ...clubAdminAuth, getEventRegistrations);
+router.get("/events/:eventId/attendance", ...clubAdminAuth, getAttendanceReport);
+router.get("/events/:eventId/analytics", ...clubAdminAuth, getEventAnalytics);
+
+// Registrations
+router.get("/pending-registrations", ...clubAdminAuth, getPendingRegistrations);
+router.patch("/registrations/:registrationId/approve", ...clubAdminAuth, approveRegistration);
+router.patch("/registrations/:registrationId/reject", ...clubAdminAuth, rejectRegistration);
+
+// QR & Analytics
+router.post("/events/:eventCode/attendance-qr", ...clubAdminAuth, generateAttendanceQR);
+router.post("/events/:eventCode/end-attendance", ...clubAdminAuth, endAttendanceQR);
 
 export default router;

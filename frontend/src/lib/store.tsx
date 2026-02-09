@@ -1,3 +1,35 @@
+// =====================
+// NOTIFICATION STATE
+// =====================
+export interface Notification {
+  _id: string;
+  title: string;
+  message: string;
+  type: string;
+  isRead: boolean;
+  createdAt: string;
+  eventId?: { title: string };
+}
+
+interface NotificationState {
+  notifications: Notification[];
+  setNotifications: (notifications: Notification[]) => void;
+  fetchNotifications: (email: string) => Promise<void>;
+}
+
+export const useNotificationStore = create<NotificationState>((set) => ({
+  notifications: [],
+  setNotifications: (notifications) => set({ notifications }),
+  fetchNotifications: async (email) => {
+    // Use a safe fallback for API URL
+    const apiUrl = process.env.NODE_ENV === 'development'
+      ? 'http://localhost:5003/api'
+      : 'https://campussync.yourdomain.com/api';
+    const res = await fetch(`${apiUrl}/student/notifications?email=${email}`);
+    const data = await res.json();
+    set({ notifications: data });
+  },
+}));
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -329,17 +361,35 @@ export const useStore = create<AppState>()(
       isSettingsOpen: false,
 
       // ACTIONS
-      login: (email, role, userData?) => {
-        const user = userData || 
-          get().users.find((u) => u.email === email) || {
-            id: `u-${Date.now()}`,
-            name: email.split("@")[0],
-            email,
-            role,
-            department: "General",
-            year: 1,
-          };
 
+      login: (email, role, userData?) => {
+        // Ensure all required fields for User are present
+        let user: import("@/lib/store").User;
+        if (userData && userData.id && userData.name && userData.email && userData.role) {
+          user = {
+            id: userData.id,
+            name: userData.name,
+            email: userData.email,
+            role: userData.role,
+            avatar: userData.avatar || undefined,
+            department: userData.department || "General",
+            year: userData.year || 1,
+          };
+        } else {
+          const found = get().users.find((u) => u.email === email);
+          if (found) {
+            user = found;
+          } else {
+            user = {
+              id: `u-${Date.now()}`,
+              name: email.split("@")[0],
+              email,
+              role,
+              department: "General",
+              year: 1,
+            };
+          }
+        }
         set({
           currentUser: user,
         });

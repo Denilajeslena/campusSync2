@@ -1,23 +1,24 @@
 import { Route, Switch } from "wouter";
-import { useEffect } from "react";
-import { useStore } from "@/lib/store";
+import { useAuthStore } from "@/lib/authStore";
+import { useLocation } from "wouter";
 import Layout from "@/components/layout/layout";
 import HomePage from "@/pages/students/home";
-import AuthPage from "@/pages/students/auth";
 import EventPage from "@/pages/students/event";
-import ClubPage from "@/pages/students/club";
+import StudentClubPage from "@/pages/students/club";
 import StudentDashboard from "@/pages/students/dashboard";
 import Activities from "@/pages/students/activities";
 import Profile from "@/pages/students/profile";
+import MyEvents from "@/pages/my-events";
+import ScanQR from "@/pages/scan";
+import EventRegistration from "@/pages/EventRegistration";
+import Unauthorized from "./pages/unauthorized";
 import ClubAdminLayout from "@/pages/club-admin/ClubAdminLayout";
-import ClubAdminDashboard from "@/pages/club-admin/Dashboard";
+import ClubAdminDashboard from "@/pages/club-admin/ClubAdminDashboard";
 import ClubEventsPage from "@/pages/club-admin/Events";
 import ClubMembersPage from "@/pages/club-admin/Members";
-import ClubSettingsPage from "@/pages/club-admin/Settings";
-import ClubAdminProfile from "@/pages/club-admin/Profile";
 import ClubAdminAnalytics from "@/pages/club-admin/Analytics";
 import ClubAdminRegistrations from "@/pages/club-admin/Registrations";
-import MyEvents from "@/pages/my-events";
+import ClubAdminEventDetailsPage from "@/pages/club-admin/EventDetails";
 import SuperAdminLayout from "@/pages/super-admin/SuperAdminLayout";
 import SuperAdminDashboard from "@/pages/super-admin/Dashboard";
 import SuperAdminClubAdmins from "@/pages/super-admin/ClubAdmins";
@@ -27,202 +28,144 @@ import SuperAdminClubs from "@/pages/super-admin/Clubs";
 import SuperAdminApprovals from "@/pages/super-admin/Approvals";
 import SuperAdminAnalytics from "@/pages/super-admin/Analytics";
 import SuperAdminSystem from "@/pages/super-admin/System";
-import ScanQR from "@/pages/scan";
-import EventRegistration from "@/pages/EventRegistration";
+import AttendanceScan from "./pages/AttendanceScan";
+import Login from "./pages/Login";
+
+const ClubAdminRoute = ({ children }: { children: React.ReactNode }) => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const role = useAuthStore((state) => state.role);
+  const [, setLocation] = useLocation();
+
+  if (!isAuthenticated) {
+    setLocation("/auth");
+    return null;
+  }
+
+  if (role !== "club_admin") {
+    setLocation("/");
+    return null;
+  }
+
+  return <>{children}</>;
+};
+
+const SuperAdminRoute = ({ children }: { children: React.ReactNode }) => {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const role = useAuthStore((state) => state.role);
+  const [, setLocation] = useLocation();
+
+  if (!isAuthenticated) {
+    setLocation("/auth");
+    return null;
+  }
+
+  if (role !== "super_admin") {
+    setLocation("/");
+    return null;
+  }
+
+  return <>{children}</>;
+};
 
 function App() {
-  const currentUser = useStore((state) => state.currentUser);
-  
-  // Clear any problematic persisted state on app load
-  useEffect(() => {
-    const persistedState = localStorage.getItem('campus-sync-storage');
-    if (persistedState) {
-      try {
-        const parsed = JSON.parse(persistedState);
-        // If there's a super admin user persisted, clear it for now
-        if (parsed.state?.currentUser?.role === 'super_admin') {
-          localStorage.removeItem('campus-sync-storage');
-          window.location.reload();
-        }
-      } catch (e) {
-        // If parsing fails, clear the storage
-        localStorage.removeItem('campus-sync-storage');
-      }
-    }
-  }, []);
-
-  // Route guard for admin routes
-  const AdminRoute = ({ children, requiredRole }: { children: React.ReactNode; requiredRole: string }) => {
-    if (!currentUser || currentUser.role !== requiredRole) {
-      return (
-        <Layout>
-          <HomePage />
-        </Layout>
-      );
-    }
-    return <>{children}</>;
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <Switch>
-        <Route path="/super-admin/dashboard">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminDashboard />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin/club-admins">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminClubAdmins />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin/students">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminStudents />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin/events">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminEvents />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin/clubs">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminClubs />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin/approvals">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminApprovals />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin/analytics">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminAnalytics />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin/system">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminSystem />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/super-admin">
-          <AdminRoute requiredRole="super_admin">
-            <SuperAdminLayout>
-              <SuperAdminDashboard />
-            </SuperAdminLayout>
-          </AdminRoute>
-        </Route>
-        
-        <Route path="/club-admin/dashboard">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubAdminDashboard />
-            </ClubAdminLayout>
-          </AdminRoute>
+        {/* Landing Page - Root Route */}
+        <Route path="/">
+          <Layout>
+            <HomePage />
+          </Layout>
         </Route>
 
-        <Route path="/club-admin/events">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubEventsPage />
-            </ClubAdminLayout>
-          </AdminRoute>
+        {/* Attendance Scan Route */}
+        <Route path="/attendance/scan/:eventId">
+          <AttendanceScan />
         </Route>
 
-        <Route path="/club-admin/members">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubMembersPage />
-            </ClubAdminLayout>
-          </AdminRoute>
+        {/* Auth Route */}
+        <Route path="/auth">
+          <Login />
         </Route>
 
-        <Route path="/club-admin/settings">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubSettingsPage />
-            </ClubAdminLayout>
-          </AdminRoute>
+        {/* Club Admin Routes */}
+        <Route path="/club/:slug/admin/:rest*">
+          <ClubAdminRoute>
+            <Switch>
+              <Route path="/club/:slug/admin/dashboard">
+                <ClubAdminLayout>
+                  <ClubAdminDashboard />
+                </ClubAdminLayout>
+              </Route>
+              <Route path="/club/:slug/admin/events/:eventId">
+                <ClubAdminLayout>
+                  <ClubAdminEventDetailsPage />
+                </ClubAdminLayout>
+              </Route>
+              <Route path="/club/:slug/admin/events">
+                <ClubAdminLayout>
+                  <ClubEventsPage />
+                </ClubAdminLayout>
+              </Route>
+              <Route path="/club/:slug/admin/members">
+                <ClubAdminLayout>
+                  <ClubMembersPage />
+                </ClubAdminLayout>
+              </Route>
+              <Route path="/club/:slug/admin/analytics">
+                <ClubAdminLayout>
+                  <ClubAdminAnalytics />
+                </ClubAdminLayout>
+              </Route>
+              <Route path="/club/:slug/admin/registrations">
+                <ClubAdminLayout>
+                  <ClubAdminRegistrations />
+                </ClubAdminLayout>
+              </Route>
+              <Route path="/club/:slug/admin">
+                <ClubAdminLayout>
+                  <ClubAdminDashboard />
+                </ClubAdminLayout>
+              </Route>
+            </Switch>
+          </ClubAdminRoute>
         </Route>
 
-        <Route path="/club-admin/analytics">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubAdminAnalytics />
-            </ClubAdminLayout>
-          </AdminRoute>
+        {/* Super Admin Routes */}
+        <Route path="/super-admin/:rest*">
+          <SuperAdminRoute>
+            <SuperAdminLayout>
+              <Switch>
+                <Route path="/super-admin/dashboard" component={SuperAdminDashboard} />
+                <Route path="/super-admin/club-admins" component={SuperAdminClubAdmins} />
+                <Route path="/super-admin/students" component={SuperAdminStudents} />
+                <Route path="/super-admin/events" component={SuperAdminEvents} />
+                <Route path="/super-admin/clubs" component={SuperAdminClubs} />
+                <Route path="/super-admin/approvals" component={SuperAdminApprovals} />
+                <Route path="/super-admin/analytics" component={SuperAdminAnalytics} />
+                <Route path="/super-admin/system" component={SuperAdminSystem} />
+                <Route component={SuperAdminDashboard} />
+              </Switch>
+            </SuperAdminLayout>
+          </SuperAdminRoute>
         </Route>
 
-        <Route path="/club-admin/registrations">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubAdminRegistrations />
-            </ClubAdminLayout>
-          </AdminRoute>
-        </Route>
-
-        <Route path="/club-admin/profile">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubAdminProfile />
-            </ClubAdminLayout>
-          </AdminRoute>
-        </Route>
-
-        <Route path="/club-admin">
-          <AdminRoute requiredRole="club_admin">
-            <ClubAdminLayout>
-              <ClubAdminDashboard />
-            </ClubAdminLayout>
-          </AdminRoute>
-        </Route>
-        
+        {/* Public Routes */}
         <Route path="/event/:eventId/register">
           <Layout>
             <EventRegistration />
           </Layout>
         </Route>
-        
+
         <Route path="/student/scan">
           <Layout>
             <ScanQR />
           </Layout>
         </Route>
-        
+
         <Route path="/student/my-events">
           <Layout>
             <MyEvents />
-          </Layout>
-        </Route>
-
-        <Route path="/auth">
-          <Layout>
-            <AuthPage />
           </Layout>
         </Route>
 
@@ -250,15 +193,32 @@ function App() {
           </Layout>
         </Route>
 
-        <Route path="/clubs">
+        <Route path="/clubs/:slug">
           <Layout>
-            <ClubPage />
+            <StudentClubPage />
           </Layout>
         </Route>
 
-        <Route path="/">
+        <Route path="/clubs">
           <Layout>
-            <HomePage />
+            <StudentClubPage />
+          </Layout>
+        </Route>
+
+        <Route path="/unauthorized">
+          <Layout>
+            <Unauthorized />
+          </Layout>
+        </Route>
+
+
+
+        <Route>
+          <Layout>
+            <div className="flex flex-col items-center justify-center min-h-[50vh]">
+              <h1 className="text-4xl font-bold mb-4">404</h1>
+              <p>Page not found</p>
+            </div>
           </Layout>
         </Route>
       </Switch>

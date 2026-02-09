@@ -1,215 +1,199 @@
 import { useState } from "react";
-import { Save, User, Mail, Phone, MapPin, Calendar, Camera } from "lucide-react";
+import {
+  Save,
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Camera
+} from "lucide-react";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 
 export default function Profile() {
+  const { toast } = useToast();
+
   const [profile, setProfile] = useState({
-    name: "Sarah Chen",
-    email: "sarah.chen@college.edu",
-    phone: "+1 (555) 123-4567",
+    name: "Arjun",
+    email: "arjun@college.edu",
+    phone: "9999912345",
     department: "Computer Science",
-    year: "Senior",
+    year: "3rd Year",
     joinDate: "2023-09-15",
-    bio: "Passionate about technology and innovation. Leading Tech Innovators club to create amazing experiences for fellow students.",
-    location: "Engineering Building, Room 304"
+    location: "Engineering Block",
+    bio: "Building communities through technology and collaboration."
   });
 
-  const [notifications, setNotifications] = useState({
-    emailNotifications: true,
-    eventReminders: true,
-    memberUpdates: false,
-    weeklyDigest: true
-  });
+  const [loading, setLoading] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
-  const handleSave = () => {
-    console.log("Profile saved:", { profile, notifications });
+  const handleSave = async () => {
+    try {
+      setLoading(true);
+      await api.put("/profile", profile);
+
+      toast({
+        title: "Profile Updated",
+        description: "Your profile changes have been saved successfully."
+      });
+    } catch (err) {
+      toast({
+        title: "Update Failed",
+        description: "Could not update profile",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAvatarChange = (file: File) => {
+    setAvatarPreview(URL.createObjectURL(file));
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* HEADER */}
+      <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-foreground">Profile Settings</h1>
-          <p className="text-muted-foreground text-sm lg:text-base">Manage your personal information and preferences</p>
+          <h1 className="text-3xl font-bold">Profile</h1>
+          <p className="text-muted-foreground">
+            Manage your personal information
+          </p>
         </div>
-        <Button onClick={handleSave} className="gap-2 self-start sm:self-auto">
-          <Save className="w-4 h-4" />
-          Save Changes
+
+        <Button onClick={handleSave} disabled={loading}>
+          <Save className="w-4 h-4 mr-2" />
+          {loading ? "Saving..." : "Save Changes"}
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 lg:gap-6">
-        {/* Main Profile */}
-        <div className="xl:col-span-2 space-y-4 lg:space-y-6">
-          {/* Profile Picture & Basic Info */}
-          <Card className="glass-card border-border/50">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* PROFILE INFO */}
+        <div className="xl:col-span-2 space-y-6">
+          <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="w-5 h-5 text-primary" />
-                Profile Information
+                Personal Details
               </CardTitle>
             </CardHeader>
+
             <CardContent className="space-y-6">
-              {/* Profile Picture */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              {/* AVATAR */}
+              <div className="flex items-center gap-4">
                 <div className="relative">
-                  <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                    <User className="w-10 h-10 text-primary" />
+                  <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center overflow-hidden">
+                    {avatarPreview ? (
+                      <img src={avatarPreview} className="w-full h-full object-cover" />
+                    ) : (
+                      <User className="w-10 h-10 text-muted-foreground" />
+                    )}
                   </div>
-                  <Button size="sm" className="absolute -bottom-2 -right-2 rounded-full w-8 h-8 p-0">
-                    <Camera className="w-4 h-4" />
-                  </Button>
+
+                  <label className="absolute -bottom-2 -right-2 cursor-pointer">
+                    <input
+                      type="file"
+                      hidden
+                      accept="image/*"
+                      onChange={(e) =>
+                        e.target.files && handleAvatarChange(e.target.files[0])
+                      }
+                    />
+                    <Button size="icon" className="rounded-full w-8 h-8">
+                      <Camera className="w-4 h-4" />
+                    </Button>
+                  </label>
                 </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-foreground">{profile.name}</h3>
-                  <p className="text-sm text-muted-foreground">{profile.department} • {profile.year}</p>
+
+                <div>
+                  <h3 className="font-semibold">{profile.name}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {profile.department} • {profile.year}
+                  </p>
                   <Badge className="mt-2">Club Admin</Badge>
                 </div>
               </div>
 
-              {/* Form Fields */}
+              {/* FORM */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Full Name</label>
-                  <Input
-                    value={profile.name}
-                    onChange={(e) => setProfile({...profile, name: e.target.value})}
-                    placeholder="Enter your full name"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Email</label>
-                  <Input
-                    type="email"
-                    value={profile.email}
-                    onChange={(e) => setProfile({...profile, email: e.target.value})}
-                    placeholder="your.email@college.edu"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Phone</label>
-                  <Input
-                    value={profile.phone}
-                    onChange={(e) => setProfile({...profile, phone: e.target.value})}
-                    placeholder="+1 (555) 123-4567"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">Department</label>
-                  <Input
-                    value={profile.department}
-                    onChange={(e) => setProfile({...profile, department: e.target.value})}
-                    placeholder="Computer Science"
-                  />
-                </div>
+                <InputField label="Full Name" value={profile.name}
+                  onChange={(v) => setProfile({ ...profile, name: v })} />
+                <InputField label="Email" value={profile.email}
+                  onChange={(v) => setProfile({ ...profile, email: v })} />
+                <InputField label="Phone" value={profile.phone}
+                  onChange={(v) => setProfile({ ...profile, phone: v })} />
+                <InputField label="Department" value={profile.department}
+                  onChange={(v) => setProfile({ ...profile, department: v })} />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Bio</label>
-                <textarea
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
-                  rows={3}
-                  value={profile.bio}
-                  onChange={(e) => setProfile({...profile, bio: e.target.value})}
-                  placeholder="Tell us about yourself..."
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Notification Preferences */}
-          <Card className="glass-card border-border/50">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="w-5 h-5 text-primary" />
-                Notification Preferences
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {Object.entries(notifications).map(([key, value]) => (
-                <div key={key} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 lg:p-4 rounded-lg bg-accent/50 border border-border/50 gap-3">
-                  <div>
-                    <h4 className="font-medium text-foreground capitalize">
-                      {key.replace(/([A-Z])/g, ' $1').trim()}
-                    </h4>
-                    <p className="text-sm text-muted-foreground">
-                      {key === 'emailNotifications' && 'Receive email notifications for important updates'}
-                      {key === 'eventReminders' && 'Get reminders about upcoming events'}
-                      {key === 'memberUpdates' && 'Notifications when new members join'}
-                      {key === 'weeklyDigest' && 'Weekly summary of club activities'}
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={value}
-                    onChange={(e) => setNotifications({...notifications, [key]: e.target.checked})}
-                    className="w-4 h-4 text-primary bg-background border-border rounded focus:ring-primary flex-shrink-0"
-                  />
-                </div>
-              ))}
+              <textarea
+                className="w-full bg-background border border-border rounded-lg p-3 resize-none"
+                rows={3}
+                value={profile.bio}
+                onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
+                placeholder="Short bio"
+              />
             </CardContent>
           </Card>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-4 lg:space-y-6">
-          {/* Account Info */}
-          <Card className="glass-card border-border/50">
+        {/* SIDEBAR */}
+        <div className="space-y-6">
+          <Card className="glass-card">
             <CardHeader>
-              <CardTitle>Account Details</CardTitle>
+              <CardTitle>Account Info</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center gap-3 text-sm">
-                <Calendar className="w-4 h-4 text-muted-foreground" />
-                <div>
-                  <p className="text-muted-foreground">Member since</p>
-                  <p className="font-medium">{new Date(profile.joinDate).toLocaleDateString()}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <MapPin className="w-4 h-4 text-muted-foreground" />
-                <div>
-                  <p className="text-muted-foreground">Location</p>
-                  <p className="font-medium">{profile.location}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Phone className="w-4 h-4 text-muted-foreground" />
-                <div>
-                  <p className="text-muted-foreground">Contact</p>
-                  <p className="font-medium">{profile.phone}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
 
-          {/* Quick Stats */}
-          <Card className="glass-card border-border/50">
-            <CardHeader>
-              <CardTitle>Your Impact</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-foreground">24</p>
-                <p className="text-sm text-muted-foreground">Events Created</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border/50">
-                <div className="text-center">
-                  <p className="text-lg font-bold text-foreground">156</p>
-                  <p className="text-xs text-muted-foreground">Members</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-lg font-bold text-foreground">4.8</p>
-                  <p className="text-xs text-muted-foreground">Rating</p>
-                </div>
-              </div>
+            <CardContent className="space-y-4 text-sm">
+              <InfoRow icon={Calendar} label="Joined"
+                value={new Date(profile.joinDate).toLocaleDateString()} />
+              <InfoRow icon={MapPin} label="Location" value={profile.location} />
+              <InfoRow icon={Phone} label="Contact" value={profile.phone} />
             </CardContent>
           </Card>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* --------- SMALL HELPERS ---------- */
+
+function InputField({
+  label,
+  value,
+  onChange
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <label className="text-sm font-medium">{label}</label>
+      <Input value={value} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
+
+function InfoRow({
+  icon: Icon,
+  label,
+  value
+}: any) {
+  return (
+    <div className="flex items-center gap-3">
+      <Icon className="w-4 h-4 text-muted-foreground" />
+      <div>
+        <p className="text-muted-foreground">{label}</p>
+        <p className="font-medium">{value}</p>
       </div>
     </div>
   );

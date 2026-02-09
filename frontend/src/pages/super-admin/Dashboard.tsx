@@ -2,6 +2,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useSuperAdminStore } from './store';
+import { api } from '@/lib/api';
+import { getSocket } from '@/services/socket';
+import { useState, useEffect } from 'react';
 import {
   Users,
   Calendar,
@@ -14,7 +17,8 @@ import {
   Activity,
   Crown,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  MapPin
 } from 'lucide-react';
 
 export default function SuperAdminDashboard() {
@@ -26,6 +30,53 @@ export default function SuperAdminDashboard() {
     pendingRequests, 
     activityLogs 
   } = useSuperAdminStore();
+  
+  const [pendingEvents, setPendingEvents] = useState([]);
+
+  useEffect(() => {
+    fetchPendingEvents();
+    
+    const socket = getSocket();
+    socket.on('event:pending', () => {
+      fetchPendingEvents();
+    });
+    
+    return () => {
+      socket.off('event:pending');
+    };
+  }, []);
+
+  const fetchPendingEvents = async () => {
+    try {
+      const response = await api.get('/events/approval/pending');
+      setPendingEvents(response.data);
+    } catch (error) {
+      console.error('Failed to fetch pending events');
+    }
+  };
+
+  const handleApprove = async (eventId: string) => {
+    try {
+      await api.patch(`/events/approval/${eventId}/approve`);
+      alert('✅ Event approved and published');
+      fetchPendingEvents();
+    } catch (error) {
+      alert('❌ Failed to approve event');
+    }
+  };
+
+  const handleReject = async (eventId: string) => {
+    const reason = prompt('Rejection reason:');
+    if (!reason) return;
+    
+    try {
+      await api.patch(`/events/approval/${eventId}/reject`, { reason });
+      alert('❌ Event rejected');
+      fetchPendingEvents();
+    } catch (error) {
+      alert('❌ Failed to reject event');
+    }
+  };
 
   const stats = [
     {
@@ -129,28 +180,86 @@ export default function SuperAdminDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-primary" />
-              Pending Approvals
+              Pending Event Approvals
+              {pendingEvents.length > 0 && (
+                <Badge variant="destructive" className="ml-2">
+                  {pendingEvents.length}
+                </Badge>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {pendingRequests.length === 0 ? (
+            {pendingEvents.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <CheckCircle className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                <p>No pending approvals</p>
+                <p>No pending event approvals</p>
               </div>
             ) : (
-              pendingRequests.slice(0, 5).map((request) => (
-                <div key={request.id} className="flex items-center justify-between p-3 rounded-lg bg-accent/50 border border-border/50">
-                  <div>
-                    <h4 className="font-semibold">{request.title}</h4>
-                    <p className="text-sm text-muted-foreground">
-                      {request.type} • {request.requester}
+              pendingEvents.map((event: any) => (
+                <div key={event._id} className="p-4 rounded-lg bg-accent/50 border border-border/50 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Calendar className="h-4 w-4 text-primary" />
+                        <h4 className="font-semibold">{event.title}</h4>
+                        <Badge variant="secondary" className="text-xs">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Awaiting approval
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground mb-2">
+                        {event.club?.name || 'Unknown Club'} submitted a new event for approval
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2 text-sm">
+                    <p className="text-muted-foreground">{event.description}</p>
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Event Date</p>
+                        <p className="font-medium">{new Date(event.date).toLocaleDateString()}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Time</p>
+                        <p className="font-medium">{event.startTime} - {event.endTime}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Venue</p>
+                        <p className="font-medium flex items-center gap-1">
+                          <MapPin className="w-3 h-3" />
+                          {event.venue}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Capacity</p>
+                        <p className="font-medium">{event.maxParticipants || event.capacity || 'N/A'}</p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground pt-2">
+                      Submitted {new Date(event.createdAt).toLocaleString()}
                     </p>
                   </div>
-                  <Badge variant="secondary">
-                    <Clock className="h-3 w-3 mr-1" />
-                    Pending
-                  </Badge>
+                  
+                  <div className="flex gap-2 pt-2">
+                    <Button 
+                      size="sm" 
+                      onClick={() => handleApprove(event._id)}
+                      className="flex-1"
+                    >
+                      <CheckCircle className="h-4 w-4 mr-1" />
+                      Approve
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => handleReject(event._id)}
+                      className="flex-1"
+                    >
+                      <AlertTriangle className="h-4 w-4 mr-1" />
+                      Reject
+                    </Button>
+                  </div>
                 </div>
               ))
             )}

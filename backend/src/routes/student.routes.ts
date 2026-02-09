@@ -4,7 +4,8 @@ import {
   submitRegistration,
   scanAttendanceQR,
   getMyRegistrations,
-  getRegistrationStatus
+  getRegistrationStatus,
+  getStudentAnalytics // 👈 ADDED
 } from "../controllers/student.controller";
 import {
   getNotifications,
@@ -33,8 +34,13 @@ router.get("/test-events", async (req, res) => {
 // Check registration status
 router.get("/registration-status", getRegistrationStatus);
 
+// Dashboard Analytics (Protected)
+router.get("/analytics", auth, getStudentAnalytics); // 👈 ADDED
+
+
 // PHASE 1: Registration submission (no auth required)
 router.post("/events/:eventId/register", submitRegistration);
+router.post("/registrations/:eventId", submitRegistration);
 
 // PHASE 2: Attendance scanning (auth required)
 router.post("/scan-attendance", auth, scanAttendanceQR);
