@@ -2,6 +2,7 @@ import { Schema, model, Document } from "mongoose";
 
 export interface IRegistration extends Document {
   event: Schema.Types.ObjectId;
+  club?: Schema.Types.ObjectId;
   registrationStatus: "pending" | "approved" | "rejected";
   attendance: "pending" | "present" | "absent";
   formData: {
@@ -14,10 +15,12 @@ export interface IRegistration extends Document {
   submittedAt: Date;
   approvedAt?: Date;
   attendanceMarkedAt?: Date;
+  updatedAt: Date;
 }
 
 const RegistrationSchema = new Schema({
   event: { type: Schema.Types.ObjectId, ref: "Event", required: true },
+  club: { type: Schema.Types.ObjectId, ref: "Club" },
   registrationStatus: { 
     type: String, 
     enum: ["pending", "approved", "rejected"], 

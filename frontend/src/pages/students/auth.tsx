@@ -1,4 +1,4 @@
-import { useStore } from "@/lib/store";
+import { useAuthStore } from "@/lib/authStore";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,7 +62,7 @@ const registerSchema = z
 
 export default function AuthPage() {
   const [, setLocation] = useLocation();
-  const { login } = useStore();
+  const { login } = useAuthStore();
   const { toast } = useToast();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -118,14 +118,19 @@ export default function AuthPage() {
       localStorage.setItem('token', token);
       console.log('💾 Token stored in localStorage');
       
-      // Store user in Zustand
-      login(user.email, user.role, {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role
+      // Store user in authStore
+      login({
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          club: user.club,
+          clubSlug: user.clubSlug
+        }
       });
-      console.log('👤 User stored in Zustand:', user);
+      console.log('👤 User stored in authStore:', user);
 
       toast({
         title: "Welcome back!",
@@ -133,7 +138,7 @@ export default function AuthPage() {
       });
 
       // Navigate based on role
-      const redirectPath = user.role === "club_admin" ? "/club-admin/dashboard" : 
+      const redirectPath = user.role === "club_admin" ? `/club/${user.clubSlug}/admin/dashboard` : 
                           user.role === "super_admin" ? "/super-admin/dashboard" : 
                           "/dashboard";
       
@@ -206,12 +211,17 @@ export default function AuthPage() {
       // Store token in localStorage
       localStorage.setItem('token', token);
       
-      // Store user in Zustand
-      login(user.email, user.role, {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role
+      // Store user in authStore
+      login({
+        token,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          club: user.club,
+          clubSlug: user.clubSlug
+        }
       });
 
       toast({
@@ -365,7 +375,6 @@ export default function AuthPage() {
                     <Button 
                       type="submit" 
                       className="w-full"
-                      onClick={() => console.log('💆 Sign In button clicked')}
                     >
                       Sign In <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -400,7 +409,7 @@ export default function AuthPage() {
                     onClick={() => {
                       loginForm.setValue(
                         "email",
-                        "club@karunya.edu.in"
+                        "nature@demo.com"
                       );
                       loginForm.setValue("password", "password");
                       setLoginError("");

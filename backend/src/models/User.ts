@@ -4,8 +4,10 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password: string;
-  role: "student" | "club_admin" | "admin";
+  role: "user" | "club_admin" | "super_admin";
   club?: mongoose.Types.ObjectId;
+  clubSlug?: string;
+  registeredEvents?: mongoose.Types.ObjectId[];
 }
 
 const UserSchema: Schema = new Schema({
@@ -22,16 +24,23 @@ const UserSchema: Schema = new Schema({
   },
   password: {
     type: String,
-    required: true
+    required: true,
+    select: false
   },
   role: {
     type: String,
-    enum: ["student", "club_admin", "admin"],
-    default: "student"
+    enum: ["user", "club_admin", "super_admin"],
+    required: true,
+    default: "user"
   },
   club: {
     type: Schema.Types.ObjectId,
-    ref: "Club"
+    ref: "Club",
+    required: function (this: any) { return this.role === "club_admin"; },
+  },
+  clubSlug: {
+    type: String,
+    required: function (this: any) { return this.role === "club_admin"; },
   },
   registeredEvents: [
     { type: Schema.Types.ObjectId, ref: "Event" }
@@ -40,4 +49,4 @@ const UserSchema: Schema = new Schema({
   timestamps: true
 });
 
-export default mongoose.model<IUser>("User", UserSchema);
+export default mongoose.model<IUser>("User", UserSchema, "users");

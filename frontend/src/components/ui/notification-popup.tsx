@@ -3,7 +3,6 @@ import { Bell, X, Calendar, Users, Megaphone, Check } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useStore } from "@/lib/store";
 
 interface Notification {
   id: string;

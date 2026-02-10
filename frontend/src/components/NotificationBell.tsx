@@ -1,57 +1,66 @@
-import { useState, useEffect } from "react";
-import { Bell } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from "@/components/ui/card";
+import { Bell } from "lucide-react";
 import { api } from "@/lib/api";
+import { useNotificationStore } from "@/lib/store";
 
-interface Notification {
-  _id: string;
-  title: string;
-  message: string;
-  type: string;
-  isRead: boolean;
-  createdAt: string;
-}
 
 export default function NotificationBell() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const notifications = useNotificationStore((s) => s.notifications);
+  const setNotifications = useNotificationStore((s) => s.setNotifications);
+  const fetchNotifications = useNotificationStore((s) => s.fetchNotifications);
   const [unreadCount, setUnreadCount] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const fetchNotifications = async () => {
-    try {
-      const email = localStorage.getItem('userEmail');
-      if (!email) return;
-
-      const [notificationsRes, unreadRes] = await Promise.all([
-        api.get(`/student/notifications?email=${email}`),
-        api.get(`/student/notifications/unread-count?email=${email}`)
-      ]);
-
-      setNotifications(notificationsRes.data.slice(0, 5)); // Show latest 5
-      setUnreadCount(unreadRes.data.count);
-    } catch (error) {
-      console.error("Failed to fetch notifications:", error);
-    }
-  };
-
   useEffect(() => {
-    fetchNotifications();
+    const email = localStorage.getItem('userEmail');
+    if (email) {
+      fetchNotifications(email).then(() => {
+        setUnreadCount(
+          useNotificationStore.getState().notifications.filter(n => !n.isRead).length
+        );
+      });
+    }
     // Poll for new notifications every 30 seconds
-    const interval = setInterval(fetchNotifications, 30000);
+    const interval = setInterval(() => {
+      if (email) {
+        fetchNotifications(email).then(() => {
+          setUnreadCount(
+            useNotificationStore.getState().notifications.filter(n => !n.isRead).length
+          );
+        });
+      }
+    }, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchNotifications]);
 
   const markAsRead = async (notificationId: string) => {
     try {
       await api.patch(`/student/notifications/${notificationId}/read`);
-      setNotifications(prev => 
-        prev.map(n => n._id === notificationId ? { ...n, isRead: true } : n)
+      setNotifications(
+        notifications.map(n => n._id === notificationId ? { ...n, isRead: true } : n)
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
+    }
+  };
+
+  const getNotificationColor = (type: string) => {
+    switch (type) {
+      case "registration_approved":
+        return "bg-green-100 border-green-300 text-green-800";
+      case "registration_rejected":
+        return "bg-red-100 border-red-300 text-red-800";
+      default:
+        return "bg-purple-100 border-purple-300 text-purple-800";
     }
   };
 
@@ -86,12 +95,10 @@ export default function NotificationBell() {
               </div>
             ) : (
               <div className="max-h-64 overflow-y-auto">
-                {notifications.map((notification) => (
-                  <div 
+                {notifications.slice(0, 5).map((notification) => (
+                  <div
                     key={notification._id}
-                    className={`p-3 border-b last:border-b-0 cursor-pointer hover:bg-muted/50 ${
-                      !notification.isRead ? 'bg-blue-50' : ''
-                    }`}
+                    className={`p-3 border-b last:border-b-0 cursor-pointer hover:bg-muted/50 ${getNotificationColor(notification.type)}`}
                     onClick={() => markAsRead(notification._id)}
                   >
                     <div className="flex justify-between items-start">

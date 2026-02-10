@@ -1,25 +1,28 @@
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose from "mongoose";
 
-export interface IAttendance extends Document {
-  userId: mongoose.Types.ObjectId;
-  eventId: mongoose.Types.ObjectId;
-}
-
-const AttendanceSchema: Schema = new Schema({
-  userId: {
-    type: Schema.Types.ObjectId,
+const attendanceSchema = new mongoose.Schema({
+  eventId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Event",
+    required: true
+  },
+  studentId: {
+    type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true
   },
-  eventId: {
-    type: Schema.Types.ObjectId,
-    ref: "Event",
+  scanTime: {
+    type: Date,
+    default: Date.now
+  },
+  sessionId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "QRSession",
     required: true
   }
-}, {
-  timestamps: true
 });
 
-AttendanceSchema.index({ userId: 1, eventId: 1 }, { unique: true });
+// Prevent duplicate attendance for same event
+attendanceSchema.index({ eventId: 1, studentId: 1 }, { unique: true });
 
-export default mongoose.model<IAttendance>("Attendance", AttendanceSchema);
+export default mongoose.model("Attendance", attendanceSchema);

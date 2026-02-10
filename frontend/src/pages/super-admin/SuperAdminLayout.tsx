@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useStore } from "@/lib/store";
+import { useAuthStore } from "@/lib/authStore";
 import {
   LayoutDashboard,
   Users,
@@ -23,7 +23,8 @@ interface SuperAdminLayoutProps {
 
 export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
   const [location] = useLocation();
-  const { currentUser, logout } = useStore();
+  const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
 
   const navigation = [
     {
@@ -111,7 +112,7 @@ export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
                 <Crown className="h-4 w-4 text-yellow-500" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{currentUser?.name || "Super Admin"}</p>
+                <p className="text-sm font-medium truncate">{user?.name || "Super Admin"}</p>
                 <Badge variant="secondary" className="text-xs bg-yellow-500/10 text-yellow-600">
                   Super Admin
                 </Badge>

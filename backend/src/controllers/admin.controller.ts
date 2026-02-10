@@ -30,20 +30,34 @@ export const getPendingEvents = async (req: AuthRequest, res: Response) => {
 export const updateEventStatus = async (req: Request, res: Response) => {
   try {
     const { eventId } = req.params;
-    const { status } = req.body;
+    const { status, rejectionReason } = req.body;
 
     if (!["approved", "rejected"].includes(status)) {
       return res.status(400).json({ message: "Invalid status value" });
     }
 
+    const updateData: any = { status };
+    if (status === "rejected" && rejectionReason) {
+      updateData.rejectionReason = rejectionReason;
+    }
+
     const event = await Event.findByIdAndUpdate(
       eventId,
-      { status },
+      updateData,
       { new: true }
     );
 
     if (!event) {
       return res.status(404).json({ message: "Event not found" });
+    }
+
+    const io = (req as any).app.get("io");
+    if (io) {
+      if (status === "approved") {
+        io.emit("event:approved", event);
+      } else {
+        io.emit("event:rejected", event);
+      }
     }
 
     res.json({

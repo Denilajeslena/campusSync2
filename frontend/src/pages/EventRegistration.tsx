@@ -77,9 +77,6 @@ export default function EventRegistrationPage() {
     e.preventDefault();
     console.log('🚀 Form submitted with data:', formData);
     
-    // Use the same valid event ID as test form
-    const validEventId = "69664fa9a0d5fc64ebe7bfec";
-    
     // Validate required fields
     if (!formData.name || !formData.department || !formData.year || !formData.email || !formData.phone) {
       alert('Please fill in all required fields');
@@ -89,13 +86,14 @@ export default function EventRegistrationPage() {
     setLoading(true);
 
     try {
-      console.log('📤 Sending API request to:', `/student/events/${validEventId}/register`);
+      // Use eventId from route params in the API endpoint
+      console.log('📤 Sending API request to:', `/registrations/${eventId}`);
       
       // Store email in localStorage for future use
       localStorage.setItem('userEmail', formData.email);
       console.log('💾 Stored email in localStorage:', formData.email);
       
-      const response = await api.post(`/student/events/${validEventId}/register`, formData);
+      const response = await api.post(`/registrations/${eventId}`, formData);
       console.log('✅ API response:', response.data);
       
       setRegistration({

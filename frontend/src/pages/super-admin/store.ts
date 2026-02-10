@@ -47,6 +47,17 @@ export interface PendingRequest {
   requester: string;
   date: string;
   status: "pending";
+  // Event-specific fields
+  eventDetails?: {
+    description: string;
+    eventDate: string;
+    time: string;
+    venue: string;
+    clubSlug: string;
+    clubName: string;
+    submittedBy: string;
+    submittedAt: string;
+  };
 }
 
 export interface ActivityLog {
@@ -155,9 +166,43 @@ const MOCK_CLUBS: Club[] = [
 ];
 
 const MOCK_PENDING_REQUESTS: PendingRequest[] = [
-  { id: "pr1", type: "club", title: "AI Research Club", requester: "Dr. Smith", date: "2025-01-15", status: "pending" },
-  { id: "pr2", type: "admin", title: "John Admin Request", requester: "John Doe", date: "2025-01-14", status: "pending" },
-  { id: "pr3", type: "event", title: "Robotics Workshop", requester: "Tech Club", date: "2025-01-13", status: "pending" },
+  { 
+    id: "pr1", 
+    type: "event", 
+    title: "Worship Night", 
+    requester: "Music Club Admin", 
+    date: "2025-01-15", 
+    status: "pending",
+    eventDetails: {
+      description: "Join us for an evening of heartfelt worship and praise. Experience God's presence through contemporary and traditional worship songs.",
+      eventDate: "2025-02-10",
+      time: "18:00 - 20:00",
+      venue: "Chapel",
+      clubSlug: "music",
+      clubName: "Music Club",
+      submittedBy: "Music Club Admin",
+      submittedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+    }
+  },
+  { 
+    id: "pr2", 
+    type: "event", 
+    title: "Gospel Music Night", 
+    requester: "Music Club Admin", 
+    date: "2025-01-14", 
+    status: "pending",
+    eventDetails: {
+      description: "Celebrate the joy of salvation through powerful gospel music. Featuring student performances and special guest artists.",
+      eventDate: "2025-02-20",
+      time: "19:00 - 21:00",
+      venue: "Main Auditorium",
+      clubSlug: "music",
+      clubName: "Music Club",
+      submittedBy: "Music Club Admin",
+      submittedAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString()
+    }
+  },
+  { id: "pr3", type: "club", title: "AI Research Club", requester: "Dr. Smith", date: "2025-01-13", status: "pending" },
 ];
 
 export const useSuperAdminStore = create<SuperAdminState>((set, get) => ({

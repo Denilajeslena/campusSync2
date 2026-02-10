@@ -1,9 +1,17 @@
-import { ReactNode } from "react";
-import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, PlusCircle, UserCheck } from 'lucide-react';
-import { useLocation } from 'wouter';
-import { useStore } from '@/lib/store';
-import { useState, useRef, useEffect } from 'react';
-import NotificationPopup from '@/components/ui/notification-popup';
+import { ReactNode, useState, useRef, useEffect } from "react";
+import {
+  Search,
+  Bell,
+  Users,
+  Calendar,
+  LayoutGrid,
+  UserCheck,
+  Sparkles,
+  BarChart2,
+} from "lucide-react";
+import { useLocation, useRoute } from "wouter";
+import { useAuthStore } from "@/lib/authStore";
+import NotificationPopup from "@/components/ui/notification-popup";
 
 interface ClubAdminLayoutProps {
   children: ReactNode;
@@ -11,36 +19,52 @@ interface ClubAdminLayoutProps {
 
 export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
   const [location, setLocation] = useLocation();
-  const logout = useStore((state) => state.logout);
-  const currentUser = useStore((state) => state.currentUser);
-  const setLoading = useStore((state) => state.setLoading);
-  const setSettingsOpen = useStore((state) => state.setSettingsOpen);
+
+  /* ✅ UPDATED: USE WILDCARD TO MATCH SUBPATHS */
+  const [match, params] = useRoute("/club/:clubSlug/admin/:page*");
+  let clubSlug = params?.clubSlug;
   
+  // Fallback: extract clubSlug from location if route doesn't match
+  if (!clubSlug && location.startsWith('/club/')) {
+    const pathParts = location.split('/');
+    clubSlug = pathParts[2]; // /club/nature/admin/dashboard -> nature
+  }
+
+  const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
+  const setLoading = () => {}; // Remove loading state for now
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  
+
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLButtonElement>(null);
 
-  const handleNavigation = async (path: string) => {
-    if (location === path) return;
-    setLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 300));
-    setLocation(path);
+  /* ✅ NAVIGATION THAT PRESERVES CLUB */
+  const handleNavigation = (path: string) => {
+    if (!clubSlug) return;
+
+    // Construct the full path correctly
+    const fullPath = path ? `/club/${clubSlug}/admin${path}` : `/club/${clubSlug}/admin/dashboard`;
+
+    setLocation(fullPath);
     setIsDropdownOpen(false);
   };
 
   const handleLogout = async () => {
-    setLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 300));
+    await new Promise((r) => setTimeout(r, 300));
     logout();
-    setIsDropdownOpen(false);
-    setLocation('/auth');
+    setLocation("/auth");
   };
 
   const getInitials = () => {
-    if (!currentUser) return 'CA';
-    return currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    if (!user) return "CA";
+    return user.name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
   };
 
   useEffect(() => {
@@ -52,54 +76,75 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
         setIsNotificationOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  /* ✅ ALL PATHS ARE RELATIVE (slug is auto-added) */
   const navItems = [
-    { name: 'Dashboard', path: '/club-admin/dashboard', icon: LayoutGrid },
-    { name: 'Events', path: '/club-admin/events', icon: Calendar },
-    { name: 'Registrations', path: '/club-admin/registrations', icon: UserCheck },
-    { name: 'Members', path: '/club-admin/members', icon: Users },
-    { name: 'Analytics', path: '/club-admin/analytics', icon: BarChart2 },
+    { name: "Dashboard", path: "", icon: LayoutGrid },
+    { name: "Events", path: "/events", icon: Calendar },
+    { name: "Registrations", path: "/registrations", icon: UserCheck },
+    { name: "Members", path: "/members", icon: Users },
+    { name: "Analytics", path: "/analytics", icon: BarChart2 },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Top Navbar */}
-      <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
-        <div className="glass-nav rounded-full px-6 h-16 flex items-center gap-8 shadow-2xl border border-white/20">
-          
+      <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 shadow-2xl rounded-full">
+        <div className="glass-nav rounded-full px-6 h-16 flex items-center gap-8 border border-white/20 bg-background/80 backdrop-blur-md">
+
           {/* Logo */}
-          <div onClick={() => handleNavigation('/club-admin/dashboard')} className="cursor-pointer">
+          <div
+            onClick={() => handleNavigation("")}
+            className="cursor-pointer"
+          >
             <div className="flex items-center gap-2 hover:opacity-80 transition-opacity">
               <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg">
-                <Sparkles className="h-5 w-5 text-white" />
+                <Sparkles className="h-5 w-5 text-primary-foreground" />
               </div>
             </div>
           </div>
 
           {/* Nav Items */}
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2 md:gap-6">
             {navItems.map((item) => {
-              const isActive = location === item.path;
+              // Construct path for active check. 
+              // Note: location path includes slug, item path is relative.
+              // Logic: if item.path is empty, we check if location ends with slug (ignoring trailing slash)
+              // else we check if location includes the slug+path
+              const fullPath = item.path ? `/club/${clubSlug}/admin${item.path}` : `/club/${clubSlug}/admin/dashboard`;
+
+              // Exact match for dashboard, startsWith for others to handle sub-sub-routes?
+              // Actually wouter location is exact. 
+              // Let's use simple exact match for now or startsWith for sub-sections.
+
+              // Handle dashboard route specifically
+              const isDashboard = item.path === "" && (location === fullPath || location === `/club/${clubSlug}/admin`);
+              const isOtherActive = item.path !== "" && location.startsWith(fullPath);
+              const isActive = isDashboard || isOtherActive;
               const Icon = item.icon;
+
               return (
                 <button
-                  key={item.path}
+                  key={item.name}
                   onClick={() => handleNavigation(item.path)}
-                  className={`group relative px-4 py-2 rounded-xl transition-all duration-300 flex flex-col items-center gap-1 min-w-[80px] ${
-                    isActive
-                      ? 'bg-white/10'
-                      : 'hover:bg-white/5'
-                  }`}
+                  className={`group relative px-4 py-2 rounded-xl transition-all duration-300 flex flex-col items-center gap-1 min-w-[70px] md:min-w-[80px] ${isActive ? "bg-primary/20" : "hover:bg-muted"
+                    }`}
                 >
-                  <Icon className={`h-6 w-6 ${
-                    isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
-                  } transition-colors`} />
-                  <span className={`text-xs font-medium ${
-                    isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
-                  } transition-colors`}>
+                  <Icon
+                    className={`h-5 w-5 md:h-6 md:w-6 ${isActive
+                        ? "text-primary"
+                        : "text-muted-foreground group-hover:text-foreground"
+                      } transition-colors`}
+                  />
+                  <span
+                    className={`text-[10px] md:text-xs font-medium ${isActive
+                        ? "text-primary"
+                        : "text-muted-foreground group-hover:text-foreground"
+                      } transition-colors hidden sm:block`}
+                  >
                     {item.name}
                   </span>
                 </button>
@@ -107,27 +152,23 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
             })}
           </div>
 
-          {/* Right Side Items */}
+          {/* Right Side */}
           <div className="flex items-center gap-4">
-            {/* Search */}
             <div className="relative hidden lg:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
-                type="text"
-                placeholder="Search events..."
-                className="pl-9 pr-4 py-2.5 w-64 text-sm bg-white/5 border border-white/10 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all placeholder:text-gray-500 text-white backdrop-blur-xl"
+                placeholder="Search..."
+                className="pl-9 pr-4 py-2.5 w-64 text-sm bg-muted/50 border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
               />
             </div>
 
-            {/* Bell Icon */}
             <div className="relative">
               <button
                 ref={notificationRef}
-                className="relative p-3 rounded-full hover:bg-white/10 transition-all duration-300"
                 onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+                className="p-3 rounded-full hover:bg-muted transition-colors"
               >
-                <Bell className="h-5 w-5 text-gray-400 hover:text-white transition-colors" />
-                <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full ring-2 ring-[#0a0a0f]" />
+                <Bell className="h-5 w-5 text-muted-foreground" />
               </button>
               <NotificationPopup
                 isOpen={isNotificationOpen}
@@ -136,54 +177,39 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
               />
             </div>
 
-            {/* Profile */}
             <div className="relative" ref={dropdownRef}>
-              <button 
-                className="relative group"
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              >
-                <div className="w-10 h-10 bg-gradient-to-br from-[#6366f1] to-[#a855f7] rounded-full flex items-center justify-center ring-2 ring-white/10 group-hover:ring-white/30 transition-all duration-300">
-                  <span className="text-sm font-bold text-white">{getInitials()}</span>
+              <button onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shadow-inner hover:scale-105 transition-transform">
+                  <span className="text-sm font-bold text-white">
+                    {getInitials()}
+                  </span>
                 </div>
               </button>
 
-              {/* Dropdown Menu */}
               {isDropdownOpen && (
-                <div className="absolute right-0 mt-4 w-72 rounded-[24px] bg-[#1a1a1f] border border-white/10 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 origin-top-right z-50">
-                  <div className="p-6 bg-[#0f0f12]">
-                     <h3 className="text-lg font-bold text-white">{currentUser?.name}</h3>
-                     <p className="text-sm text-gray-400 mt-1">{currentUser?.email}</p>
-                     <div className="mt-3 inline-flex items-center px-3 py-1 rounded-full bg-[#6366f1] text-white text-xs font-bold">
-                        Club Admin
-                     </div>
+                <div className="absolute right-0 mt-4 w-60 bg-popover border border-border rounded-xl shadow-xl z-[100] overflow-hidden">
+                  <div className="px-4 py-3 border-b border-border bg-muted/30">
+                    <p className="text-sm font-medium">{user?.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
                   </div>
-
-                  <div className="p-2 bg-[#1a1a1f]">
-                    <button 
-                      onClick={() => handleNavigation('/club-admin/profile')}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors group"
-                    >
-                      <UserIcon className="h-4 w-4 text-gray-500 group-hover:text-white transition-colors" />
-                      <span className="font-medium">My Profile</span>
-                    </button>
-                    <button 
-                      onClick={() => handleNavigation('/club-admin/settings')}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors group"
-                    >
-                      <Settings className="h-4 w-4 text-gray-500 group-hover:text-white transition-colors" />
-                      <span className="font-medium">Settings</span>
-                    </button>
-                  </div>
-
-                  <div className="border-t border-white/20 p-2 bg-[#1a1a1f]">
-                    <button
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors group"
-                    >
-                      <LogOut className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                      <span className="font-medium">Logout</span>
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => handleNavigation("/profile")}
+                    className="w-full px-4 py-3 text-left text-sm hover:bg-muted transition-colors"
+                  >
+                    Profile
+                  </button>
+                  <button
+                    onClick={() => handleNavigation("/settings")}
+                    className="w-full px-4 py-3 text-left text-sm hover:bg-muted transition-colors"
+                  >
+                    Settings
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full px-4 py-3 text-left text-sm text-red-500 hover:bg-red-500/10 transition-colors"
+                  >
+                    Logout
+                  </button>
                 </div>
               )}
             </div>
@@ -191,8 +217,8 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
         </div>
       </nav>
 
-      {/* Main Content */}
-      <main className="pt-24 px-4 lg:px-8">
+      {/* MAIN CONTENT */}
+      <main className="pt-28 px-4 lg:px-8 pb-12 max-w-[1600px] mx-auto">
         {children}
       </main>
     </div>

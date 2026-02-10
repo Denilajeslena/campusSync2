@@ -1,62 +1,51 @@
 import axios from "axios";
+import { useAuthStore } from "./authStore";
 
-// Fallback to hardcoded URL if env var is not loaded
-const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5003/api";
-
-console.log('🌐 API Configuration:', {
-  VITE_API_URL: import.meta.env.VITE_API_URL,
-  baseURL: baseURL
-});
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 export const api = axios.create({
-  baseURL: baseURL,
+  baseURL,
   timeout: 10000,
   headers: {
-    'Content-Type': 'application/json'
-  }
+    "Content-Type": "application/json",
+  },
 });
+
+export const getClubBySlug = async (slug: string) => {
+  const res = await api.get(`/clubs/${slug}`);
+  return res.data;
+};
 
 // Request interceptor
 api.interceptors.request.use(
   (config) => {
-    console.log('🚀 API Request:', {
-      method: config.method?.toUpperCase(),
-      url: config.url,
-      baseURL: config.baseURL,
-      fullURL: `${config.baseURL}${config.url}`
-    });
-    
-    const token = localStorage.getItem("token");
+    const token = useAuthStore.getState().token;
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    console.log("🚀 API Request:", {
+      method: config.method,
+      url: config.url,
+      fullURL: `${config.baseURL}${config.url}`,
+      hasToken: !!token,
+    });
+
     return config;
   },
   (error) => {
-    console.error('❌ Request Error:', error);
     return Promise.reject(error);
   }
 );
 
 // Response interceptor
 api.interceptors.response.use(
-  (response) => {
-    console.log('✅ API Response:', {
-      status: response.status,
-      data: response.data
-    });
-    return response;
-  },
+  (response) => response,
   (error) => {
-    console.error('❌ API Error:', {
-      message: error.message,
+    console.error("❌ API Error:", {
       status: error.response?.status,
       data: error.response?.data,
-      config: {
-        method: error.config?.method,
-        url: error.config?.url,
-        baseURL: error.config?.baseURL
-      }
     });
     return Promise.reject(error);
   }

@@ -18,12 +18,11 @@ export const register = async (req: Request, res: Response) => {
       name,
       email,
       password: hashedPassword,
-      role: "student",
+      role: "user",
       registeredEvents: []
     });
 
     await user.save();
-    console.log(`✅ User registered: ${email}`);
 
     const token = jwt.sign(
       { id: user._id, role: user.role },
@@ -41,7 +40,6 @@ export const register = async (req: Request, res: Response) => {
       }
     });
   } catch (error) {
-    console.error('Registration error:', error);
     res.status(500).json({ message: "Server error" });
   }
 };
@@ -50,18 +48,18 @@ export const createTestUsers = async (req: Request, res: Response) => {
   try {
     const hashedPassword = await bcrypt.hash('123', 12);
     
-    await User.deleteMany({ email: { $in: ['admin@test.com', 'club@test.com'] } });
+    await User.deleteMany({ email: { $in: ['admin@test.com', 'nature@demo.com'] } });
     
     const users = await User.create([
       {
         name: 'Admin User',
         email: 'admin@test.com',
         password: hashedPassword,
-        role: 'admin'
+        role: 'super_admin'
       },
       {
         name: 'Club Admin',
-        email: 'club@test.com', 
+        email: 'nature@demo.com',
         password: hashedPassword,
         role: 'club_admin'
       }
@@ -76,40 +74,39 @@ export const createTestUsers = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
-    console.log('Login attempt:', email);
-    
-    const user = await User.findOne({ email }).populate('club');
-    console.log('User found:', user ? user.email : 'none');
-    
+
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password required" });
+    }
+
+    const user = await User.findOne({ email }).select("+password");
     if (!user) {
       return res.status(400).json({ message: "User not found" });
     }
-    
+
     const isMatch = await bcrypt.compare(password, user.password);
-    console.log('Password match:', isMatch);
-    
     if (!isMatch) {
-      return res.status(400).json({ message: "Wrong password" });
+      return res.status(400).json({ message: "Invalid credentials" });
     }
 
     const token = jwt.sign(
       { id: user._id, role: user.role },
-      process.env.JWT_SECRET || "your_jwt_secret_key_here",
+      process.env.JWT_SECRET as string,
       { expiresIn: "7d" }
     );
 
-    res.json({
+    return res.status(200).json({
       token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
         role: user.role,
-        club: user.club
+        club: user.club,
+        clubSlug: user.clubSlug
       }
     });
-  } catch (error: any) {
-    console.error('Login error:', error);
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    return res.status(500).json({ message: "Login failed" });
   }
 };

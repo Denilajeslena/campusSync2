@@ -1,121 +1,157 @@
 import { Request, Response } from "express";
 import Event from "../models/Event";
 import Registration from "../models/Registration";
+import Membership from "../models/Membership"; // 👈 ADDED
 import { AuthRequest } from "../middleware/auth";
 
-// PHASE 1: Submit registration form
+/* =====================================================
+   PHASE 1: SUBMIT REGISTRATION (FORM BASED)
+===================================================== */
 export const submitRegistration = async (req: Request, res: Response) => {
   try {
-    console.log('📝 Registration submission received:', {
-      eventId: req.params.eventId,
-      body: req.body,
-      headers: req.headers
-    });
-    
     const { eventId } = req.params;
     const { name, department, year, email, phone } = req.body;
 
-    // Check if eventId is a valid MongoDB ObjectId
-    if (!eventId.match(/^[0-9a-fA-F]{24}$/)) {
-      console.log('❌ Invalid ObjectId format:', eventId);
-      return res.status(400).json({ message: "Invalid event ID format" });
-    }
-
-    // Validate required fields
-    if (!name || !department || !year || !email || !phone) {
-      console.log('❌ Missing required fields:', { name, department, year, email, phone });
+    if (!eventId || !name || !department || !year || !email || !phone) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
-    console.log('🔍 Looking for event with ID:', eventId);
     const event = await Event.findById(eventId);
     if (!event) {
-      console.log('❌ Event not found:', eventId);
       return res.status(404).json({ message: "Event not found" });
     }
 
-    console.log('✅ Event found:', event.name);
-    console.log('💾 Creating registration document...');
-
     const registration = await Registration.create({
       event: eventId,
+      club: event.club,          // 👈 ADD ONLY THIS LINE
       formData: { name, department, year, email, phone },
       registrationStatus: "pending",
       attendance: "pending"
     });
 
-    console.log('✅ Registration created successfully:', registration._id);
-
-    res.status(201).json({
+    return res.status(201).json({
       message: "Registration submitted successfully",
-      registrationId: registration._id
+      registration
     });
+
   } catch (error: any) {
-    console.error('❌ Registration error details:', {
-      message: error.message,
-      stack: error.stack,
-      code: error.code,
-      name: error.name
-    });
-    
-    if (error.code === 11000) {
-      return res.status(400).json({ message: "Already registered for this event" });
-    }
-    
-    res.status(500).json({ 
-      message: "Registration failed",
-      error: error.message 
-    });
+    console.error("SUBMIT REGISTRATION ERROR:", error);
+    return res.status(500).json({ message: error.message });
   }
 };
 
-// FLOW 2: Scan attendance QR
+/* =====================================================
+   PHASE 2: SCAN ATTENDANCE QR (FIXED + FINAL)
+===================================================== */
 export const scanAttendanceQR = async (req: AuthRequest, res: Response) => {
-  try {
-    const { eventId, token } = req.body;
-    const studentId = req.user._id;
 
-    // Verify event and QR token
-    const event = await Event.findById(eventId);
+  try {
+    const studentId = req.user?.id;
+    const { eventId, token } = req.body;
+
+    let finalEventId = eventId;
+    let finalToken = token;
+    
+    if (typeof req.body === 'string') {
+      try {
+        const qrData = JSON.parse(req.body);
+        finalEventId = qrData.eventId;
+        finalToken = qrData.token || qrData.sessionId;
+      } catch {
+        return res.status(400).json({ error: "Invalid QR code format" });
+      }
+    }
+
+    if (!studentId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    if (!finalEventId || !finalToken) {
+      return res.status(400).json({ error: "eventId and token required" });
+    }
+
+    const event = await Event.findById(finalEventId);
     if (!event) {
       return res.status(404).json({ error: "Event not found" });
     }
-    if (!event.qrActive || event.qrToken !== token) {
-      return res.status(400).json({ error: "Invalid or expired QR code" });
+
+    if (event.qrToken !== finalToken) {
+      return res.status(400).json({ error: "Invalid QR code" });
+    }
+    const now = new Date();
+    if (!event.qrExpiresAt || event.qrExpiresAt < now) {
+      return res.status(400).json({ error: "QR code expired" });
+    }
+    if (!event.qrActive) {
+      return res.status(400).json({ error: "QR code is not active" });
     }
 
-    // Find approved registration
     const registration = await Registration.findOne({
-      eventId: eventId,
-      studentId: studentId,
-      registrationStatus: "approved"
+      event: finalEventId,
+      attendance: { $ne: "present" },
+      $or: [
+        {
+          registrationStatus: "approved",
+          "formData.email": req.user?.email
+        },
+        {
+          status: "approved",
+          student: req.user?.id
+        }
+      ]
     });
 
     if (!registration) {
-      return res.status(403).json({ error: "Registration not approved" });
+      return res.status(403).json({
+        error: "No approved registration found for this user"
+      });
     }
 
-    if (registration.attendance === "present") {
-      return res.status(409).json({ error: "Attendance already marked" });
-    }
-
-    // Mark attendance
     registration.attendance = "present";
     await registration.save();
 
-    res.json({ success: true });
+    try {
+      const io = req.app.get("io");
+      if (io) {
+        const presentCount = await Registration.countDocuments({ event: finalEventId, attendance: "present" });
+        const totalRegistrations = await Registration.countDocuments({ event: finalEventId });
+        const timelineDocs = await Registration.find({ event: finalEventId, attendance: "present" })
+          .sort({ updatedAt: 1 })
+          .select("updatedAt");
+        const timeline = timelineDocs.map((r, i) => ({
+          time: new Date(r.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          present: i + 1
+        }));
+        io.emit("attendance_update", {
+          eventId: finalEventId,
+          presentCount,
+          totalRegistrations,
+          timeline
+        });
+      }
+    } catch (e) {
+      console.error("Socket emit error:", e);
+    }
+
+    return res.json({
+      message: "Attendance marked successfully ✅"
+    });
+
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    console.error("SCAN ATTENDANCE ERROR:", error);
+    return res.status(500).json({ error: error.message });
   }
 };
 
-// Get registration status by email and eventId
+/* =====================================================
+   GET REGISTRATION STATUS (BY EMAIL)
+===================================================== */
 export const getRegistrationStatus = async (req: Request, res: Response) => {
   try {
     const { eventId, email } = req.query;
-    
+
     if (!eventId || !email) {
-      return res.status(400).json({ message: "EventId and email are required" });
+      return res.status(400).json({ message: "eventId and email required" });
     }
 
     const registration = await Registration.findOne({
@@ -127,38 +163,72 @@ export const getRegistrationStatus = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Registration not found" });
     }
 
-    res.json(registration);
+    return res.json(registration);
+
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message });
   }
 };
 
-// Get user's registrations
+/* =====================================================
+   GET MY REGISTRATIONS (EMAIL BASED)
+===================================================== */
 export const getMyRegistrations = async (req: Request, res: Response) => {
   try {
     const { email } = req.query;
-    
+
     if (!email) {
       return res.status(400).json({ message: "Email is required" });
     }
-    
-    console.log('🔍 Fetching registrations for email:', email);
-    
+
     const registrations = await Registration.find({
       "formData.email": email
-    }).populate("event", "name date location").sort({ submittedAt: -1 });
+    })
+      .populate("event", "title date location")
+      .sort({ createdAt: -1 });
 
-    console.log('📊 Found registrations:', registrations.length);
-    console.log('📋 Registration details:', registrations.map(r => ({
-      id: r._id,
-      status: r.registrationStatus,
-      event: r.event,
-      eventPopulated: !!r.event
-    })));
+    return res.json(registrations);
 
-    res.json(registrations);
   } catch (error: any) {
-    console.error('❌ Error fetching registrations:', error);
-    res.status(500).json({ message: error.message });
+    console.error("GET MY REGISTRATIONS ERROR:", error);
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+
+/* =====================================================
+   GET STUDENT ANALYTICS (DASHBOARD)
+===================================================== */
+export const getStudentAnalytics = async (req: AuthRequest, res: Response) => {
+  try {
+    const userEmail = req.user?.email;
+    const userId = req.user?.id;
+
+    if (!userEmail || !userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const totalRegisteredEvents = await Registration.countDocuments({
+      "formData.email": userEmail
+    });
+
+    const totalAttendedEvents = await Registration.countDocuments({
+      "formData.email": userEmail,
+      attendance: "present"
+    });
+
+    const joinedClubsCount = await Membership.countDocuments({
+      userId: userId
+    });
+
+    return res.json({
+      totalRegisteredEvents,
+      totalAttendedEvents,
+      joinedClubsCount
+    });
+
+  } catch (error: any) {
+    console.error("GET ANALYTICS ERROR:", error);
+    return res.status(500).json({ message: error.message });
   }
 };
