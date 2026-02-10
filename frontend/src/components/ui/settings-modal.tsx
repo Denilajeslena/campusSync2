@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Bell, Palette, Moon, Sun, X, Check, Globe, LayoutDashboard, Shield } from "lucide-react";
+import { Bell, Palette, Moon, Sun, X, Check, Globe, LayoutDashboard, Shield, Zap } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsModal() {
-  const { isSettingsOpen, setSettingsOpen } = useStore();
+  const { isSettingsOpen, setSettingsOpen, hoverMagnification, setHoverMagnification } = useStore();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState('notifications');
@@ -140,7 +140,8 @@ export default function SettingsModal() {
                             <p className="text-gray-400 text-sm">Customize your visual experience</p>
                           </div>
                        </div>
-                       <div className="flex items-center justify-between p-4 rounded-xl hover:bg-white/[0.02] transition-colors">
+                       <div className="space-y-4">
+                         <div className="flex items-center justify-between p-4 rounded-xl hover:bg-white/[0.02] transition-colors">
                           <div>
                             <Label className="text-white text-base font-medium">Theme Mode</Label>
                             <p className="text-gray-500 text-sm mt-0.5">Select your preferred theme</p>
@@ -153,6 +154,40 @@ export default function SettingsModal() {
                             </SelectContent>
                           </Select>
                         </div>
+                        
+                        <div className="w-full h-px bg-white/5" />
+                        
+                        <div className="p-4 rounded-xl hover:bg-white/[0.02] transition-colors">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <Label className="text-white text-base font-medium flex items-center gap-2">
+                                <Zap className="w-4 h-4 text-yellow-400" />
+                                Hover Magnification
+                              </Label>
+                              <p className="text-gray-500 text-sm mt-0.5">Adjust card zoom on hover</p>
+                            </div>
+                            <span className="text-white font-semibold bg-[#27272a] px-3 py-1 rounded-lg text-sm">
+                              {(hoverMagnification * 100 - 100).toFixed(0)}%
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min="1"
+                            max="1.2"
+                            step="0.01"
+                            value={hoverMagnification}
+                            onChange={(e) => setHoverMagnification(parseFloat(e.target.value))}
+                            className="w-full h-2 bg-[#27272a] rounded-lg appearance-none cursor-pointer accent-[#6366f1]"
+                            style={{
+                              background: `linear-gradient(to right, #6366f1 0%, #6366f1 ${(hoverMagnification - 1) * 500}%, #27272a ${(hoverMagnification - 1) * 500}%, #27272a 100%)`
+                            }}
+                          />
+                          <div className="flex justify-between text-xs text-gray-500 mt-2">
+                            <span>1.00x (No zoom)</span>
+                            <span>1.20x (Max zoom)</span>
+                          </div>
+                        </div>
+                       </div>
                     </div>
                   </div>
                 )}

@@ -1,40 +1,36 @@
 import { useState } from "react";
-import { useAuthStore } from "../lib/authStore";
-import { useLocation } from "wouter";
 import { loginUser } from "../services/auth";
-import { ArrowLeft, Mail, Lock, Eye, EyeOff, User, Building, Calendar } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [department, setDepartment] = useState("");
-  const [year, setYear] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [activeTab, setActiveTab] = useState("login");
-  const login = useAuthStore((s) => s.login);
-  const [, setLocation] = useLocation();
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+
     try {
       setLoading(true);
-      const data = await loginUser(email, password);
-      
-      login({
-        token: data.token,
-        user: data.user
-      });
 
-      // Role-based redirect
-      if (data.user.role === "super_admin") {
-        setLocation("/super-admin/dashboard");
-      } else if (data.user.role === "club_admin") {
-        setLocation(`/club/${data.user.clubSlug}/admin/dashboard`);
-      } else {
-        setLocation("/dashboard");
-      }
+      const data = await loginUser(email, password);
+
+      // save token
+      localStorage.setItem("token", data.token);
+
+      alert("Login successful ✅");
+      console.log("Logged in user:", data.user);
+
+      // later you can navigate based on role
+      // example:
+      // if (data.user.role === "student") navigate("/students");
     } catch (err: any) {
       alert(err.response?.data?.message || "Login failed ❌");
     } finally {
@@ -42,239 +38,209 @@ export default function Login() {
     }
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Registration functionality coming soon!");
-  };
-
-  const handleDemoLogin = (role: string) => {
-    if (role === "student") {
-      setEmail("student@karunya.edu.in");
-      setPassword("password");
-    } else if (role === "club_admin") {
-      setEmail("music@karunya.edu.in");
-      setPassword("password");
-    } else if (role === "super_admin") {
-      setEmail("admin@karunya.edu.in");
-      setPassword("password");
+    try {
+      setLoading(true);
+      // Simulate forgot password API call
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      setResetSent(true);
+      setTimeout(() => {
+        setResetSent(false);
+        setShowForgotPassword(false);
+        setForgotEmail("");
+      }, 3000);
+    } catch (err) {
+      alert("Failed to send reset link");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4">
-      {/* Back to Home Button */}
-      <button
-        onClick={() => setLocation("/")}
-        className="absolute top-6 left-6 flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Home
-      </button>
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/20 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Animated background elements */}
+      <div className="absolute top-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse opacity-20" style={{ animationDuration: "4s" }} />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-pulse opacity-20" style={{ animationDuration: "6s" }} />
+      <div className="absolute top-1/2 left-1/2 w-72 h-72 bg-accent/10 rounded-full blur-3xl animate-pulse opacity-20" style={{ animationDuration: "5s" }} />
 
-      <div className="w-full max-w-md">
-        {/* Logo and Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl mb-4">
-            <span className="text-white font-bold text-xl">CS</span>
+      {/* Main content */}
+      <div className="relative z-10 w-full max-w-md">
+        <div className="text-center mb-8 animate-fade-in-up opacity-0" style={{ animationDelay: "0s", animationFillMode: "forwards" }}>
+          <div className="flex justify-center mb-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center shadow-lg glow">
+              <span className="text-2xl font-bold text-white">CS</span>
+            </div>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Welcome to CampusSync</h1>
-          <p className="text-gray-400">Your gateway to campus life and events.</p>
+          <h1 className="text-4xl font-bold gradient-text mb-2">CampusSync</h1>
+          <p className="text-muted-foreground text-sm">Connect, Collaborate, Create</p>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex bg-gray-900/50 rounded-lg p-1 mb-6">
-          <button
-            onClick={() => setActiveTab("login")}
-            className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "login"
-                ? "bg-black text-white"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Login
-          </button>
-          <button
-            onClick={() => setActiveTab("register")}
-            className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${
-              activeTab === "register"
-                ? "bg-black text-white"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            Register
-          </button>
-        </div>
-
-        {/* Forms */}
-        <div className="bg-gray-900/50 backdrop-blur-sm rounded-2xl p-6 border border-purple-500/30">
-          {activeTab === "login" ? (
-            <>
-              <h2 className="text-xl font-semibold text-white mb-2">Sign In</h2>
-              <p className="text-gray-400 text-sm mb-6">Enter your credentials to continue</p>
-
-              <form onSubmit={handleLogin} className="space-y-4">
-                {/* Email Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Email</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <input
+        {!showForgotPassword ? (
+          <Card className="glass-card border-border/50 animate-fade-in-up opacity-0 shadow-2xl" style={{ animationDelay: "0.1s", animationFillMode: "forwards" }}>
+            <CardHeader className="space-y-2">
+              <CardTitle className="text-2xl text-center">Welcome Back</CardTitle>
+              <p className="text-center text-sm text-muted-foreground">Sign in to your account</p>
+            </CardHeader>
+            <CardContent>
+              <form className="space-y-4" onSubmit={handleLogin}>
+                {/* Email Input */}
+                <div className="space-y-2 animate-fade-in-up opacity-0" style={{ animationDelay: "0.2s", animationFillMode: "forwards" }}>
+                  <label className="text-sm font-medium text-foreground">Email Address</label>
+                  <div className="relative group">
+                    <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <Input
                       type="email"
+                      placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="sarah@karunya.edu.in"
-                      className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                      className="glass-input pl-10 transition-all duration-300"
                       required
                     />
                   </div>
                 </div>
 
-                {/* Password Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Password</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <input
+                {/* Password Input */}
+                <div className="space-y-2 animate-fade-in-up opacity-0" style={{ animationDelay: "0.3s", animationFillMode: "forwards" }}>
+                  <label className="text-sm font-medium text-foreground">Password</label>
+                  <div className="relative group">
+                    <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <Input
                       type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full pl-10 pr-12 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                      className="glass-input pl-10 pr-10 transition-all duration-300"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white"
+                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showPassword ? (
+                        <EyeOff className="h-5 w-5" />
+                      ) : (
+                        <Eye className="h-5 w-5" />
+                      )}
                     </button>
                   </div>
                 </div>
 
-                {/* Sign In Button */}
-                <button
+                {/* Forgot Password Link */}
+                <div className="flex justify-end" style={{ animationDelay: "0.4s" }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotPassword(true)}
+                    className="text-sm text-primary hover:text-primary/80 transition-colors font-medium hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+
+                {/* Login Button */}
+                <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-purple-900 hover:bg-purple-800 text-white font-medium py-3 px-4 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full bg-gradient-to-r from-primary to-secondary hover:shadow-lg transition-all duration-300 animate-fade-in-up opacity-0"
+                  style={{ animationDelay: "0.5s", animationFillMode: "forwards" }}
                 >
-                  {loading ? "Signing In..." : "Sign In"}
-                  <ArrowLeft className="h-4 w-4 rotate-180" />
-                </button>
+                  {loading ? (
+                    <span className="flex items-center gap-2">
+                      <span className="animate-spin">⏳</span>
+                      Logging in...
+                    </span>
+                  ) : (
+                    "Sign In"
+                  )}
+                </Button>
               </form>
 
-              {/* Demo Accounts */}
-              <div className="mt-6">
-                <p className="text-center text-sm text-gray-400 mb-4">Demo Accounts</p>
-                <div className="flex gap-2 justify-center">
-                  <button
-                    onClick={() => handleDemoLogin("student")}
-                    className="px-4 py-2 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 text-sm rounded-lg transition-colors border border-gray-700"
-                  >
-                    Student
-                  </button>
-                  <button
-                    onClick={() => handleDemoLogin("club_admin")}
-                    className="px-4 py-2 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 text-sm rounded-lg transition-colors border border-gray-700"
-                  >
-                    Club Admin
-                  </button>
-                  <button
-                    onClick={() => handleDemoLogin("super_admin")}
-                    className="px-4 py-2 bg-gray-800/50 hover:bg-gray-700/50 text-gray-300 text-sm rounded-lg transition-colors border border-gray-700"
-                  >
-                    Super Admin
-                  </button>
+              {/* Divider */}
+              <div className="relative my-6 animate-fade-in-up opacity-0" style={{ animationDelay: "0.6s", animationFillMode: "forwards" }}>
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-border/30"></div>
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card/60 px-2 text-muted-foreground">Or continue with</span>
                 </div>
               </div>
-            </>
-          ) : (
-            <>
-              <h2 className="text-xl font-semibold text-white mb-2">Create Account</h2>
-              <p className="text-gray-400 text-sm mb-6">Join the campus community</p>
 
-              <form onSubmit={handleRegister} className="space-y-4">
-                {/* Name Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Name</label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="John Doe"
-                      className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                      required
-                    />
+              {/* Demo Info */}
+              <div className="bg-accent/30 border border-accent/50 rounded-lg p-3 text-center text-xs text-muted-foreground animate-fade-in-up opacity-0" style={{ animationDelay: "0.7s", animationFillMode: "forwards" }}>
+                <p>Demo: use any email and password</p>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="glass-card border-border/50 animate-fade-in-up opacity-0 shadow-2xl" style={{ animationDelay: "0.1s", animationFillMode: "forwards" }}>
+            <CardHeader className="space-y-2">
+              <button
+                onClick={() => {
+                  setShowForgotPassword(false);
+                  setResetSent(false);
+                  setForgotEmail("");
+                }}
+                className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-sm font-medium mb-2"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to Login
+              </button>
+              <CardTitle className="text-2xl">Reset Password</CardTitle>
+              <p className="text-center text-sm text-muted-foreground">
+                {resetSent
+                  ? "Check your email for a password reset link"
+                  : "Enter your email address and we'll send you a link to reset your password"}
+              </p>
+            </CardHeader>
+            <CardContent>
+              {!resetSent ? (
+                <form className="space-y-4" onSubmit={handleForgotPassword}>
+                  <div className="space-y-2 animate-fade-in-up opacity-0" style={{ animationDelay: "0.2s", animationFillMode: "forwards" }}>
+                    <label className="text-sm font-medium text-foreground">Email Address</label>
+                    <div className="relative group">
+                      <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        type="email"
+                        placeholder="you@example.com"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        className="glass-input pl-10 transition-all duration-300"
+                        required
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* Email Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Email</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="john@karunya.edu.in"
-                      className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                      required
-                    />
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-gradient-to-r from-primary to-secondary hover:shadow-lg transition-all duration-300 animate-fade-in-up opacity-0"
+                    style={{ animationDelay: "0.3s", animationFillMode: "forwards" }}
+                  >
+                    {loading ? "Sending..." : "Send Reset Link"}
+                  </Button>
+                </form>
+              ) : (
+                <div className="text-center space-y-4 animate-fade-in-up opacity-0" style={{ animationDelay: "0.2s", animationFillMode: "forwards" }}>
+                  <div className="flex justify-center mb-4">
+                    <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center animate-bounce">
+                      <span className="text-3xl">✓</span>
+                    </div>
                   </div>
+                  <p className="text-foreground font-medium">Email sent successfully!</p>
+                  <p className="text-sm text-muted-foreground">
+                    We've sent a password reset link to <span className="font-medium text-foreground">{forgotEmail}</span>
+                  </p>
                 </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
-                {/* Department Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Department</label>
-                  <div className="relative">
-                    <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <input
-                      type="text"
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      placeholder="Computer Science"
-                      className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Year Field */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">Year</label>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <select
-                      value={year}
-                      onChange={(e) => setYear(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                      required
-                    >
-                      <option value="" className="bg-gray-800">Select Year</option>
-                      <option value="1" className="bg-gray-800">1st Year</option>
-                      <option value="2" className="bg-gray-800">2nd Year</option>
-                      <option value="3" className="bg-gray-800">3rd Year</option>
-                      <option value="4" className="bg-gray-800">4th Year</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Sign Up Button */}
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-purple-900 hover:bg-purple-800 text-white font-medium py-3 px-4 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {loading ? "Creating Account..." : "Sign Up"}
-                  <ArrowLeft className="h-4 w-4 rotate-180" />
-                </button>
-              </form>
-            </>
-          )}
-        </div>
+        {/* Footer */}
+        <p className="text-center text-xs text-muted-foreground mt-6 animate-fade-in-up opacity-0" style={{ animationDelay: "0.8s", animationFillMode: "forwards" }}>
+          © 2025 CampusSync. All rights reserved.
+        </p>
       </div>
     </div>
   );
