@@ -46,9 +46,13 @@ export const register = async (req: Request, res: Response) => {
 
 export const createTestUsers = async (req: Request, res: Response) => {
   try {
+    const Club = require("../models/Club").default;
     const hashedPassword = await bcrypt.hash('123', 12);
     
-    await User.deleteMany({ email: { $in: ['admin@test.com', 'nature@demo.com'] } });
+    await User.deleteMany({ email: { $in: ['admin@test.com', 'nature@demo.com', 'student@test.com'] } });
+    
+    // Get the nature club for club admin
+    const natureClub = await Club.findOne({ slug: 'nature-club' });
     
     const users = await User.create([
       {
@@ -61,11 +65,26 @@ export const createTestUsers = async (req: Request, res: Response) => {
         name: 'Club Admin',
         email: 'nature@demo.com',
         password: hashedPassword,
-        role: 'club_admin'
+        role: 'club_admin',
+        club: natureClub?._id,
+        clubSlug: 'nature-club'
+      },
+      {
+        name: 'Student User',
+        email: 'student@test.com',
+        password: hashedPassword,
+        role: 'user'
       }
     ]);
     
-    res.json({ message: 'Test users created', users: users.map(u => ({ email: u.email, role: u.role })) });
+    res.json({ 
+      message: 'Test users created', 
+      users: users.map(u => ({ 
+        email: u.email, 
+        role: u.role,
+        password: '123'
+      })) 
+    });
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }

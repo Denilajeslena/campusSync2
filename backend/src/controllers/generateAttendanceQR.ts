@@ -18,7 +18,7 @@ export const generateAttendanceQR = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
-    if (event.createdBy?.toString() !== user._id.toString()) {
+    if (event.createdBy?.toString() !== user.id) {
       return res.status(403).json({ message: "You do not have permission to generate QR for this event." });
     }
 

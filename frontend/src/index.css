@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ================= BASE THEME ================= */
+/* === BASE THEME === */
 
 @layer base {
   :root {
@@ -41,11 +41,11 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-<<<<<<< HEAD
+
     font-family: 'Inter', system-ui, sans-serif;
-=======
+
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
->>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
+
     background: linear-gradient(
       135deg,
       #0f1f3f 0%,
@@ -55,8 +55,8 @@
       #0f1f3f 100%
     );
     background-attachment: fixed;
-<<<<<<< HEAD
-=======
+
+
     position: relative;
   }
 
@@ -74,11 +74,11 @@
       radial-gradient(circle at 40% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
     pointer-events: none;
     z-index: -1;
->>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
+
   }
 }
 
-/* ================= ANIMATIONS ================= */
+/* === ANIMATIONS === */
 
 @keyframes fade-in-up {
   from {
@@ -109,10 +109,10 @@
   }
 }
 
-/* ================= UTILITIES ================= */
+/* === UTILITIES === */
 
 @layer utilities {
-<<<<<<< HEAD
+
   .animate-fade-in-up {
     animation: fade-in-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
@@ -121,9 +121,9 @@
     animation: float 6s ease-in-out infinite;
   }
 
-=======
+
   /* Glassmorphism Card - Primary */
->>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
+
   .glass-card {
     @apply bg-card/40 backdrop-blur-xl border border-white/10 shadow-2xl;
   }
@@ -389,18 +389,10 @@
   }
 
   .glow-hover:hover {
-<<<<<<< HEAD
     box-shadow:
       0 0 30px rgba(139, 92, 246, 0.4),
       0 0 60px rgba(139, 92, 246, 0.25);
     transform: translateY(-2px);
-  }
-=======
-    box-shadow: 0 0 40px rgba(139, 92, 246, 0.7),
-                0 0 80px rgba(139, 92, 246, 0.5),
-                0 0 120px rgba(139, 92, 246, 0.3);
-    transform: translateY(-2px);
->>>>>>> main
   }
 
   .music-glow {
@@ -414,5 +406,5 @@
   .music-card-hover:hover {
     transform: translateY(-8px) scale(1.02);
     box-shadow: 0 20px 40px rgba(168, 85, 247, 0.2);
->>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
+  }
 }

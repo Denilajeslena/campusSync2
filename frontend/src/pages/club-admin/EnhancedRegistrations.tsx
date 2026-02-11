@@ -527,7 +527,7 @@ export default function EnhancedRegistrations() {
               <option value="all">All Participation</option>
               <option value="high">High (70+)</option>
               <option value="medium">Medium (40-69)</option>
-              <option value="low">Low (<40)</option>
+              <option value="low">Low (&lt;40)</option>
             </select>
 
             <select
