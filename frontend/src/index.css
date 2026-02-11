@@ -2,12 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ================= YOUR ORIGINAL THEME ================= */
+/* ================= BASE THEME ================= */
 
 @layer base {
   :root {
-    /* DARK THEME AS DEFAULT */
-    --background: 0 0% 3.9%;
+    --background: 217 33% 13%;
     --foreground: 0 0% 98%;
     --mag: 1.05;
 
@@ -42,7 +41,11 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+<<<<<<< HEAD
+    font-family: 'Inter', system-ui, sans-serif;
+=======
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
     background: linear-gradient(
       135deg,
       #0f1f3f 0%,
@@ -52,6 +55,8 @@
       #0f1f3f 100%
     );
     background-attachment: fixed;
+<<<<<<< HEAD
+=======
     position: relative;
   }
 
@@ -69,16 +74,11 @@
       radial-gradient(circle at 40% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
     pointer-events: none;
     z-index: -1;
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
   }
 }
 
-
-/* ================= ANIMATION HELPERS ================= */
-
-.animate-fade-in-up {
-  opacity: 0;
-  animation: fade-in-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
+/* ================= ANIMATIONS ================= */
 
 @keyframes fade-in-up {
   from {
@@ -91,36 +91,39 @@
   }
 }
 
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
-  }
-}
-
 @keyframes float {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translateY(0);
   }
   50% {
     transform: translateY(-6px);
   }
 }
 
-/* Stagger helpers (add delay for each) */
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
-.stagger-4 { animation-delay: 0.4s; }
-.stagger-5 { animation-delay: 0.5s; }
-.stagger-6 { animation-delay: 0.6s; }
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 35px rgba(168, 85, 247, 0.6);
+  }
+}
 
-/* ================= GLASS + GLOW ================= */
+/* ================= UTILITIES ================= */
 
 @layer utilities {
+<<<<<<< HEAD
+  .animate-fade-in-up {
+    animation: fade-in-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .float-animation {
+    animation: float 6s ease-in-out infinite;
+  }
+
+=======
   /* Glassmorphism Card - Primary */
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
   .glass-card {
     @apply bg-card/40 backdrop-blur-xl border border-white/10 shadow-2xl;
   }
@@ -381,7 +384,18 @@
     transition: all 0.3s ease;
   }
 
+  .glow {
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
   .glow-hover:hover {
+<<<<<<< HEAD
+    box-shadow:
+      0 0 30px rgba(139, 92, 246, 0.4),
+      0 0 60px rgba(139, 92, 246, 0.25);
+    transform: translateY(-2px);
+  }
+=======
     box-shadow: 0 0 40px rgba(139, 92, 246, 0.7),
                 0 0 80px rgba(139, 92, 246, 0.5),
                 0 0 120px rgba(139, 92, 246, 0.3);
@@ -400,47 +414,5 @@
   .music-card-hover:hover {
     transform: translateY(-8px) scale(1.02);
     box-shadow: 0 20px 40px rgba(168, 85, 247, 0.2);
-}
-
-/* ================= QR GLOW ================= */
-
-.qr-glow-wrapper {
-  padding: 14px;
-  border-radius: 24px;
-  background: radial-gradient(
-    circle at top,
-    rgba(168, 85, 247, 0.35),
-    rgba(99, 102, 241, 0.15),
-    transparent 70%
-  );
-}
-
-/* ================= MUSIC CLUB SPECIFIC ================= */
-
-.music-gradient {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
-}
-
-.music-border {
-  border: 1px solid rgba(168, 85, 247, 0.2);
-}
-
-.music-text {
-  color: #A855F7;
-}
-
-.music-icon-pulse:hover {
-  animation: pulse 1s ease-in-out;
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: scale(1);
-  }
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
 }

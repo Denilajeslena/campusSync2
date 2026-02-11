@@ -49,13 +49,27 @@ router.post('/register', async (req, res) => {
     const registrations = [];
     for (const clubId of clubs) {
       const club = await Club.findById(clubId);
-      if (!club.capacityApproved || club.currentStudents >= club.maxStudents) {
-        registrations.push({ clubId, status: 'Rejected' });
+      if (!club) {
+        registrations.push({ clubId, status: 'Rejected', reason: 'Club not found' });
+        continue;
+      }
+      if (!club.capacityApproved) {
+        registrations.push({ clubId, status: 'Rejected', reason: 'Capacity not approved' });
+        continue;
+      }
+      if (club.currentStudents >= club.maxStudents) {
+        registrations.push({ clubId, status: 'Rejected', reason: 'Registration Full' });
+        continue;
+      }
+      // Prevent duplicate registration
+      const existingReg = await ClubRegistration.findOne({ studentId: student._id, clubId });
+      if (existingReg) {
+        registrations.push({ clubId, status: existingReg.status, reason: 'Already registered' });
         continue;
       }
       const reg = await ClubRegistration.create({ studentId: student._id, clubId, status: 'Pending' });
       registrations.push({ clubId, status: 'Pending' });
-      // TODO: Socket.IO notification logic
+      // TODO: Emit Socket.IO notification to Club Admin and Super Admin
     }
     res.json({ student, registrations });
   } catch (err) {

@@ -1,28 +1,47 @@
 {
   "compilerOptions": {
     "target": "ES2020",
+
     "module": "ESNext",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
+<<<<<<< HEAD
+
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+=======
     "allowJs": false,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
     "strict": true,
+    "allowJs": false,
+
+    "skipLibCheck": true,
+
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+
     "jsx": "react-jsx",
+
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
   },
+
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
