@@ -89,6 +89,13 @@ function App() {
           <Login />
         </Route>
 
+        {/* Student Dashboard Route */}
+        <Route path="/dashboard">
+          <Layout>
+            <StudentDashboard />
+          </Layout>
+        </Route>
+
         {/* Club Admin Routes */}
         <Route path="/club/:slug/admin/:rest*">
           <ClubAdminRoute>
