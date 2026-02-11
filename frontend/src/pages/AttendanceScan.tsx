@@ -9,12 +9,12 @@ import { CheckCircle, XCircle, Clock, User } from "lucide-react";
 export default function AttendanceScanPage() {
   const [location] = useLocation();
   const user = useAuthStore(state => state.user);
+  const role = useAuthStore(state => state.role);
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
   const [, setLocation] = useLocation();
   
   const [event, setEvent] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [marking, setMarking] = useState(false);
   const [result, setResult] = useState<{
     success: boolean;
     message: string;
@@ -32,7 +32,7 @@ export default function AttendanceScanPage() {
       return;
     }
 
-    if (user?.role !== 'student') {
+    if (role !== 'user') {
       setResult({
         success: false,
         message: 'Only students can mark attendance'
@@ -149,7 +149,7 @@ export default function AttendanceScanPage() {
               Back to Home
             </Button>
             
-            {user?.role === 'student' && (
+            {role === 'user' && (
               <Button 
                 onClick={() => setLocation('/dashboard')}
                 variant="outline"

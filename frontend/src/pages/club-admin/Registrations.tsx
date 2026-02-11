@@ -35,7 +35,7 @@ const calculateKPIs = (registrations: any[]) => {
     return acc;
   }, {} as Record<string, number>);
   
-  const mostPopularEvent = Object.entries(eventCounts).sort(([,a], [,b]) => b - a)[0]?.[0] || 'N/A';
+  const mostPopularEvent = Object.entries(eventCounts).sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0] || 'N/A';
   
   const firstTimeParticipants = registrations.filter(r => r.pastEventsAttended === 0).length;
   

@@ -11,11 +11,9 @@ interface ClubAdminEventDetailsProps {
 const ClubAdminEventDetails: React.FC<ClubAdminEventDetailsProps> = ({ eventId, isClubAdmin }) => {
   const [event, setEvent] = useState<any>(null);
   const [qrData, setQrData] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleGenerateQR = async () => {
-    setLoading(true);
     setError(null);
     try {
       const eventObj = await generateAttendanceQR(eventId);
@@ -25,13 +23,10 @@ const ClubAdminEventDetails: React.FC<ClubAdminEventDetailsProps> = ({ eventId, 
       setError("Failed to generate QR");
       setQrData(null);
       setEvent((prev: any) => prev ? { ...prev, qrActive: false } : null);
-    } finally {
-      setLoading(false);
     }
   };
 
   const handleEndQR = async () => {
-    setLoading(true);
     setError(null);
     try {
       const eventObj = await endAttendanceQR(eventId);
@@ -40,8 +35,6 @@ const ClubAdminEventDetails: React.FC<ClubAdminEventDetailsProps> = ({ eventId, 
     } catch (err: any) {
       setEvent((prev: any) => prev ? { ...prev, qrActive: false } : null);
       setError(err.response?.data?.message || "Failed to end QR");
-    } finally {
-      setLoading(false);
     }
   };
 

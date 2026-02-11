@@ -1,6 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useClubAdminData } from "@/hooks/useClubAdminData";
-import { useAuthStore } from "@/lib/authStore";
 import { useState, useEffect } from "react";
 import {
   BarChart,
@@ -11,13 +10,8 @@ import {
   ResponsiveContainer,
   LineChart,
   Line,
-  PieChart,
-  Pie,
-  Cell
 } from "recharts";
 import { TrendingUp, Users, Calendar, Target } from "lucide-react";
-
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
 
 // Animated counter component
 function AnimatedCounter({ value, duration = 2000 }: { value: number; duration?: number }) {
@@ -90,7 +84,6 @@ function AnimatedMetricCard({
 }
 
 export default function ClubAnalyticsPage() {
-  const clubSlug = useAuthStore(state => state.clubSlug);
   const { club, analytics, loading } = useClubAdminData();
   const [pageVisible, setPageVisible] = useState(false);
 

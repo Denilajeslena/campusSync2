@@ -1,8 +1,7 @@
-import { Search, Bell, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, UserCheck } from 'lucide-react';
+import { Search, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, UserCheck } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { useAuthStore } from '@/lib/authStore';
 import { useState, useRef, useEffect } from 'react';
-import NotificationPopup from '@/components/ui/notification-popup';
 import NotificationBell from '@/components/NotificationBell';
 
 export default function Navbar() {
@@ -11,14 +10,11 @@ export default function Navbar() {
   const user = useAuthStore((state) => state.user);
   const role = useAuthStore((state) => state.role);
   const clubSlug = useAuthStore((state) => state.clubSlug);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [, setScrolled] = useState(false);
   
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const notificationRef = useRef<HTMLButtonElement>(null);
 
   const handleNavigation = async (path: string) => {
     if (location === path) return;
@@ -50,9 +46,6 @@ export default function Navbar() {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
       }
-      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
-        setIsNotificationOpen(false);
-      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -70,7 +63,7 @@ export default function Navbar() {
       { name: 'Members', path: `/club/${clubSlug}/admin/members`, icon: Users },
       { name: 'Analytics', path: `/club/${clubSlug}/admin/analytics`, icon: BarChart2 },
     ];
-  } else if (isAuthenticated) {
+  } else if (user) {
     // Student navbar
     navItems = [
       { name: 'Dashboard', path: '/dashboard', icon: LayoutGrid },
@@ -130,7 +123,7 @@ export default function Navbar() {
 
         {/* Right Side Items */}
         <div className="flex items-center gap-4">
-          {isAuthenticated ? (
+          {user ? (
             <>
               {/* Search */}
               <div className="relative hidden lg:block">

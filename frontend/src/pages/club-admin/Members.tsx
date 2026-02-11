@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/lib/authStore";
 import { 
   Users, UserCheck, Shield, UserPlus, Search, Mail, 
-  MoreVertical, Crown, Calendar, Activity, Clock,
+  Crown, Calendar, Activity, Clock,
   Eye, Settings, Trash2, Plus
 } from "lucide-react";
 
@@ -182,7 +182,6 @@ export default function NatureClubMembers() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedMember, setSelectedMember] = useState<any>(null);
   const [members, setMembers] = useState(getMockMembers(clubSlug));
-  const [showInviteModal, setShowInviteModal] = useState(false);
   const [showMemberPanel, setShowMemberPanel] = useState(false);
 
   const filteredMembers = useMemo(() => {
@@ -242,7 +241,8 @@ export default function NatureClubMembers() {
         lastActive: new Date().toISOString().split('T')[0],
         activityStatus: 'active',
         eventsAttended: 0,
-        avatar: email.charAt(0).toUpperCase()
+        avatar: email.charAt(0).toUpperCase(),
+        tags: []
       };
       
       setMembers([...members, newMember]);

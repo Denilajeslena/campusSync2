@@ -52,7 +52,7 @@ export default function StudentRegistrationModal({ isOpen, onClose, studentId }:
     setLoading(true);
     try {
       const payload = { ...formData, studentId, clubs: selectedClubs };
-      const response = await api.post("/student/register", payload);
+      await api.post("/student/register", payload);
       toast({ title: "Registration Submitted!", description: "Registration request sent. Awaiting club admin approval." });
       onClose();
       setFormData({ name: "", department: "", year: "", email: "", phone: "" });

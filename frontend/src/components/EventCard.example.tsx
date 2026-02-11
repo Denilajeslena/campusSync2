@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useEventRegistration } from "../hooks/useEventRegistration";
 
 // Example usage in your Student Events component
-const EventCard = ({ event }) => {
+const EventCard = ({ event }: { event: any }) => {
   const [registrationStatus, setRegistrationStatus] = useState(event.registrationStatus);
   const { handleRegister, registering } = useEventRegistration();
 

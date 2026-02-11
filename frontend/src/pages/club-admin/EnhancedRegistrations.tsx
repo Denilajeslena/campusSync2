@@ -5,14 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { useClubAdminData } from "@/hooks/useClubAdminData";
 import { useAuthStore } from "@/lib/authStore";
 import { 
-  Search, CheckCircle, XCircle, Clock, Users, Calendar, 
-  TrendingUp, Award, MapPin, Phone, GraduationCap,
-  Filter, Download, Eye, X, MessageSquare, BarChart3,
+  Search, CheckCircle, XCircle, Clock, Users,
+  TrendingUp, Award, MapPin, GraduationCap,
+  Download, Eye, X, BarChart3,
   PieChart, Activity, CheckSquare
 } from "lucide-react";
 import { 
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart as RechartsPieChart, Cell, LineChart, Line
+  PieChart as RechartsPieChart, Pie as RecChartsPie, Cell, LineChart, Line
 } from "recharts";
 
 // Enhanced KPI calculation functions
@@ -35,7 +35,7 @@ const calculateKPIs = (registrations: any[]) => {
     return acc;
   }, {} as Record<string, number>);
   
-  const mostPopularEvent = Object.entries(eventCounts).sort(([,a], [,b]) => b - a)[0]?.[0] || 'N/A';
+  const mostPopularEvent = Object.entries(eventCounts).sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0] || 'N/A';
   
   const firstTimeParticipants = registrations.filter(r => r.pastEventsAttended === 0).length;
   
@@ -434,7 +434,7 @@ export default function EnhancedRegistrations() {
           <CardContent>
             <ResponsiveContainer width="100%" height={200}>
               <RechartsPieChart>
-                <Pie
+                <RecChartsPie
                   data={departmentData}
                   cx="50%"
                   cy="50%"
@@ -444,7 +444,7 @@ export default function EnhancedRegistrations() {
                   {departmentData.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={`hsl(${index * 60}, 70%, 50%)`} />
                   ))}
-                </Pie>
+                </RecChartsPie>
                 <Tooltip />
               </RechartsPieChart>
             </ResponsiveContainer>

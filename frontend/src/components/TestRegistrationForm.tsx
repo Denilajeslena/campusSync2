@@ -23,9 +23,9 @@ export default function TestRegistrationForm({ eventId }: { eventId: string }) {
       console.log('🔍 Testing API connection...');
       const testResponse = await api.get('/student/test');
       console.log('✅ API connection test:', testResponse.data);
-    } catch (testError) {
+    } catch (testError: any) {
       console.error('❌ API connection failed:', testError);
-      alert('API connection failed: ' + testError.message);
+      alert('API connection failed: ' + (testError?.message || 'Unknown error'));
       return;
     }
     

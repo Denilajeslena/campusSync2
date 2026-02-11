@@ -37,7 +37,7 @@ export const ScanAttendanceQR: React.FC = () => {
         <div className="mt-4">
           <QrReader
             constraints={{ facingMode: "environment" }}
-            onResult={(result, error) => {
+            onResult={(result: any, error: any) => {
               if (!!result) handleScan(result.getText());
               if (!!error) setError("Camera error");
             }}

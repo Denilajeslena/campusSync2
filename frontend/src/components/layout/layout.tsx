@@ -1,5 +1,4 @@
 import Navbar from "./navbar";
-import { useAuthStore } from "@/lib/authStore";
 import { useLocation } from "wouter";
 
 interface LayoutProps {
@@ -7,8 +6,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children }: LayoutProps) {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const role = useAuthStore((state) => state.role);
+
   const [location] = useLocation();
 
   // Hide navbar on auth page and club admin pages (they have their own navbar)
