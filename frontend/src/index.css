@@ -8,6 +8,7 @@
   :root {
     --background: 217 33% 13%;
     --foreground: 0 0% 98%;
+    --mag: 1.05;
 
     --card: 0 0% 6%;
     --card-foreground: 0 0% 98%;
@@ -40,7 +41,11 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+<<<<<<< HEAD
     font-family: 'Inter', system-ui, sans-serif;
+=======
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
     background: linear-gradient(
       135deg,
       #0f1f3f 0%,
@@ -50,6 +55,26 @@
       #0f1f3f 100%
     );
     background-attachment: fixed;
+<<<<<<< HEAD
+=======
+    position: relative;
+  }
+
+  /* Subtle glow orbs in background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 40% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
   }
 }
 
@@ -87,6 +112,7 @@
 /* ================= UTILITIES ================= */
 
 @layer utilities {
+<<<<<<< HEAD
   .animate-fade-in-up {
     animation: fade-in-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
@@ -95,13 +121,267 @@
     animation: float 6s ease-in-out infinite;
   }
 
+=======
+  /* Glassmorphism Card - Primary */
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
   .glass-card {
     @apply bg-card/40 backdrop-blur-xl border border-white/10 shadow-2xl;
   }
 
+  /* Glassmorphism Card - Light Variant */
+  .glass-card-light {
+    @apply backdrop-blur-md border border-white/20 shadow-lg;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
+  }
+
+  /* Glassmorphism Card - Dark Variant */
+  .glass-card-dark {
+    @apply backdrop-blur-xl border border-white/5 shadow-2xl;
+    background: linear-gradient(
+      135deg,
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(0, 0, 0, 0.2) 100%
+    );
+  }
+
+  /* Glassmorphism Card - Colored */
+  .glass-card-primary {
+    @apply backdrop-blur-xl border border-primary/20 shadow-2xl;
+    background: linear-gradient(
+      135deg,
+      rgba(139, 92, 246, 0.08) 0%,
+      rgba(59, 130, 246, 0.04) 100%
+    );
+  }
+
+  .glass-card-secondary {
+    @apply backdrop-blur-xl border border-secondary/20 shadow-2xl;
+    background: linear-gradient(
+      135deg,
+      rgba(34, 197, 238, 0.08) 0%,
+      rgba(139, 92, 246, 0.04) 100%
+    );
+  }
+
+  /* Glassmorphism Navbar */
   .glass-nav {
     @apply backdrop-blur-2xl border border-white/10;
     background: rgba(10, 10, 15, 0.7);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  /* Glassmorphism Panel */
+  .glass-panel {
+    @apply backdrop-blur-lg border border-white/15;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Glassmorphism Button */
+  .glass-button {
+    @apply backdrop-blur-md border border-white/20 px-6 py-2 rounded-lg transition-all duration-300;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
+  }
+
+  .glass-button:hover {
+    @apply border-white/30;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.15) 0%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Glassmorphism Input */
+  .glass-input {
+    @apply backdrop-blur-md border border-white/20 bg-white/5 rounded-lg px-4 py-2 transition-all duration-300;
+  }
+
+  .glass-input:focus {
+    @apply outline-none border-primary/50 bg-white/10;
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+  }
+
+  /* Glassmorphism Modal */
+  .glass-modal {
+    @apply backdrop-blur-xl border border-white/10;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Glassmorphism Dropdown */
+  .glass-dropdown {
+    @apply backdrop-blur-lg border border-white/15;
+    background: linear-gradient(
+      135deg,
+      rgba(10, 10, 15, 0.9) 0%,
+      rgba(10, 10, 15, 0.85) 100%
+    );
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Frosted Glass Overlay */
+  .glass-overlay {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: rgba(10, 10, 15, 0.5);
+  }
+
+  /* Glass Effect on Title/Text Hover */
+  .glass-title-hover {
+    position: relative;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    display: inline-block;
+  }
+
+  .glass-title-hover:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2),
+                0 0 20px rgba(139, 92, 246, 0.1);
+    transform: translateY(-2px);
+  }
+
+  /* Enhanced Floating Animation */
+  .float-slow {
+    animation: float-slow 8s ease-in-out infinite;
+  }
+
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-30px); }
+  }
+
+  /* Rotate Animation */
+  .animate-rotate {
+    animation: rotate 20s linear infinite;
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Pulse Glow Animation */
+  .animate-pulse-glow {
+    animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.6),
+                  0 0 60px rgba(139, 92, 246, 0.4);
+    }
+    50% {
+      opacity: 1;
+      box-shadow: 0 0 50px rgba(139, 92, 246, 0.8),
+                  0 0 100px rgba(139, 92, 246, 0.6);
+    }
+  }
+
+  /* Bounce In Animation */
+  .animate-bounce-in {
+    animation: bounce-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes bounce-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.3) translateY(20px);
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Scale In Animation */
+  .animate-scale-in {
+    animation: scale-in 0.5s ease-out;
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Slide Down Animation */
+  .animate-slide-down {
+    animation: slide-down 0.5s ease-out;
+  }
+
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Wiggle Animation */
+  .animate-wiggle {
+    animation: wiggle 0.6s ease-in-out;
+  }
+
+  @keyframes wiggle {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* Premium Gradient Text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-secondary to-primary;
+    background-size: 200% auto;
+    animation: gradient-flow 3s ease infinite;
+  }
+
+  /* Glow Effect */
+  .glow {
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.6),
+                0 0 50px rgba(139, 92, 246, 0.4),
+                0 0 75px rgba(139, 92, 246, 0.2);
+  }
+
+  .glow-hover {
+    transition: all 0.3s ease;
   }
 
   .glow {
@@ -109,9 +389,30 @@
   }
 
   .glow-hover:hover {
+<<<<<<< HEAD
     box-shadow:
       0 0 30px rgba(139, 92, 246, 0.4),
       0 0 60px rgba(139, 92, 246, 0.25);
     transform: translateY(-2px);
   }
+=======
+    box-shadow: 0 0 40px rgba(139, 92, 246, 0.7),
+                0 0 80px rgba(139, 92, 246, 0.5),
+                0 0 120px rgba(139, 92, 246, 0.3);
+    transform: translateY(-2px);
+>>>>>>> main
+  }
+
+  .music-glow {
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  .float-animation {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .music-card-hover:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(168, 85, 247, 0.2);
+>>>>>>> cd6222aa5f04bd1f80e0a6b9e92e8b19d4ec20d5
 }
