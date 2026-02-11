@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "wouter";
+import { useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,7 +25,8 @@ interface Registration {
 import TestRegistrationForm from "@/components/TestRegistrationForm";
 
 export default function EventRegistrationPage() {
-  const { eventId } = useParams();
+  const [, params] = useRoute("/events/:eventId") as any;
+  const eventId = params ? (params.eventId || '') : '';
   const { toast } = useToast();
   
   const [event, setEvent] = useState<any>(null);

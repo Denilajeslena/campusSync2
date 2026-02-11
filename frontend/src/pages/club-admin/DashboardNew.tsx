@@ -5,7 +5,6 @@ import {
   Calendar,
   BarChart3,
   Plus,
-  Clock,
   TrendingUp,
   TrendingDown,
 } from "lucide-react";
@@ -105,7 +104,7 @@ function StatCard({
       scale: 1,
       transition: { 
         duration: 0.6, 
-        ease: [0.22, 1, 0.36, 1],
+        ease: "easeOut",
         delay: delay / 1000
       }
     },
@@ -114,7 +113,7 @@ function StatCard({
       scale: 1.02,
       transition: { duration: 0.3, ease: "easeOut" }
     }
-  };
+  } as const;
 
   const iconVariants = {
     hover: {
@@ -162,7 +161,7 @@ function StatCard({
 }
 
 export default function ClubAdminDashboard() {
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const { clubSlug, token } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [events, setEvents] = useState<Event[]>([]);

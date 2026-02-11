@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { useAuthStore } from "../lib/authStore";
 import ClubAdminRoute from "./ClubAdminRoute";
 import { api } from "../lib/api";
 

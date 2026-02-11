@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { getSocket } from "@/services/socket";
-import { Calendar, Clock, MapPin, Users, QrCode, Search } from "lucide-react";
+import { Calendar, Clock, MapPin, Users, QrCode } from "lucide-react";
 
 export default function MusicClubEvents() {
   const [events, setEvents] = useState([]);
@@ -55,7 +55,7 @@ export default function MusicClubEvents() {
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitting(true);
     try {
@@ -88,8 +88,8 @@ export default function MusicClubEvents() {
     setSubmitting(false);
   };
 
-  const upcomingEvents = events.filter(e => e.status === 'approved' && new Date(e.date) > new Date());
-  const pendingEvents = events.filter(e => e.status === 'pending');
+  const upcomingEvents = events.filter((e: any) => e.status === 'approved' && new Date(e.date) > new Date());
+  const pendingEvents = events.filter((e: any) => e.status === 'pending');
 
   return (
     <div className="space-y-8 p-6">

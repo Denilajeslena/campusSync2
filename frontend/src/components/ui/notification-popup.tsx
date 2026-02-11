@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Bell, X, Calendar, Users, Megaphone, Check } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Bell, X, Calendar, Users, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -252,7 +251,9 @@ export default function NotificationPopup({ isOpen, onClose, triggerRef }: Notif
                           e.stopPropagation();
                           markAsRead(notification.id);
                           // Navigate to action URL
-                          window.location.href = notification.actionUrl;
+                          if (notification.actionUrl) {
+                            window.location.href = notification.actionUrl;
+                          }
                         }}
                       >
                         View

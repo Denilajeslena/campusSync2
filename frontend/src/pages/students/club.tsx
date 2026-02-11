@@ -25,8 +25,8 @@ const findClubBySlug = (clubs: any[], slug: string) => {
 
 export default function StudentClubPage() {
   const { clubs } = useStore();
-  const [match, params] = useRoute("/clubs/:slug");
-  const slug = params?.slug;
+  const [match, params] = useRoute("/clubs/:slug") as any;
+  const slug = params ? (params.slug || '') : '';
 
   if (match && slug) {
     return <ClubDetailsView slug={slug} clubs={clubs} />;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { loginUser } from "../services/auth";
+import { loginUser, registerUser } from "../services/auth";
 import { useAuthStore } from "@/lib/authStore";
 import { useLocation } from "wouter";
 import {
@@ -10,7 +10,6 @@ import {
   EyeOff,
   User,
   Building,
-  Calendar,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,11 +21,14 @@ export default function Login() {
 
   // Register fields
   const [name, setName] = useState("");
-  const [department, setDepartment] = useState("");
-  const [year, setYear] = useState("");
+  const [registerEmail, setRegisterEmail] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [registerRole, setRegisterRole] = useState<"user" | "club_admin" | "super_admin">("user");
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Tabs + forgot password
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
@@ -66,11 +68,55 @@ export default function Login() {
     }
   };
 
-  /* ================= REGISTER (placeholder) ================= */
+  /* ================= REGISTER ================= */
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Registration functionality coming soon!");
+
+    // Validation
+    if (!name.trim()) {
+      alert("Please enter your full name");
+      return;
+    }
+
+    if (!registerEmail.includes("@")) {
+      alert("Please enter a valid email address");
+      return;
+    }
+
+    if (registerPassword.length < 6) {
+      alert("Password must be at least 6 characters");
+      return;
+    }
+
+    if (registerPassword !== confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const data = await registerUser(name, registerEmail, registerPassword, registerRole);
+
+      login({
+        token: data.token,
+        user: data.user,
+      });
+
+      // Route based on role
+      if (data.user.role === "super_admin") {
+        setLocation("/super-admin/dashboard");
+      } else if (data.user.role === "club_admin") {
+        setLocation(`/club/${data.user.clubSlug}/admin/dashboard`);
+      } else {
+        setLocation("/dashboard");
+      }
+    } catch (err: any) {
+      const errorMsg = err.response?.data?.message || "Registration failed";
+      alert(errorMsg + " ❌");
+    } finally {
+      setLoading(false);
+    }
   };
 
   /* ================= FORGOT PASSWORD ================= */
@@ -110,49 +156,58 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Back */}
+    <div className="w-screen h-screen fixed overflow-hidden bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="w-full h-full flex items-center justify-center p-4 relative">
+        {/* Decorative background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 right-0 w-80 h-80 bg-secondary/10 rounded-full blur-3xl"></div>
+        </div>
+
+      {/* Back Button */}
       <button
         onClick={() => setLocation("/")}
-        className="absolute top-6 left-6 flex items-center gap-2 text-muted-foreground hover:text-foreground transition"
+        className="absolute top-6 left-6 flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors duration-200 z-20"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Home
+        <span className="text-sm font-medium">Back to Home</span>
       </button>
 
       <div className="w-full max-w-md relative z-10">
-        {/* Header */}
-        <div className="text-center mb-8 animate-fade-in-up opacity-0">
-          <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center glow">
+        {/* Header Section */}
+        <div className="text-center mb-5 animate-fade-in-up">
+          <div className="flex justify-center mb-3">
+            <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-primary via-primary to-secondary flex items-center justify-center shadow-2xl shadow-primary/20">
               <span className="text-2xl font-bold text-white">CS</span>
             </div>
           </div>
-          <h1 className="text-4xl font-bold gradient-text">CampusSync</h1>
-          <p className="text-muted-foreground text-sm">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-1">
+            CampusSync
+          </h1>
+          <p className="text-muted-foreground text-xs font-medium tracking-wide">
             Connect · Collaborate · Create
           </p>
         </div>
 
         {/* Tabs */}
         {!showForgotPassword && (
-          <div className="flex bg-card/50 rounded-lg p-1 mb-6 border border-border/50">
+          <div className="flex gap-1 bg-background/50 backdrop-blur-sm rounded-xl p-1 mb-5 border border-border/50 shadow-lg">
             <button
               onClick={() => setActiveTab("login")}
-              className={`flex-1 py-2 rounded-md text-sm transition ${
+              className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-200 ${
                 activeTab === "login"
-                  ? "bg-background text-foreground"
-                  : "text-muted-foreground"
+                  ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/20"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Login
             </button>
             <button
               onClick={() => setActiveTab("register")}
-              className={`flex-1 py-2 rounded-md text-sm transition ${
+              className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-200 ${
                 activeTab === "register"
-                  ? "bg-background text-foreground"
-                  : "text-muted-foreground"
+                  ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/20"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Register
@@ -160,190 +215,316 @@ export default function Login() {
           </div>
         )}
 
-        {/* LOGIN / REGISTER / FORGOT */}
+        {/* Main Card */}
         {!showForgotPassword ? (
-          <Card className="glass-card border-border/50">
-            <CardHeader>
-              <CardTitle className="text-center text-2xl">
+          <Card className="glass-card border border-border/50 shadow-2xl max-h-[calc(100vh-250px)] overflow-y-auto">
+            <CardHeader className="pb-3 pt-5">
+              <CardTitle className="text-center text-xl font-bold">
                 {activeTab === "login" ? "Welcome Back" : "Create Account"}
               </CardTitle>
             </CardHeader>
 
-            <CardContent>
+            <CardContent className="pb-5">
               {activeTab === "login" ? (
                 <form className="space-y-4" onSubmit={handleLogin}>
-                  {/* Email */}
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      type="email"
-                      placeholder="you@karunya.edu.in"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="pl-10 glass-input"
-                      required
-                    />
+                  {/* Email Field */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      Email Address
+                    </label>
+                    <div className="relative group">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <Input
+                        type="email"
+                        placeholder="you@karunya.edu.in"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10 pr-4 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+                        required
+                      />
+                    </div>
                   </div>
 
-                  {/* Password */}
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="pl-10 pr-10 glass-input"
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-5 w-5" />
-                      ) : (
-                        <Eye className="h-5 w-5" />
-                      )}
-                    </button>
+                  {/* Password Field */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      Password
+                    </label>
+                    <div className="relative group">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="pl-10 pr-10 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors duration-200 pointer-events-auto"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Forgot */}
+                  {/* Forgot Password */}
                   <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => setShowForgotPassword(true)}
-                      className="text-sm text-primary hover:underline"
+                      className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors duration-200"
                     >
                       Forgot password?
                     </button>
                   </div>
 
+                  {/* Sign In Button */}
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-primary to-secondary"
+                    className="w-full py-2 bg-gradient-to-r from-primary to-secondary hover:shadow-lg hover:shadow-primary/30 font-semibold text-sm transition-all duration-200"
                   >
                     {loading ? "Logging in..." : "Sign In"}
                   </Button>
 
-                  {/* Demo */}
-                  <div className="flex gap-2 justify-center pt-4">
+                  {/* Divider */}
+                  <div className="flex items-center gap-3 my-3">
+                    <div className="flex-1 h-px bg-border/50"></div>
+                    <span className="text-xs text-muted-foreground font-semibold">Demo Logins</span>
+                    <div className="flex-1 h-px bg-border/50"></div>
+                  </div>
+
+                  {/* Demo Buttons */}
+                  <div className="grid grid-cols-3 gap-2">
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
                       onClick={() => handleDemoLogin("student")}
+                      className="py-1.5 text-xs font-semibold border-border/50 hover:bg-primary/5 hover:border-primary/50 transition-all duration-200"
                     >
-                      Student
+                      School
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
                       onClick={() => handleDemoLogin("club_admin")}
+                      className="py-1.5 text-xs font-semibold border-border/50 hover:bg-primary/5 hover:border-primary/50 transition-all duration-200"
                     >
-                      Club Admin
+                      Admin
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
                       onClick={() => handleDemoLogin("super_admin")}
+                      className="py-1.5 text-xs font-semibold border-border/50 hover:bg-primary/5 hover:border-primary/50 transition-all duration-200"
                     >
-                      Super Admin
+                      Owner
                     </Button>
                   </div>
                 </form>
               ) : (
                 <form className="space-y-4" onSubmit={handleRegister}>
-                  <div className="relative">
-                    <User className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      placeholder="Full Name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="pl-10 glass-input"
-                      required
-                    />
-                  </div>
-                  <div className="relative">
-                    <Building className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      placeholder="Department"
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      className="pl-10 glass-input"
-                      required
-                    />
-                  </div>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                    <select
-                      value={year}
-                      onChange={(e) => setYear(e.target.value)}
-                      className="w-full rounded-md bg-background border border-border p-2 pl-10"
-                      required
-                    >
-                      <option value="">Select Year</option>
-                      <option value="1">1st Year</option>
-                      <option value="2">2nd Year</option>
-                      <option value="3">3rd Year</option>
-                      <option value="4">4th Year</option>
-                    </select>
+                  {/* Name Field */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      Full Name
+                    </label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <Input
+                        placeholder="John Doe"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="pl-10 pr-4 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+                        required
+                      />
+                    </div>
                   </div>
 
-                  <Button className="w-full" disabled={loading}>
-                    Create Account
+                  {/* Role Dropdown */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      User Role
+                    </label>
+                    <div className="relative">
+                      <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <select
+                        value={registerRole}
+                        onChange={(e) => setRegisterRole(e.target.value as "user" | "club_admin" | "super_admin")}
+                        className="w-full pl-10 pr-4 py-2 rounded-lg bg-background/50 border border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm font-medium text-foreground appearance-none cursor-pointer"
+                        required
+                      >
+                        <option value="user">Student</option>
+                        <option value="club_admin">Club Admin</option>
+                        <option value="super_admin">Super Admin</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Email Field */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <Input
+                        type="email"
+                        placeholder="you@example.com"
+                        value={registerEmail}
+                        onChange={(e) => setRegisterEmail(e.target.value)}
+                        className="pl-10 pr-4 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* Password Field */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={registerPassword}
+                        onChange={(e) => setRegisterPassword(e.target.value)}
+                        className="pl-10 pr-10 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors duration-200 pointer-events-auto"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Confirm Password */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      Confirm Password
+                    </label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <Input
+                        type={showConfirmPassword ? "text" : "password"}
+                        placeholder="••••••••"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="pl-10 pr-10 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors duration-200 pointer-events-auto"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Create Account Button */}
+                  <Button 
+                    type="submit"
+                    className="w-full py-2 bg-gradient-to-r from-primary to-secondary hover:shadow-lg hover:shadow-primary/30 font-semibold text-sm transition-all duration-200" 
+                    disabled={loading}
+                  >
+                    {loading ? "Creating Account..." : "Create Account"}
                   </Button>
                 </form>
               )}
             </CardContent>
           </Card>
         ) : (
-          <Card className="glass-card border-border/50">
-            <CardHeader>
+          <Card className="glass-card border border-border/50 shadow-2xl max-h-[calc(100vh-200px)] overflow-y-auto">
+            <CardHeader className="pb-3 pt-5">
               <button
                 onClick={() => setShowForgotPassword(false)}
-                className="flex items-center gap-2 text-primary text-sm mb-2"
+                className="flex items-center gap-2 text-primary hover:text-primary/80 text-xs font-semibold mb-2 transition-colors duration-200"
               >
-                <ArrowLeft className="h-4 w-4" />
-                Back
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Login
               </button>
-              <CardTitle>Reset Password</CardTitle>
+              <CardTitle className="text-lg font-bold">Reset Password</CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">
+                Enter your email to receive a password reset link
+              </p>
             </CardHeader>
 
-            <CardContent>
+            <CardContent className="pb-5">
               {!resetSent ? (
                 <form className="space-y-4" onSubmit={handleForgotPassword}>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
-                    <Input
-                      type="email"
-                      placeholder="you@karunya.edu.in"
-                      value={forgotEmail}
-                      onChange={(e) => setForgotEmail(e.target.value)}
-                      className="pl-10 glass-input"
-                      required
-                    />
+                  {/* Email Field */}
+                  <div>
+                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+                      Email Address
+                    </label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+                      <Input
+                        type="email"
+                        placeholder="you@karunya.edu.in"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        className="pl-10 pr-4 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+                        required
+                      />
+                    </div>
                   </div>
-                  <Button disabled={loading} className="w-full">
+
+                  {/* Send Button */}
+                  <Button 
+                    disabled={loading} 
+                    className="w-full py-2 bg-gradient-to-r from-primary to-secondary hover:shadow-lg hover:shadow-primary/30 font-semibold text-sm transition-all duration-200"
+                  >
                     {loading ? "Sending..." : "Send Reset Link"}
                   </Button>
                 </form>
               ) : (
-                <p className="text-center text-sm">
-                  Reset link sent to <b>{forgotEmail}</b>
-                </p>
+                <div className="space-y-3 text-center">
+                  <div className="flex justify-center mb-3">
+                    <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                      <span className="text-lg">✓</span>
+                    </div>
+                  </div>
+                  <p className="text-sm font-semibold">
+                    Reset link sent successfully!
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Check your email at <b>{forgotEmail}</b>
+                  </p>
+                </div>
               )}
             </CardContent>
           </Card>
         )}
 
-        <p className="text-center text-xs text-muted-foreground mt-6">
+        {/* Footer */}
+        <p className="text-center text-xs text-muted-foreground/70 mt-4 font-medium">
           © 2025 CampusSync
         </p>
+      </div>
       </div>
     </div>
   );

@@ -21,8 +21,8 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
   const [location, setLocation] = useLocation();
 
   /* ✅ UPDATED: USE WILDCARD TO MATCH SUBPATHS */
-  const [match, params] = useRoute("/club/:clubSlug/admin/:page*");
-  let clubSlug = params?.clubSlug;
+  const [, params] = useRoute("/club/:clubSlug/admin/:page*") as any;
+  let clubSlug = params ? (params.clubSlug || '') : '';
   
   // Fallback: extract clubSlug from location if route doesn't match
   if (!clubSlug && location.startsWith('/club/')) {
@@ -32,7 +32,6 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
 
   const logout = useAuthStore((state) => state.logout);
   const user = useAuthStore((state) => state.user);
-  const setLoading = () => {}; // Remove loading state for now
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);

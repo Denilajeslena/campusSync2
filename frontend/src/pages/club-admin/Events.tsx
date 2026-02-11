@@ -722,7 +722,7 @@ export default function ClubEventsPage() {
                     
                     // Check duplicate attendance
                     const eventAttendees = attendanceRecords[qrEvent._id] || [];
-                    if (eventAttendees.includes(currentUser._id || currentUser.email)) {
+                    if (eventAttendees.includes(currentUser.id || currentUser.email)) {
                       alert('Attendance already marked');
                       return;
                     }
@@ -730,7 +730,7 @@ export default function ClubEventsPage() {
                     // Record attendance
                     setAttendanceRecords(prev => ({
                       ...prev,
-                      [qrEvent._id]: [...(prev[qrEvent._id] || []), currentUser._id || currentUser.email]
+                      [qrEvent._id]: [...(prev[qrEvent._id] || []), currentUser.id || currentUser.email]
                     }));
                     
                     alert('Attendance recorded successfully');

@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { useRoute, useLocation } from "wouter";
+import { useRoute } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export default function EventAnalytics() {
-  const [match, params] = useRoute("/club/:clubSlug/admin/events/:eventId/analytics");
-  const eventId = params?.eventId;
-  const [, setLocation] = useLocation();
+  const [, params] = useRoute("/club/:clubSlug/admin/events/:eventId/analytics") as any;
+  const eventId = params ? (params.eventId || '') : '';
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 

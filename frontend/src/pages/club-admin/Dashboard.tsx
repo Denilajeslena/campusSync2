@@ -5,8 +5,6 @@ import {
   Calendar,
   BarChart3,
   Plus,
-  QrCode,
-  ClipboardList,
   TrendingUp,
   TrendingDown,
   Leaf,
@@ -16,7 +14,6 @@ import {
   Music,
   Mic,
   Guitar,
-  Volume2,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import {
@@ -26,8 +23,6 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  LineChart,
-  Line,
 } from "recharts";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -210,7 +205,7 @@ function StatCard({
       scale: 1,
       transition: { 
         duration: 0.6, 
-        ease: [0.22, 1, 0.36, 1],
+        ease: "easeOut",
         delay: delay / 1000
       }
     },
@@ -219,7 +214,7 @@ function StatCard({
       scale: 1.02,
       transition: { duration: 0.3, ease: "easeOut" }
     }
-  };
+  } as const;
 
   const iconVariants = {
     hover: {
@@ -278,7 +273,7 @@ function StatCard({
 }
 
 export default function ClubAdminDashboard() {
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const clubSlug = useAuthStore(state => state.clubSlug);
   const [headerVisible, setHeaderVisible] = useState(false);
 
@@ -631,7 +626,7 @@ export default function ClubAdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {mockRecentEvents.map((event, index) => (
+            {mockRecentEvents.map((event) => (
               <div
                 key={event._id}
                 className={`flex items-center justify-between border border-green-100 rounded-lg px-4 py-3 cursor-pointer hover:bg-green-50 hover:shadow-md transition-all duration-300`}
@@ -683,7 +678,7 @@ export default function ClubAdminDashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {mockActivityFeed.map((activity, index) => (
+            {mockActivityFeed.map((activity) => (
               <div
                 key={activity.id}
                 className={`flex items-start gap-3 p-3 rounded-lg hover:bg-green-50 transition-all duration-300`}
