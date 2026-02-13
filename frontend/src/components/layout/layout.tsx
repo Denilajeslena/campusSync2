@@ -1,26 +1,25 @@
 import Navbar from "./navbar";
-import { useLocation } from "wouter";
+import { useLocation, Outlet } from "react-router-dom";
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-
-export default function Layout({ children }: LayoutProps) {
-
-  const [location] = useLocation();
+export default function Layout() {
+  const location = useLocation();
 
   // Hide navbar on auth page and club admin pages (they have their own navbar)
-  const showNavbar = location !== "/auth" && location !== "/login" && !location.startsWith("/club/") && !location.startsWith("/super-admin/");
+  const showNavbar = 
+    location.pathname !== "/auth" && 
+    location.pathname !== "/login" && 
+    !location.pathname.startsWith("/club/") && 
+    !location.pathname.startsWith("/super-admin/");
 
   // Home page controls its own spacing
-  const isHomePage = location === "/";
+  const isHomePage = location.pathname === "/";
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       {showNavbar && <Navbar />}
 
       <main className={showNavbar && !isHomePage ? "pt-24" : ""}>
-        {children}
+        <Outlet />
       </main>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/lib/authStore';
+import { useStore } from '@/lib/store';
 
 export interface ClubData {
   _id: string;
@@ -398,6 +399,7 @@ const generateDummyData = (clubSlug: string) => {
 
 export const useClubAdminData = () => {
   const clubSlug = useAuthStore(state => state.clubSlug);
+  const storeEvents = useStore(state => state.events);
   const [club, setClub] = useState<ClubData | null>(null);
   const [events, setEvents] = useState<EventData[]>([]);
   const [members, setMembers] = useState<MemberData[]>([]);
@@ -437,11 +439,79 @@ export const useClubAdminData = () => {
         setDashboardStats(dummyData.dashboardStats);
       }
 
-      // Always use dummy data for members, registrations, and analytics for now
+      // Generate dummy data
       const dummyData = generateDummyData(clubSlug);
       setMembers(dummyData.members);
-      setRegistrations(dummyData.registrations);
       setAnalytics(dummyData.analytics);
+      
+      // Fetch real registrations from backend for all events
+      const realRegistrations: RegistrationData[] = [];
+      
+      // Try to fetch from backend first
+      try {
+        for (const event of storeEvents) {
+          if (event.id) {
+            const response = await api.get(`/club-admin/events/${event.id}/registrations`);
+            if (response.data && Array.isArray(response.data)) {
+              response.data.forEach((reg: any) => {
+                realRegistrations.push({
+                  _id: reg._id,
+                  eventId: reg.event,
+                  eventTitle: event.title,
+                  studentName: reg.formData.name || `Student ${reg.formData.registerNumber}`,
+                  studentEmail: reg.formData.email,
+                  phone: reg.formData.phone || 'N/A',
+                  department: reg.formData.department || 'General',
+                  year: reg.formData.year || '1st',
+                  location: 'On-Campus',
+                  interestTags: [event.category],
+                  registeredAt: reg.submittedAt,
+                  status: reg.registrationStatus === 'approved' ? 'approved' : reg.registrationStatus,
+                  attended: reg.attendance === 'present',
+                  pastEventsAttended: 0,
+                  participationScore: 75
+                });
+              });
+            }
+          }
+        }
+      } catch (error) {
+        console.log('Could not fetch backend registrations, using local data only');
+      }
+      
+      // Also add registrations from store events
+      storeEvents.forEach(event => {
+        if (event.registeredStudents && event.registeredStudents.length > 0) {
+          event.registeredStudents.forEach((regNum, idx) => {
+            // Check if not already added from backend
+            const exists = realRegistrations.some(r => 
+              r.eventId === event.id && r.studentEmail.includes(regNum.toLowerCase())
+            );
+            if (!exists) {
+              realRegistrations.push({
+                _id: `local_reg_${event.id}_${idx}`,
+                eventId: event.id,
+                eventTitle: event.title,
+                studentName: `Student ${regNum}`,
+                studentEmail: `${regNum.toLowerCase()}@student.edu`,
+                phone: 'N/A',
+                department: 'CSE',
+                year: '2nd',
+                location: 'On-Campus',
+                interestTags: [event.category],
+                registeredAt: new Date().toISOString(),
+                status: 'approved',
+                attended: false,
+                pastEventsAttended: 0,
+                participationScore: 75
+              });
+            }
+          });
+        }
+      });
+      
+      // Combine dummy and real registrations
+      setRegistrations([...dummyData.registrations, ...realRegistrations]);
 
     } catch (err) {
       // Complete fallback to dummy data
@@ -460,7 +530,7 @@ export const useClubAdminData = () => {
 
   useEffect(() => {
     fetchData();
-  }, [clubSlug]);
+  }, [clubSlug, storeEvents]);
 
   return {
     club,

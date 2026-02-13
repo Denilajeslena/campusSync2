@@ -1,12 +1,12 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { useLocation } from "wouter";
+import { useNavigate } from "react-router-dom";
 
 export default function EventPage() {
   const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [, setLocation] = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     api.get("/student/events")
@@ -20,7 +20,7 @@ export default function EventPage() {
   const handleRegister = async (eventId: string) => {
     try {
       await api.post(`/student/events/${eventId}/register`);
-      setLocation("/student/scan");
+      navigate("/student/scan");
     } catch (error) {
       alert("Registration failed or already registered");
     }

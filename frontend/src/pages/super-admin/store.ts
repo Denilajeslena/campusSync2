@@ -9,200 +9,213 @@ export interface AdminUser {
   joinedDate: string;
 }
 
-export interface Student {
+export interface StudentUser {
   id: string;
   name: string;
-  email: string;
-  department: string;
-  year: number;
-  status: "active" | "suspended" | "banned";
-  eventsAttended: number;
+  status: "active" | "inactive";
 }
 
-export interface AdminEvent {
+export interface EventRecord {
   id: string;
   title: string;
   clubName: string;
   date: string;
-  status: "upcoming" | "live" | "cancelled" | "flagged";
+  status: "upcoming" | "live" | "flagged" | "cancelled";
   attendees: number;
 }
 
-export interface Club {
+export interface ClubRecord {
   id: string;
   name: string;
-  description: string;
   adminName: string;
   adminEmail: string;
+  description: string;
   memberCount: number;
   eventCount: number;
   status: "active" | "suspended";
   createdDate: string;
 }
 
-export interface PendingRequest {
-  id: string;
-  type: "club" | "admin" | "event";
-  title: string;
-  requester: string;
-  date: string;
-  status: "pending";
-  // Event-specific fields
-  eventDetails?: {
-    description: string;
-    eventDate: string;
-    time: string;
-    venue: string;
-    clubSlug: string;
-    clubName: string;
-    submittedBy: string;
-    submittedAt: string;
-  };
-}
-
 export interface ActivityLog {
   id: string;
   action: string;
-  timestamp: string;
   user: string;
+  timestamp: string;
+}
+
+export interface PendingRequest {
+  id: string;
+  type: string;
+  requestedBy: string;
+  createdAt: string;
 }
 
 interface SuperAdminState {
   clubAdmins: AdminUser[];
-  students: Student[];
-  events: AdminEvent[];
-  clubs: Club[];
+  students: StudentUser[];
+  events: EventRecord[];
+  clubs: ClubRecord[];
   pendingRequests: PendingRequest[];
   activityLogs: ActivityLog[];
-  
-  // Actions
   dismissClubAdmin: (id: string) => void;
   suspendClubAdmin: (id: string) => void;
   activateClubAdmin: (id: string) => void;
-  
-  suspendStudent: (id: string) => void;
-  banStudent: (id: string) => void;
-  reinstateStudent: (id: string) => void;
-  
   cancelEvent: (id: string) => void;
   flagEvent: (id: string) => void;
-  
   suspendClub: (id: string) => void;
   activateClub: (id: string) => void;
-  
-  approveRequest: (id: string) => void;
-  rejectRequest: (id: string) => void;
-  
   addActivityLog: (action: string, user: string) => void;
 }
 
 const MOCK_CLUB_ADMINS: AdminUser[] = [
-  { id: "ca1", name: "Sarah Chen", email: "sarah@college.edu", clubName: "Nature Club", status: "active", joinedDate: "2023-09-15" },
-  { id: "ca2", name: "Alex Rivera", email: "alex@college.edu", clubName: "NSS", status: "active", joinedDate: "2023-10-22" },
-  { id: "ca3", name: "Emily Johnson", email: "emily@college.edu", clubName: "KALA - Karunya Art & Cultural Association", status: "active", joinedDate: "2023-11-05" },
-  { id: "ca4", name: "Michael Brown", email: "michael@college.edu", clubName: "Photography Club", status: "active", joinedDate: "2024-01-10" },
-];
-
-const MOCK_STUDENTS: Student[] = [
-  { id: "s1", name: "John Doe", email: "john@college.edu", department: "Computer Science", year: 3, status: "active", eventsAttended: 12 },
-  { id: "s2", name: "Jane Smith", email: "jane@college.edu", department: "Electronics", year: 2, status: "active", eventsAttended: 8 },
-  { id: "s3", name: "Bob Wilson", email: "bob@college.edu", department: "Mechanical", year: 4, status: "suspended", eventsAttended: 5 },
-  { id: "s4", name: "Alice Brown", email: "alice@college.edu", department: "Civil", year: 1, status: "active", eventsAttended: 15 },
-  { id: "s5", name: "Charlie Davis", email: "charlie@college.edu", department: "IT", year: 3, status: "banned", eventsAttended: 3 },
-];
-
-const MOCK_EVENTS: AdminEvent[] = [
-  { id: "e1", title: "Nature Walk", clubName: "Nature Club", date: "2025-04-15", status: "upcoming", attendees: 150 },
-  { id: "e2", title: "Blood Donation Camp", clubName: "NSS", date: "2025-05-01", status: "live", attendees: 220 },
-  { id: "e3", title: "Kala Fest", clubName: "KALA - Karunya Art & Cultural Association", date: "2025-03-25", status: "upcoming", attendees: 300 },
-  { id: "e4", title: "Photo Exhibition", clubName: "Photography Club", date: "2025-04-10", status: "flagged", attendees: 75 },
-];
-
-const MOCK_CLUBS: Club[] = [
   {
-    id: "c1",
+    id: "ca1",
+    name: "Sarah Chen",
+    email: "sarah@college.edu",
+    clubName: "Nature Club",
+    status: "active",
+    joinedDate: "2023-09-15",
+  },
+  {
+    id: "ca2",
+    name: "Alex Rivera",
+    email: "alex@college.edu",
+    clubName: "NSS",
+    status: "active",
+    joinedDate: "2023-10-22",
+  },
+  {
+    id: "ca3",
+    name: "Emily Johnson",
+    email: "emily@college.edu",
+    clubName: "KALA",
+    status: "active",
+    joinedDate: "2023-11-05",
+  },
+  {
+    id: "ca4",
+    name: "Michael Brown",
+    email: "michael@college.edu",
+    clubName: "Photography Club",
+    status: "active",
+    joinedDate: "2024-01-10",
+  },
+  {
+    id: "ca5",
+    name: "Daniel Joseph",
+    email: "daniel@college.edu",
+    clubName: "Rotaract Club",
+    status: "active",
+    joinedDate: "2024-02-05",
+  },
+  {
+    id: "ca6",
+    name: "Ananya Krishnan",
+    email: "ananya@college.edu",
+    clubName: "Music Club",
+    status: "active",
+    joinedDate: "2024-02-20",
+  },
+];
+
+const MOCK_STUDENTS: StudentUser[] = [
+  { id: "st1", name: "Ajay Kumar", status: "active" },
+  { id: "st2", name: "Priya Das", status: "active" },
+  { id: "st3", name: "Divya T", status: "inactive" },
+  { id: "st4", name: "Rahul S", status: "active" },
+  { id: "st5", name: "Asha V", status: "active" },
+];
+
+const MOCK_EVENTS: EventRecord[] = [
+  {
+    id: "ev1",
+    title: "Freshers Meetup",
+    clubName: "NSS",
+    date: "2026-02-15",
+    status: "upcoming",
+    attendees: 120,
+  },
+  {
+    id: "ev2",
+    title: "Photography Walk",
+    clubName: "Photography Club",
+    date: "2026-02-12",
+    status: "live",
+    attendees: 45,
+  },
+  {
+    id: "ev3",
+    title: "Music Night",
+    clubName: "Music Club",
+    date: "2026-02-20",
+    status: "flagged",
+    attendees: 200,
+  },
+  {
+    id: "ev4",
+    title: "Tree Plantation",
+    clubName: "Nature Club",
+    date: "2026-02-05",
+    status: "cancelled",
+    attendees: 0,
+  },
+];
+
+const MOCK_CLUBS: ClubRecord[] = [
+  {
+    id: "cl1",
     name: "Nature Club",
-    description: "Explore the beauty of nature and environmental conservation",
     adminName: "Sarah Chen",
     adminEmail: "sarah@college.edu",
-    memberCount: 145,
-    eventCount: 8,
+    description: "Campus nature awareness and eco activities.",
+    memberCount: 120,
+    eventCount: 6,
     status: "active",
-    createdDate: "2023-09-15"
+    createdDate: "2022-08-14",
   },
   {
-    id: "c2",
-    name: "NSS",
-    description: "National Service Scheme - Service to society and community development",
-    adminName: "Alex Rivera",
-    adminEmail: "alex@college.edu",
-    memberCount: 220,
-    eventCount: 12,
-    status: "active",
-    createdDate: "2023-10-22"
-  },
-  {
-    id: "c3",
-    name: "KALA - Karunya Art & Cultural Association",
-    description: "Celebrating arts and cultural expressions through various performances",
-    adminName: "Emily Johnson",
-    adminEmail: "emily@college.edu",
-    memberCount: 156,
-    eventCount: 15,
-    status: "active",
-    createdDate: "2023-11-05"
-  },
-  {
-    id: "c4",
+    id: "cl2",
     name: "Photography Club",
-    description: "Capturing moments and artistic expression",
     adminName: "Michael Brown",
     adminEmail: "michael@college.edu",
-    memberCount: 89,
+    description: "Photography workshops and exhibitions.",
+    memberCount: 80,
     eventCount: 4,
     status: "active",
-    createdDate: "2024-01-10"
-  }
+    createdDate: "2023-01-10",
+  },
+  {
+    id: "cl3",
+    name: "Music Club",
+    adminName: "Ananya Krishnan",
+    adminEmail: "ananya@college.edu",
+    description: "Live performances, practice sessions, and bands.",
+    memberCount: 95,
+    eventCount: 8,
+    status: "suspended",
+    createdDate: "2023-06-01",
+  },
 ];
 
-const MOCK_PENDING_REQUESTS: PendingRequest[] = [
-  { 
-    id: "pr1", 
-    type: "event", 
-    title: "Worship Night", 
-    requester: "Music Club Admin", 
-    date: "2025-01-15", 
-    status: "pending",
-    eventDetails: {
-      description: "Join us for an evening of heartfelt worship and praise. Experience God's presence through contemporary and traditional worship songs.",
-      eventDate: "2025-02-10",
-      time: "18:00 - 20:00",
-      venue: "Chapel",
-      clubSlug: "music",
-      clubName: "Music Club",
-      submittedBy: "Music Club Admin",
-      submittedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
-    }
+const MOCK_ACTIVITY_LOGS: ActivityLog[] = [
+  {
+    id: "log1",
+    action: "Approved event Music Night",
+    user: "Super Admin",
+    timestamp: "2026-02-10T10:15:00.000Z",
   },
-  { 
-    id: "pr2", 
-    type: "event", 
-    title: "Gospel Music Night", 
-    requester: "Music Club Admin", 
-    date: "2025-01-14", 
-    status: "pending",
-    eventDetails: {
-      description: "Celebrate the joy of salvation through powerful gospel music. Featuring student performances and special guest artists.",
-      eventDate: "2025-02-20",
-      time: "19:00 - 21:00",
-      venue: "Main Auditorium",
-      clubSlug: "music",
-      clubName: "Music Club",
-      submittedBy: "Music Club Admin",
-      submittedAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString()
-    }
+  {
+    id: "log2",
+    action: "Suspended club Music Club",
+    user: "Super Admin",
+    timestamp: "2026-02-09T16:40:00.000Z",
   },
-  { id: "pr3", type: "club", title: "AI Research Club", requester: "Dr. Smith", date: "2025-01-13", status: "pending" },
+  {
+    id: "log3",
+    action: "Flagged event Photography Walk",
+    user: "Super Admin",
+    timestamp: "2026-02-08T09:05:00.000Z",
+  },
 ];
 
 export const useSuperAdminStore = create<SuperAdminState>((set, get) => ({
@@ -210,156 +223,63 @@ export const useSuperAdminStore = create<SuperAdminState>((set, get) => ({
   students: MOCK_STUDENTS,
   events: MOCK_EVENTS,
   clubs: MOCK_CLUBS,
-  pendingRequests: MOCK_PENDING_REQUESTS,
-  activityLogs: [],
+  pendingRequests: [],
+  activityLogs: MOCK_ACTIVITY_LOGS,
 
-  dismissClubAdmin: (id) => {
-    const admin = get().clubAdmins.find(a => a.id === id);
-    if (admin) {
-      set(state => ({
-        clubAdmins: state.clubAdmins.filter(a => a.id !== id)
-      }));
-      get().addActivityLog(`Dismissed club admin ${admin.name}`, "Super Admin");
-    }
-  },
+  dismissClubAdmin: (id) =>
+    set((state) => ({
+      clubAdmins: state.clubAdmins.filter((a) => a.id !== id),
+    })),
 
-  suspendClubAdmin: (id) => {
-    const admin = get().clubAdmins.find(a => a.id === id);
-    if (admin) {
-      set(state => ({
-        clubAdmins: state.clubAdmins.map(a => 
-          a.id === id ? { ...a, status: "suspended" } : a
-        )
-      }));
-      get().addActivityLog(`Suspended club admin ${admin.name}`, "Super Admin");
-    }
-  },
+  suspendClubAdmin: (id) =>
+    set((state) => ({
+      clubAdmins: state.clubAdmins.map((a) =>
+        a.id === id ? { ...a, status: "suspended" } : a
+      ),
+    })),
 
-  activateClubAdmin: (id) => {
-    const admin = get().clubAdmins.find(a => a.id === id);
-    if (admin) {
-      set(state => ({
-        clubAdmins: state.clubAdmins.map(a => 
-          a.id === id ? { ...a, status: "active" } : a
-        )
-      }));
-      get().addActivityLog(`Activated club admin ${admin.name}`, "Super Admin");
-    }
-  },
+  activateClubAdmin: (id) =>
+    set((state) => ({
+      clubAdmins: state.clubAdmins.map((a) =>
+        a.id === id ? { ...a, status: "active" } : a
+      ),
+    })),
 
-  suspendStudent: (id) => {
-    const student = get().students.find(s => s.id === id);
-    if (student) {
-      set(state => ({
-        students: state.students.map(s => 
-          s.id === id ? { ...s, status: "suspended" } : s
-        )
-      }));
-      get().addActivityLog(`Suspended student ${student.name}`, "Super Admin");
-    }
-  },
+  cancelEvent: (id) =>
+    set((state) => ({
+      events: state.events.map((event) =>
+        event.id === id ? { ...event, status: "cancelled" } : event
+      ),
+    })),
 
-  banStudent: (id) => {
-    const student = get().students.find(s => s.id === id);
-    if (student) {
-      set(state => ({
-        students: state.students.map(s => 
-          s.id === id ? { ...s, status: "banned" } : s
-        )
-      }));
-      get().addActivityLog(`Banned student ${student.name}`, "Super Admin");
-    }
-  },
+  flagEvent: (id) =>
+    set((state) => ({
+      events: state.events.map((event) =>
+        event.id === id ? { ...event, status: "flagged" } : event
+      ),
+    })),
 
-  reinstateStudent: (id) => {
-    const student = get().students.find(s => s.id === id);
-    if (student) {
-      set(state => ({
-        students: state.students.map(s => 
-          s.id === id ? { ...s, status: "active" } : s
-        )
-      }));
-      get().addActivityLog(`Reinstated student ${student.name}`, "Super Admin");
-    }
-  },
+  suspendClub: (id) =>
+    set((state) => ({
+      clubs: state.clubs.map((club) =>
+        club.id === id ? { ...club, status: "suspended" } : club
+      ),
+    })),
 
-  cancelEvent: (id) => {
-    const event = get().events.find(e => e.id === id);
-    if (event) {
-      set(state => ({
-        events: state.events.map(e => 
-          e.id === id ? { ...e, status: "cancelled" } : e
-        )
-      }));
-      get().addActivityLog(`Cancelled event ${event.title}`, "Super Admin");
-    }
-  },
-
-  flagEvent: (id) => {
-    const event = get().events.find(e => e.id === id);
-    if (event) {
-      set(state => ({
-        events: state.events.map(e => 
-          e.id === id ? { ...e, status: "flagged" } : e
-        )
-      }));
-      get().addActivityLog(`Flagged event ${event.title}`, "Super Admin");
-    }
-  },
-
-  suspendClub: (id) => {
-    const club = get().clubs.find(c => c.id === id);
-    if (club) {
-      set(state => ({
-        clubs: state.clubs.map(c => 
-          c.id === id ? { ...c, status: "suspended" } : c
-        )
-      }));
-      get().addActivityLog(`Suspended club ${club.name}`, "Super Admin");
-    }
-  },
-
-  activateClub: (id) => {
-    const club = get().clubs.find(c => c.id === id);
-    if (club) {
-      set(state => ({
-        clubs: state.clubs.map(c => 
-          c.id === id ? { ...c, status: "active" } : c
-        )
-      }));
-      get().addActivityLog(`Activated club ${club.name}`, "Super Admin");
-    }
-  },
-
-  approveRequest: (id) => {
-    const request = get().pendingRequests.find(r => r.id === id);
-    if (request) {
-      set(state => ({
-        pendingRequests: state.pendingRequests.filter(r => r.id !== id)
-      }));
-      get().addActivityLog(`Approved ${request.type} request: ${request.title}`, "Super Admin");
-    }
-  },
-
-  rejectRequest: (id) => {
-    const request = get().pendingRequests.find(r => r.id === id);
-    if (request) {
-      set(state => ({
-        pendingRequests: state.pendingRequests.filter(r => r.id !== id)
-      }));
-      get().addActivityLog(`Rejected ${request.type} request: ${request.title}`, "Super Admin");
-    }
-  },
+  activateClub: (id) =>
+    set((state) => ({
+      clubs: state.clubs.map((club) =>
+        club.id === id ? { ...club, status: "active" } : club
+      ),
+    })),
 
   addActivityLog: (action, user) => {
-    const log: ActivityLog = {
-      id: Date.now().toString(),
+    const newLog: ActivityLog = {
+      id: `log_${Date.now()}`,
       action,
       user,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
-    set(state => ({
-      activityLogs: [log, ...state.activityLogs].slice(0, 50)
-    }));
-  }
+    set({ activityLogs: [newLog, ...get().activityLogs] });
+  },
 }));

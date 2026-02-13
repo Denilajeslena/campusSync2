@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/lib/authStore";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -7,11 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, XCircle, Clock, User } from "lucide-react";
 
 export default function AttendanceScanPage() {
-  const [location] = useLocation();
+  const params = useParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const user = useAuthStore(state => state.user);
   const role = useAuthStore(state => state.role);
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
-  const [, setLocation] = useLocation();
   
   const [event, setEvent] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -21,14 +22,13 @@ export default function AttendanceScanPage() {
     scanTime?: string;
   } | null>(null);
 
-  // Extract eventId from URL
-  const eventId = location.split('/').pop()?.split('?')[0];
-  const urlParams = new URLSearchParams(location.split('?')[1] || '');
-  const sessionToken = urlParams.get('token');
+  // Extract eventId from URL params
+  const eventId = params.eventId;
+  const sessionToken = searchParams.get('token');
 
   useEffect(() => {
     if (!isAuthenticated) {
-      setLocation('/auth');
+      navigate('/auth');
       return;
     }
 
@@ -140,10 +140,9 @@ export default function AttendanceScanPage() {
               <span>{user.name} ({user.email})</span>
             </div>
           )}
-
           <div className="flex gap-2">
             <Button 
-              onClick={() => setLocation('/')}
+              onClick={() => navigate('/')}
               className="flex-1"
             >
               Back to Home
@@ -151,7 +150,7 @@ export default function AttendanceScanPage() {
             
             {role === 'user' && (
               <Button 
-                onClick={() => setLocation('/dashboard')}
+                onClick={() => navigate('/dashboard')}
                 variant="outline"
                 className="flex-1"
               >

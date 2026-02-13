@@ -10,10 +10,14 @@ import { AuthRequest } from "../middleware/auth";
 export const submitRegistration = async (req: Request, res: Response) => {
   try {
     const { eventId } = req.params;
-    const { name, department, year, email, phone } = req.body;
+    const { registerNumber } = req.body;
 
-    if (!eventId || !name || !department || !year || !email || !phone) {
-      return res.status(400).json({ message: "All fields are required" });
+    if (!registerNumber) {
+      return res.status(400).json({ message: "Register number is required" });
+    }
+
+    if (!eventId) {
+      return res.status(400).json({ message: "Event ID is required" });
     }
 
     const event = await Event.findById(eventId);
@@ -21,21 +25,41 @@ export const submitRegistration = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
+    // Check for duplicate registration
+    const existingRegistration = await Registration.findOne({
+      event: eventId,
+      "formData.registerNumber": registerNumber
+    });
+
+    if (existingRegistration) {
+      return res.status(400).json({ message: "You have already registered for this event" });
+    }
+
     const registration = await Registration.create({
       event: eventId,
-      club: event.club,          // 👈 ADD ONLY THIS LINE
-      formData: { name, department, year, email, phone },
-      registrationStatus: "pending",
+      club: event.club,
+      formData: { 
+        name: `Student ${registerNumber}`, 
+        department: "General", 
+        year: "1", 
+        email: `${registerNumber.toLowerCase()}@student.edu`, 
+        phone: "N/A", 
+        registerNumber 
+      },
+      registrationStatus: "approved",
       attendance: "pending"
     });
 
     return res.status(201).json({
-      message: "Registration submitted successfully",
+      message: "Registration successful",
       registration
     });
 
   } catch (error: any) {
     console.error("SUBMIT REGISTRATION ERROR:", error);
+    if (error.code === 11000) {
+      return res.status(400).json({ message: "You have already registered for this event" });
+    }
     return res.status(500).json({ message: error.message });
   }
 };

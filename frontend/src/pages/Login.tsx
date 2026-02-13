@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { loginUser, registerUser } from "../services/auth";
 import { useAuthStore } from "@/lib/authStore";
-import { useLocation } from "wouter";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Mail,
@@ -37,7 +37,7 @@ export default function Login() {
   const [resetSent, setResetSent] = useState(false);
 
   const login = useAuthStore((s) => s.login);
-  const [, setLocation] = useLocation();
+  const navigate = useNavigate();
 
 
   /* === LOGIN === */
@@ -55,11 +55,11 @@ export default function Login() {
       });
 
       if (data.user.role === "super_admin") {
-        setLocation("/super-admin/dashboard");
+        navigate("/super-admin/dashboard");
       } else if (data.user.role === "club_admin") {
-        setLocation(`/club/${data.user.clubSlug}/admin/dashboard`);
+        navigate(`/club/${data.user.clubSlug}/admin/dashboard`);
       } else {
-        setLocation("/dashboard");
+        navigate("/dashboard");
       }
     } catch (err: any) {
       alert(err.response?.data?.message || "Login failed ❌");
@@ -166,7 +166,7 @@ export default function Login() {
 
       {/* Back Button */}
       <button
-        onClick={() => setLocation("/")}
+        onClick={() => navigate("/")}
         className="absolute top-6 left-6 flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors duration-200 z-20"
       >
         <ArrowLeft className="h-4 w-4" />

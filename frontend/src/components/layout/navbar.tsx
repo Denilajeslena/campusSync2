@@ -1,11 +1,12 @@
 import { Search, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, UserCheck } from 'lucide-react';
-import { useLocation } from 'wouter';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/lib/authStore';
 import { useState, useRef, useEffect } from 'react';
 import NotificationBell from '@/components/NotificationBell';
 
 export default function Navbar() {
-  const [location, setLocation] = useLocation();
+  const navigate = useNavigate();
+  const location = useLocation();
   const logout = useAuthStore((state) => state.logout);
   const user = useAuthStore((state) => state.user);
   const role = useAuthStore((state) => state.role);
@@ -17,15 +18,15 @@ export default function Navbar() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const handleNavigation = async (path: string) => {
-    if (location === path) return;
-    setLocation(path);
+    if (location.pathname === path) return;
+    navigate(path);
     setIsDropdownOpen(false);
   };
 
   const handleLogout = async () => {
     logout();
     setIsDropdownOpen(false);
-    setLocation('/');
+    navigate('/');
   };
 
   const getInitials = () => {
@@ -96,7 +97,7 @@ export default function Navbar() {
         {/* Nav Items (Visible for BOTH Auth and Public now) */}
         <div className="flex items-center gap-6">
           {navItems.map((item) => {
-            const isActive = location === item.path;
+            const isActive = location.pathname === item.path;
             const Icon = item.icon;
             return (
               <button

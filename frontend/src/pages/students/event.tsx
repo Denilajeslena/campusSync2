@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -17,6 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   Calendar,
   MapPin,
@@ -28,12 +36,23 @@ import { format } from "date-fns";
 
 export default function EventsPage() {
   const events = useStore((state) => state.events);
-  const registerEvent = useStore((state) => state.registerEvent);
+  const registerForEvent = useStore((state) => state.registerForEvent);
+  const fetchPublishedEvents = useStore((state) => state.fetchPublishedEvents);
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [showModal, setShowModal] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [registerNumber, setRegisterNumber] = useState("");
 
-  const filteredEvents = events.filter((event) => {
+  useEffect(() => {
+    fetchPublishedEvents().catch((error) => {
+      console.error("Failed to load published events", error);
+    });
+  }, [fetchPublishedEvents]);
+
+  const approvedEvents = events.filter((event) => event.status === "approved");
+  const filteredEvents = approvedEvents.filter((event) => {
     const matchesCategory =
       category === "all" || event.category === category;
     const matchesSearch =
@@ -42,8 +61,22 @@ export default function EventsPage() {
     return matchesCategory && matchesSearch;
   });
 
-  function handleRegisterClick(event: (typeof events)[number]) {
-    registerEvent(event.id);
+  function handleRegisterClick(eventId: string) {
+    setSelectedEventId(eventId);
+    setShowModal(true);
+  }
+
+  function handleConfirmRegister() {
+    if (!registerNumber.trim()) {
+      alert('Please enter your register number');
+      return;
+    }
+    if (selectedEventId) {
+      registerForEvent(selectedEventId, registerNumber.trim());
+      setShowModal(false);
+      setRegisterNumber("");
+      setSelectedEventId(null);
+    }
   }
 
   return (
@@ -51,11 +84,10 @@ export default function EventsPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Explore Events</h1>
         <p className="text-muted-foreground">
-          Discover what’s happening on campus.
+          Discover what's happening on campus.
         </p>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
         <div className="relative w-full md:w-64">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -80,11 +112,14 @@ export default function EventsPage() {
             <SelectItem value="Competition">Competition</SelectItem>
             <SelectItem value="Seminar">Seminar</SelectItem>
             <SelectItem value="Social">Social</SelectItem>
+            <SelectItem value="Cultural">Cultural</SelectItem>
+            <SelectItem value="Technical">Technical</SelectItem>
+            <SelectItem value="Sports">Sports</SelectItem>
+            <SelectItem value="Other">Other</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
-      {/* Events Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredEvents.length > 0 ? (
           filteredEvents.map((event) => (
@@ -92,13 +127,8 @@ export default function EventsPage() {
               key={event.id}
               className="group h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:scale-[1.06] hover:shadow-2xl hover:shadow-purple-500/30 hover:border-purple-500/50"
             >
-              {/* Image */}
-              <div className="relative h-48 overflow-hidden">
-                <img
-                  src={event.image}
-                  alt={event.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
+              <div className="relative h-48 overflow-hidden rounded-t-lg bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700">
+                <div className="absolute inset-0 opacity-20" />
                 <div className="absolute top-4 left-4">
                   <Badge
                     variant="secondary"
@@ -108,21 +138,14 @@ export default function EventsPage() {
                   </Badge>
                 </div>
                 <div className="absolute top-4 right-4">
-                  <Badge
-                    className={
-                      event.status === "upcoming"
-                        ? "bg-green-500"
-                        : event.status === "live"
-                        ? "bg-red-500 animate-pulse"
-                        : "bg-slate-500"
-                    }
-                  >
-                    {event.status}
-                  </Badge>
+                  <Badge className="bg-green-600">Approved</Badge>
+                </div>
+                <div className="absolute bottom-4 left-4 text-white">
+                  <p className="text-xs uppercase tracking-wide text-white/70">{event.clubName}</p>
+                  <p className="text-lg font-semibold">{event.title}</p>
                 </div>
               </div>
 
-              {/* Header */}
               <CardHeader>
                 <CardTitle className="line-clamp-2 group-hover:text-primary transition-colors">
                   {event.title}
@@ -135,7 +158,6 @@ export default function EventsPage() {
                 </div>
               </CardHeader>
 
-              {/* Content */}
               <CardContent>
                 <p className="text-muted-foreground line-clamp-2 text-sm">
                   {event.description}
@@ -147,15 +169,14 @@ export default function EventsPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     <Users className="h-3.5 w-3.5" />
-                    {event.registered}/{event.capacity}
+                    {event.registeredStudents.length}/{event.capacity}
                   </div>
                 </div>
               </CardContent>
 
-              {/* Footer */}
               <CardFooter>
                 <Button
-                  onClick={() => handleRegisterClick(event)}
+                  onClick={() => handleRegisterClick(event.id)}
                   className="w-full"
                 >
                   Register
@@ -170,6 +191,33 @@ export default function EventsPage() {
           </div>
         )}
       </div>
+
+      <Dialog open={showModal} onOpenChange={setShowModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enter Register Number</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="registerNumber">Register Number</Label>
+              <Input
+                id="registerNumber"
+                placeholder="e.g., 22CS001"
+                value={registerNumber}
+                onChange={(e) => setRegisterNumber(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowModal(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleConfirmRegister}>
+              Confirm Register
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

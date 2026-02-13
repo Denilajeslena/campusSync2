@@ -58,7 +58,7 @@ const eventSchema = new Schema<IEvent>({
   },
   category: {
     type: String,
-    enum: ["Plantation", "Cleanliness", "Awareness", "Sustainability", "Other"],
+    enum: ["Workshop", "Competition", "Seminar", "Social", "Cultural", "Technical", "Sports", "Other"],
     default: "Other"
   },
   date: {
