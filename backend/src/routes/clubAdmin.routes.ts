@@ -81,11 +81,21 @@ router.get("/analytics", ...clubAdminAuth, getAttendanceAnalytics);
 router.get("/:clubSlug/dashboard/stats", ...clubAdminAuth, getClubDashboardStatsBySlug);
 router.get("/:clubSlug/events", ...clubAdminAuth, getClubEventsBySlug);
 
-// Enhanced event creation with file upload
-router.post("/events", ...clubAdminAuth, upload.fields([
-  { name: 'permissionDoc', maxCount: 1 },
-  { name: 'poster', maxCount: 1 }
-]), createEvent);
+// Enhanced event creation with file upload (optional)
+router.post("/events", ...clubAdminAuth, (req, res, next) => {
+  // Check if request is multipart/form-data
+  const contentType = req.headers['content-type'] || '';
+  if (contentType.includes('multipart/form-data')) {
+    // Use multer for file uploads
+    upload.fields([
+      { name: 'permissionDoc', maxCount: 1 },
+      { name: 'poster', maxCount: 1 }
+    ])(req, res, next);
+  } else {
+    // Skip multer for JSON requests
+    next();
+  }
+}, createEvent);
 
 router.get("/events/:eventId", ...clubAdminAuth, getEventById);
 router.patch("/events/:id", ...clubAdminAuth, updateEvent);

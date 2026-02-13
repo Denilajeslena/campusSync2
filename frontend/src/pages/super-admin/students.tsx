@@ -1,300 +1,181 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useSuperAdminStore } from "./store";
-import {
-  Users,
-  Search,
-  Filter,
-  Ban,
-  UserX,
-  Eye,
-  GraduationCap,
-  CheckCircle,
-  AlertTriangle,
-  XCircle,
-  RotateCcw
-} from "lucide-react";
+import { Users, ArrowLeft } from "lucide-react";
+
+/* ---------------- TYPES ---------------- */
+
+interface Student {
+  id: string;
+  name: string;
+  email: string;
+  department: string;
+  year: number;
+  registerNo: string;
+}
+
+interface Club {
+  id: string;
+  name: string;
+  students: Student[];
+}
+
+/* ---------------- DUMMY DATA ---------------- */
+
+const clubs: Club[] = [
+  {
+    id: "kala",
+    name: "KALA CLUB",
+    students: [
+      { id: "k1", name: "Nitharshana P S", email: "nitharshana@college.edu", department: "Computer Science", year: 2, registerNo: "URK25CS9059" },
+      { id: "k2", name: "Denila Jeslena W", email: "denila@college.edu", department: "Electronics", year: 1, registerNo: "URK25EC9041" },
+      { id: "k3", name: "Divya T", email: "divya@college.edu", department: "Mechanical", year: 3, registerNo: "URK25ME9032" },
+      { id: "k4", name: "Shalini Joy", email: "shalini@college.edu", department: "Civil", year: 4, registerNo: "URK25CV9078" },
+      { id: "k5", name: "Jasona", email: "jasona@college.edu", department: "IT", year: 2, registerNo: "URK25IT9064" }
+    ]
+  },
+  {
+    id: "nature",
+    name: "NATURE CLUB",
+    students: [
+      { id: "n1", name: "John Peter", email: "john@college.edu", department: "Computer Science", year: 1, registerNo: "URK25CS9001" },
+      { id: "n2", name: "Priya Das", email: "priya@college.edu", department: "Electronics", year: 2, registerNo: "URK25EC9002" },
+      { id: "n3", name: "Aravind S", email: "aravind@college.edu", department: "Mechanical", year: 3, registerNo: "URK25ME9003" },
+      { id: "n4", name: "Lincy Paul", email: "lincy@college.edu", department: "Civil", year: 2, registerNo: "URK25CV9004" },
+      { id: "n5", name: "Joseph Raj", email: "joseph@college.edu", department: "IT", year: 4, registerNo: "URK25IT9005" }
+    ]
+  },
+  {
+    id: "photo",
+    name: "PHOTOGRAPHY CLUB",
+    students: [
+      { id: "p1", name: "Vikram R", email: "vikram@college.edu", department: "Computer Science", year: 2, registerNo: "URK25CS9011" },
+      { id: "p2", name: "Nisha K", email: "nisha@college.edu", department: "Electronics", year: 3, registerNo: "URK25EC9012" },
+      { id: "p3", name: "Daniel T", email: "daniel@college.edu", department: "Mechanical", year: 1, registerNo: "URK25ME9013" },
+      { id: "p4", name: "Asha V", email: "asha@college.edu", department: "Civil", year: 4, registerNo: "URK25CV9014" },
+      { id: "p5", name: "Kevin M", email: "kevin@college.edu", department: "IT", year: 2, registerNo: "URK25IT9015" }
+    ]
+  },
+  {
+    id: "rotaract",
+    name: "ROTARACT CLUB",
+    students: [
+      { id: "r1", name: "Karthik N", email: "karthik@college.edu", department: "Computer Science", year: 3, registerNo: "URK25CS9021" },
+      { id: "r2", name: "Anjali R", email: "anjali@college.edu", department: "Electronics", year: 1, registerNo: "URK25EC9022" },
+      { id: "r3", name: "Mithun P", email: "mithun@college.edu", department: "Mechanical", year: 4, registerNo: "URK25ME9023" },
+      { id: "r4", name: "Riya Thomas", email: "riya@college.edu", department: "Civil", year: 2, registerNo: "URK25CV9024" },
+      { id: "r5", name: "Sam J", email: "sam@college.edu", department: "IT", year: 3, registerNo: "URK25IT9025" }
+    ]
+  },
+  {
+    id: "nss",
+    name: "NSS",
+    students: [
+      { id: "s1", name: "Ajay Kumar", email: "ajay@college.edu", department: "Computer Science", year: 4, registerNo: "URK25CS9031" },
+      { id: "s2", name: "Divya L", email: "divya@college.edu", department: "Electronics", year: 2, registerNo: "URK25EC9032" },
+      { id: "s3", name: "Hari M", email: "hari@college.edu", department: "Mechanical", year: 1, registerNo: "URK25ME9033" },
+      { id: "s4", name: "Christy P", email: "christy@college.edu", department: "Civil", year: 3, registerNo: "URK25CV9034" },
+      { id: "s5", name: "Vinay S", email: "vinay@college.edu", department: "IT", year: 2, registerNo: "URK25IT9035" }
+    ]
+  },
+  {
+    id: "music",
+    name: "MUSIC CLUB",
+    students: [
+      { id: "m1", name: "Rahul S", email: "rahul@college.edu", department: "Computer Science", year: 2, registerNo: "URK25CS9041" },
+      { id: "m2", name: "Aparna T", email: "aparna@college.edu", department: "Electronics", year: 3, registerNo: "URK25EC9042" },
+      { id: "m3", name: "Tony K", email: "tony@college.edu", department: "Mechanical", year: 1, registerNo: "URK25ME9043" },
+      { id: "m4", name: "Sreya M", email: "sreya@college.edu", department: "Civil", year: 4, registerNo: "URK25CV9044" },
+      { id: "m5", name: "Alan P", email: "alan@college.edu", department: "IT", year: 3, registerNo: "URK25IT9045" }
+    ]
+  }
+];
+
+/* ---------------- COMPONENT ---------------- */
 
 export default function Students() {
-  const { 
-    students, 
-    suspendStudent, 
-    banStudent, 
-    reinstateStudent 
-  } = useSuperAdminStore();
+  const [selectedClub, setSelectedClub] = useState<Club | null>(null);
   
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
-  const [actionDialog, setActionDialog] = useState<{
-    open: boolean;
-    type: 'suspend' | 'ban' | 'reinstate' | null;
-    studentId: string | null;
-  }>({ open: false, type: null, studentId: null });
-
-  const filteredStudents = students.filter(student =>
-    student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    student.department.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const activeStudents = students.filter(s => s.status === 'active').length;
-  const suspendedStudents = students.filter(s => s.status === 'suspended').length;
-  const bannedStudents = students.filter(s => s.status === 'banned').length;
-
-  const handleAction = (type: 'suspend' | 'ban' | 'reinstate', studentId: string) => {
-    setActionDialog({ open: true, type, studentId });
-  };
-
-  const confirmAction = () => {
-    if (!actionDialog.studentId || !actionDialog.type) return;
-
-    switch (actionDialog.type) {
-      case 'suspend':
-        suspendStudent(actionDialog.studentId);
-        break;
-      case 'ban':
-        banStudent(actionDialog.studentId);
-        break;
-      case 'reinstate':
-        reinstateStudent(actionDialog.studentId);
-        break;
-    }
-
-    setActionDialog({ open: false, type: null, studentId: null });
-  };
-
-  const getActionText = () => {
-    switch (actionDialog.type) {
-      case 'suspend': return 'suspend';
-      case 'ban': return 'ban';
-      case 'reinstate': return 'reinstate';
-      default: return '';
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'active': return CheckCircle;
-      case 'suspended': return AlertTriangle;
-      case 'banned': return XCircle;
-      default: return CheckCircle;
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'active': return 'default';
-      case 'suspended': return 'secondary';
-      case 'banned': return 'destructive';
-      default: return 'default';
-    }
-  };
+  console.log("✅ NEW Students component loaded with CLUB DATA");
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Users className="h-8 w-8 text-primary" />
-            Students
-          </h1>
-          <p className="text-muted-foreground">Monitor and manage student accounts</p>
-        </div>
+
+      <div>
+        <h1 className="text-3xl font-bold flex items-center gap-2">
+          <Users className="h-8 w-8 text-primary" />
+          Students (NEW VERSION)
+        </h1>
+        <p className="text-muted-foreground">
+          View students by club
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="glass-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Students</p>
-                <p className="text-2xl font-bold">{students.length}</p>
-              </div>
-              <Users className="h-8 w-8 text-blue-500" />
-            </div>
-          </CardContent>
-        </Card>
-        
-        <Card className="glass-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Active</p>
-                <p className="text-2xl font-bold">{activeStudents}</p>
-              </div>
-              <GraduationCap className="h-8 w-8 text-green-500" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Suspended</p>
-                <p className="text-2xl font-bold">{suspendedStudents}</p>
-              </div>
-              <Ban className="h-8 w-8 text-yellow-500" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Banned</p>
-                <p className="text-2xl font-bold">{bannedStudents}</p>
-              </div>
-              <UserX className="h-8 w-8 text-red-500" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Search students..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <Button variant="outline">
-          <Filter className="h-4 w-4 mr-2" />
-          Filter
-        </Button>
-      </div>
-
-      <Card className="glass-card">
-        <CardHeader>
-          <CardTitle>Student Directory</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {filteredStudents.map((student) => {
-              const StatusIcon = getStatusIcon(student.status);
-              return (
-                <div key={student.id} className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                      <Users className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold">{student.name}</h4>
-                      <p className="text-sm text-muted-foreground">
-                        {student.email} • {student.department} • Year {student.year}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-6">
-                    <div className="text-center">
-                      <p className="text-sm font-medium">{student.eventsAttended}</p>
-                      <p className="text-xs text-muted-foreground">Events</p>
-                    </div>
-                    
-                    <Badge variant={getStatusColor(student.status)} className="gap-1">
-                      <StatusIcon className="h-3 w-3" />
-                      {student.status}
-                    </Badge>
-                    
-                    <div className="flex gap-2">
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                        onClick={() => setSelectedStudent(student.id)}
-                      >
-                        <Eye className="h-3 w-3" />
-                      </Button>
-                      
-                      {student.status === 'active' && (
-                        <>
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => handleAction('suspend', student.id)}
-                          >
-                            <Ban className="h-3 w-3" />
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="destructive"
-                            onClick={() => handleAction('ban', student.id)}
-                          >
-                            <UserX className="h-3 w-3" />
-                          </Button>
-                        </>
-                      )}
-                      
-                      {student.status === 'suspended' && (
-                        <>
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => handleAction('reinstate', student.id)}
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="destructive"
-                            onClick={() => handleAction('ban', student.id)}
-                          >
-                            <UserX className="h-3 w-3" />
-                          </Button>
-                        </>
-                      )}
-                      
-                      {student.status === 'banned' && (
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => handleAction('reinstate', student.id)}
-                        >
-                          <RotateCcw className="h-3 w-3" />
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Dialog open={actionDialog.open} onOpenChange={(open) => setActionDialog({ ...actionDialog, open })}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirm Action</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to {getActionText()} this student? 
-              {actionDialog.type === 'ban' && ' This is a serious action that will prevent the student from accessing the platform.'}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button 
-              variant="outline" 
-              onClick={() => setActionDialog({ open: false, type: null, studentId: null })}
+      {/* CLUB LIST VIEW */}
+      {!selectedClub && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {clubs.map((club) => (
+            <Card
+              key={club.id}
+              className="glass-card cursor-pointer hover:scale-105 transition-all"
+              onClick={() => setSelectedClub(club)}
             >
-              Cancel
-            </Button>
-            <Button 
-              variant={actionDialog.type === 'ban' ? 'destructive' : 'default'}
-              onClick={confirmAction}
-            >
-              {getActionText()}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              <CardContent className="p-6 text-center space-y-3">
+                <Users className="h-10 w-10 mx-auto text-primary" />
+                <h2 className="text-lg font-semibold">{club.name}</h2>
+                <p className="text-sm text-muted-foreground">
+                  {club.students.length} Members
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* STUDENT LIST VIEW */}
+      {selectedClub && (
+        <>
+          <Button
+            variant="outline"
+            onClick={() => setSelectedClub(null)}
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Clubs
+          </Button>
+
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle>{selectedClub.name} - Members</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {selectedClub.students.map((student) => (
+                  <div
+                    key={student.id}
+                    className="p-4 border border-border rounded-lg"
+                  >
+                    <h3 className="font-semibold text-lg">
+                      {student.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      College ID: {student.email}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Register No: {student.registerNo}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Department: {student.department}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Year: {student.year}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

@@ -11,6 +11,7 @@ export interface IRegistration extends Document {
     year: string;
     email: string;
     phone: string;
+    registerNumber?: string;
   };
   submittedAt: Date;
   approvedAt?: Date;
@@ -36,14 +37,16 @@ const RegistrationSchema = new Schema({
     department: { type: String, required: true },
     year: { type: String, required: true },
     email: { type: String, required: true },
-    phone: { type: String, required: true }
+    phone: { type: String, required: true },
+    registerNumber: { type: String }
   },
   submittedAt: { type: Date, default: Date.now },
   approvedAt: Date,
   attendanceMarkedAt: Date
 }, { timestamps: true });
 
-// Unique registration per event per email
-RegistrationSchema.index({ event: 1, "formData.email": 1 }, { unique: true });
+// Unique registration per event per register number
+RegistrationSchema.index({ event: 1, "formData.registerNumber": 1 }, { unique: true, sparse: true });
+RegistrationSchema.index({ event: 1, "formData.email": 1 }, { unique: true, sparse: true });
 
 export default model<IRegistration>("Registration", RegistrationSchema);

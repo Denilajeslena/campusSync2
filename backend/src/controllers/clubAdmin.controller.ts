@@ -46,8 +46,14 @@ export const createEvent = async (req: AuthRequest, res: Response) => {
   try {
     const { title, description, date, startTime, endTime, venue, capacity, category } = req.body;
     
+    console.log('Received event data:', req.body);
+    
     if (!title || !date || !startTime || !endTime || !venue || !capacity) {
-      return res.status(400).json({ message: "Missing required fields" });
+      return res.status(400).json({ 
+        message: "Missing required fields",
+        required: ['title', 'date', 'startTime', 'endTime', 'venue', 'capacity'],
+        received: { title, date, startTime, endTime, venue, capacity }
+      });
     }
 
     if (!req.user?.id) {
@@ -93,9 +99,10 @@ export const createEvent = async (req: AuthRequest, res: Response) => {
       event 
     });
   } catch (error: any) {
-    console.error("CREATE EVENT ERROR:", error.message);
+    console.error("CREATE EVENT ERROR:", error.message, error.stack);
     return res.status(500).json({ 
-      message: error.message 
+      message: error.message,
+      error: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 };

@@ -72,10 +72,18 @@ export default function HomePage() {
     setLocation(isAuthenticated ? "/student/scan" : "/auth");
   };
 
-  const handleSignUp = async () => {
+  const handleExploreEvents = () => {
     setIsNavigating(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setLocation("/auth");
+    setTimeout(() => {
+      setLocation("/auth");
+    }, 100);
+  };
+
+  const handleFindClubs = () => {
+    setIsNavigating(true);
+    setTimeout(() => {
+      setLocation("/auth");
+    }, 100);
   };
 
   /* ================= CLUBS ================= */
@@ -94,7 +102,7 @@ export default function HomePage() {
       key={name}
       className="group relative rounded-xl cursor-pointer animate-fade-in-up opacity-0 flex flex-col items-center justify-center border-2 border-primary bg-background shadow-md px-7 py-9 max-w-[270px] w-full"
       style={{ animationDelay: `${index * 0.15}s`, animationFillMode: "forwards" }}
-      onClick={handleSignUp}
+      onClick={() => setLocation("/auth")}
     >
       <Icon className="h-7 w-7 text-primary mb-2" />
       <h3 className="text-xl font-extrabold text-white text-center">{name}</h3>
@@ -124,7 +132,7 @@ export default function HomePage() {
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button
-            onClick={handleSignUp}
+            onClick={handleExploreEvents}
             disabled={isNavigating}
             className="px-8 py-6 text-lg"
           >
@@ -132,7 +140,8 @@ export default function HomePage() {
           </Button>
           <Button
             variant="outline"
-            onClick={handleSignUp}
+            onClick={handleFindClubs}
+            disabled={isNavigating}
             className="px-8 py-6 text-lg"
           >
             Find Clubs
@@ -147,7 +156,7 @@ export default function HomePage() {
             <TrendingUp className="h-6 w-6 text-primary" />
             Trending Events
           </h2>
-          <Button variant="ghost" onClick={handleSignUp}>
+          <Button variant="ghost" onClick={() => setLocation("/auth")}>
             View All <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
@@ -165,14 +174,12 @@ export default function HomePage() {
                 style={{ animationDelay: `${index * 0.1}s`, animationFillMode: "forwards" }}
               >
                 <Card className="glass-card h-full flex flex-col">
-                  <div className="relative h-56 overflow-hidden">
-                    <img
-                      src={event.image}
-                      alt={event.title}
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="relative h-56 overflow-hidden rounded-t-lg bg-gradient-to-br from-slate-900 via-slate-800 to-slate-700">
                     <div className="absolute bottom-4 left-4 glass-card px-3 py-2">
                       {format(new Date(event.date), "MMM d, yyyy")}
+                    </div>
+                    <div className="absolute top-4 left-4 text-xs uppercase tracking-wide text-white/70">
+                      {event.club?.name ?? event.clubName ?? "Club"}
                     </div>
                   </div>
 
@@ -229,7 +236,7 @@ export default function HomePage() {
         <p className="text-muted-foreground mb-6">
           Join clubs, manage events, and never miss out.
         </p>
-        <Button onClick={handleSignUp} disabled={isNavigating} size="lg">
+        <Button onClick={() => setLocation("/auth")} disabled={isNavigating} size="lg">
           {isNavigating ? <Spinner /> : <>Create Account <ArrowRight className="ml-2 h-5 w-5" /></>}
         </Button>
       </section>

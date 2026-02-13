@@ -1,4 +1,4 @@
-import { ReactNode, useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Search,
   Bell,
@@ -9,26 +9,15 @@ import {
   Sparkles,
   BarChart2,
 } from "lucide-react";
-import { useLocation, useRoute } from "wouter";
+import { useLocation, useNavigate, useParams, Outlet } from "react-router-dom";
 import { useAuthStore } from "@/lib/authStore";
 import NotificationPopup from "@/components/ui/notification-popup";
 
-interface ClubAdminLayoutProps {
-  children: ReactNode;
-}
-
-export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
-  const [location, setLocation] = useLocation();
-
-  /* ✅ UPDATED: USE WILDCARD TO MATCH SUBPATHS */
-  const [, params] = useRoute("/club/:clubSlug/admin/:page*") as any;
-  let clubSlug = params ? (params.clubSlug || '') : '';
-  
-  // Fallback: extract clubSlug from location if route doesn't match
-  if (!clubSlug && location.startsWith('/club/')) {
-    const pathParts = location.split('/');
-    clubSlug = pathParts[2]; // /club/nature/admin/dashboard -> nature
-  }
+export default function ClubAdminLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const params = useParams();
+  const clubSlug = params.slug || '';
 
   const logout = useAuthStore((state) => state.logout);
   const user = useAuthStore((state) => state.user);
@@ -44,16 +33,16 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
     if (!clubSlug) return;
 
     // Construct the full path correctly
-    const fullPath = path ? `/club/${clubSlug}/admin${path}` : `/club/${clubSlug}/admin/dashboard`;
+    const fullPath = path ? `/club/${clubSlug}/admin${path}` : `/club/${clubSlug}/admin`;
 
-    setLocation(fullPath);
+    navigate(fullPath);
     setIsDropdownOpen(false);
   };
 
   const handleLogout = async () => {
     await new Promise((r) => setTimeout(r, 300));
     logout();
-    setLocation("/auth");
+    navigate("/auth");
   };
 
   const getInitials = () => {
@@ -109,20 +98,8 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
           {/* Nav Items */}
           <div className="flex items-center gap-2 md:gap-6">
             {navItems.map((item) => {
-              // Construct path for active check. 
-              // Note: location path includes slug, item path is relative.
-              // Logic: if item.path is empty, we check if location ends with slug (ignoring trailing slash)
-              // else we check if location includes the slug+path
-              const fullPath = item.path ? `/club/${clubSlug}/admin${item.path}` : `/club/${clubSlug}/admin/dashboard`;
-
-              // Exact match for dashboard, startsWith for others to handle sub-sub-routes?
-              // Actually wouter location is exact. 
-              // Let's use simple exact match for now or startsWith for sub-sections.
-
-              // Handle dashboard route specifically
-              const isDashboard = item.path === "" && (location === fullPath || location === `/club/${clubSlug}/admin`);
-              const isOtherActive = item.path !== "" && location.startsWith(fullPath);
-              const isActive = isDashboard || isOtherActive;
+              const fullPath = item.path ? `/club/${clubSlug}/admin${item.path}` : `/club/${clubSlug}/admin`;
+              const isActive = location.pathname === fullPath || (item.path === "" && location.pathname === `/club/${clubSlug}/admin`);
               const Icon = item.icon;
 
               return (
@@ -218,7 +195,7 @@ export default function ClubAdminLayout({ children }: ClubAdminLayoutProps) {
 
       {/* MAIN CONTENT */}
       <main className="pt-28 px-4 lg:px-8 pb-12 max-w-[1600px] mx-auto">
-        {children}
+        <Outlet />
       </main>
     </div>
   );

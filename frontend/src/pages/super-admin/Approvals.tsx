@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { api } from "@/lib/api";
+import { useStore, Event } from "@/lib/store";
 import {
   Shield,
   CheckCircle,
@@ -15,95 +14,47 @@ import {
   Calendar,
   UserCheck,
   AlertTriangle,
-  FileText,
-  Image,
-  Download,
   Leaf
 } from "lucide-react";
 
-interface PendingEvent {
-  _id: string;
-  title: string;
-  description: string;
-  category: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  venue: string;
-  maxParticipants: number;
-  permissionDoc?: string;
-  poster?: string;
-  createdBy: {
-    name: string;
-    email: string;
-  };
-  club?: {
-    name: string;
-  };
-  clubId?: {
-    name: string;
-    slug: string;
-  };
-  createdAt: string;
-}
-
 export default function Approvals() {
-  const [pendingEvents, setPendingEvents] = useState<PendingEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const events = useStore((state) => state.events);
+  const approveEvent = useStore((state) => state.approveEvent);
+  const rejectEvent = useStore((state) => state.rejectEvent);
+  const fetchPendingEvents = useStore((state) => state.fetchPendingEvents);
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
-  const [rejectionReason, setRejectionReason] = useState("");
   const [actionDialog, setActionDialog] = useState<{
     open: boolean;
     type: 'approve' | 'reject' | null;
     eventId: string | null;
   }>({ open: false, type: null, eventId: null });
 
-  useEffect(() => {
-    fetchPendingEvents();
-  }, []);
+  const pendingEvents = useMemo(
+    () => events.filter((event) => event.status === "pending"),
+    [events]
+  );
 
-  const fetchPendingEvents = async () => {
-    try {
-      const response = await api.get('/admin/events/pending');
-      setPendingEvents(response.data);
-    } catch (error) {
-      console.error('Failed to fetch pending events:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    fetchPendingEvents().catch((error) => {
+      console.error("Failed to load pending events", error);
+    });
+  }, [fetchPendingEvents]);
 
   const handleAction = async (type: 'approve' | 'reject', eventId: string) => {
-    if (type === 'reject' && !rejectionReason.trim()) {
-      alert('Please provide a rejection reason');
-      return;
-    }
     setActionDialog({ open: true, type, eventId });
   };
 
   const confirmAction = async () => {
     if (!actionDialog.eventId || !actionDialog.type) return;
 
-    try {
-      const status = actionDialog.type === 'approve' ? 'approved' : 'rejected';
-      const payload: any = { status };
-      
-      if (actionDialog.type === 'reject' && rejectionReason.trim()) {
-        payload.rejectionReason = rejectionReason.trim();
-      }
-
-      await api.patch(`/admin/events/${actionDialog.eventId}/status`, payload);
-      
-      // Refresh the list
-      await fetchPendingEvents();
-      
-      setSelectedItem(null);
-      setRejectionReason("");
-      setActionDialog({ open: false, type: null, eventId: null });
-    } catch (error) {
-      console.error('Failed to update event status:', error);
-      alert('Failed to update event status');
+    if (actionDialog.type === "approve") {
+      await approveEvent(actionDialog.eventId);
+    } else {
+      await rejectEvent(actionDialog.eventId);
     }
+
+    setSelectedItem(null);
+    setActionDialog({ open: false, type: null, eventId: null });
   };
 
   const getCategoryIcon = (category: string) => {
@@ -178,15 +129,7 @@ export default function Approvals() {
         </Card>
       </div>
 
-      {loading ? (
-        <Card className="glass-card">
-          <CardContent className="p-12 text-center">
-            <Clock className="h-16 w-16 text-primary mx-auto mb-4 animate-spin" />
-            <h3 className="text-lg font-semibold mb-2">Loading...</h3>
-            <p className="text-muted-foreground">Fetching pending events...</p>
-          </CardContent>
-        </Card>
-      ) : pendingEvents.length === 0 ? (
+      {pendingEvents.length === 0 ? (
         <Card className="glass-card">
           <CardContent className="p-12 text-center">
             <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4 opacity-50" />
@@ -203,12 +146,12 @@ export default function Approvals() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {pendingEvents.map((event) => {
-              const isSelected = selectedItem === event._id;
+            {pendingEvents.map((event: Event) => {
+              const isSelected = selectedItem === event.id;
               const urgent = isUrgent(event.date);
               
               return (
-                <div key={event._id} className="space-y-3">
+                <div key={event.id} className="space-y-3">
                   <div className={`flex items-start justify-between p-4 rounded-lg border transition-colors ${
                     urgent ? 'border-red-200 bg-red-50/50' : 'border-border hover:bg-accent/50'
                   }`}>
@@ -231,11 +174,9 @@ export default function Approvals() {
                             <Badge variant="outline" className="text-xs">
                               {event.category}
                             </Badge>
-                            {event.clubId?.name && (
-                              <Badge variant="secondary" className="text-xs">
-                                {event.clubId.name}
-                              </Badge>
-                            )}
+                            <Badge variant="secondary" className="text-xs">
+                              {event.clubName}
+                            </Badge>
                           </div>
                         </div>
 
@@ -245,39 +186,19 @@ export default function Approvals() {
                             {new Date(event.date).toLocaleDateString()}
                           </div>
                           <div className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {event.startTime} - {event.endTime}
-                          </div>
-                          <div className="flex items-center gap-1">
                             <Building2 className="w-3 h-3" />
-                            {event.venue}
+                            {event.location}
                           </div>
                           <div className="flex items-center gap-1">
                             <UserCheck className="w-3 h-3" />
-                            Max: {event.maxParticipants}
+                            Max: {event.capacity}
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>Requested by: {event.createdBy.name}</span>
+                          <span>Requested by: {event.createdBy}</span>
                           <span>•</span>
-                          <span>{event.createdBy.email}</span>
-                        </div>
-
-                        {/* File attachments */}
-                        <div className="flex gap-2">
-                          {event.permissionDoc && (
-                            <Badge variant="outline" className="text-xs flex items-center gap-1">
-                              <FileText className="w-3 h-3" />
-                              Permission Doc
-                            </Badge>
-                          )}
-                          {event.poster && (
-                            <Badge variant="outline" className="text-xs flex items-center gap-1">
-                              <Image className="w-3 h-3" />
-                              Poster
-                            </Badge>
-                          )}
+                          <span>{new Date(event.createdAt).toLocaleString()}</span>
                         </div>
                       </div>
                     </div>
@@ -285,7 +206,7 @@ export default function Approvals() {
                     <Button 
                       size="sm" 
                       variant="outline"
-                      onClick={() => setSelectedItem(isSelected ? null : event._id)}
+                      onClick={() => setSelectedItem(isSelected ? null : event.id)}
                     >
                       <MessageSquare className="h-3 w-3 mr-1" />
                       Review
@@ -294,22 +215,10 @@ export default function Approvals() {
                   
                   {isSelected && (
                     <div className="p-4 bg-accent/30 rounded-lg space-y-3">
-                      <div>
-                        <label className="text-sm font-medium mb-2 block">
-                          Rejection Reason (required for rejection)
-                        </label>
-                        <Textarea
-                          placeholder="Provide detailed reason for rejection..."
-                          value={rejectionReason}
-                          onChange={(e) => setRejectionReason(e.target.value)}
-                          rows={3}
-                        />
-                      </div>
-                      
                       <div className="flex gap-2">
                         <Button 
                           size="sm"
-                          onClick={() => handleAction('approve', event._id)}
+                          onClick={() => handleAction('approve', event.id)}
                           className="bg-green-600 hover:bg-green-700"
                         >
                           <CheckCircle className="h-3 w-3 mr-1" />
@@ -318,8 +227,7 @@ export default function Approvals() {
                         <Button 
                           size="sm" 
                           variant="destructive"
-                          onClick={() => handleAction('reject', event._id)}
-                          disabled={!rejectionReason.trim()}
+                          onClick={() => handleAction('reject', event.id)}
                         >
                           <XCircle className="h-3 w-3 mr-1" />
                           Reject Event

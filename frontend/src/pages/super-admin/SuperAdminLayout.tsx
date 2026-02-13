@@ -1,7 +1,5 @@
-import { ReactNode } from "react";
-import { Link, useLocation } from "wouter";
+import { Outlet, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/lib/authStore";
 import {
   LayoutDashboard,
@@ -14,136 +12,128 @@ import {
   BarChart3,
   Bell,
   LogOut,
-  Crown
+  Crown,
+  AlertCircle
 } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
-interface SuperAdminLayoutProps {
-  children: ReactNode;
-}
-
-export default function SuperAdminLayout({ children }: SuperAdminLayoutProps) {
-  const [location] = useLocation();
-  const logout = useAuthStore((state) => state.logout);
+export default function SuperAdminLayout() {
+  const location = useLocation();
   const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
   const navigation = [
     {
       name: "Dashboard",
       href: "/super-admin/dashboard",
       icon: LayoutDashboard,
-      current: location === "/super-admin/dashboard"
+      current: location.pathname === "/super-admin/dashboard" || location.pathname === "/super-admin"
     },
     {
       name: "Club Admins",
       href: "/super-admin/club-admins",
       icon: UserCheck,
-      current: location === "/super-admin/club-admins"
+      current: location.pathname === "/super-admin/club-admins"
     },
     {
       name: "Students",
       href: "/super-admin/students",
       icon: Users,
-      current: location === "/super-admin/students"
+      current: location.pathname === "/super-admin/students"
     },
     {
       name: "Events",
       href: "/super-admin/events",
       icon: Calendar,
-      current: location === "/super-admin/events"
+      current: location.pathname === "/super-admin/events"
     },
     {
       name: "Clubs",
       href: "/super-admin/clubs",
       icon: Building2,
-      current: location === "/super-admin/clubs"
+      current: location.pathname === "/super-admin/clubs"
     },
     {
       name: "Approvals",
       href: "/super-admin/approvals",
       icon: Shield,
-      current: location === "/super-admin/approvals"
+      current: location.pathname === "/super-admin/approvals"
     },
     {
       name: "Analytics",
       href: "/super-admin/analytics",
       icon: BarChart3,
-      current: location === "/super-admin/analytics"
+      current: location.pathname === "/super-admin/analytics"
     },
     {
       name: "System",
       href: "/super-admin/system",
       icon: Settings,
-      current: location === "/super-admin/system"
+      current: location.pathname === "/super-admin/system"
     }
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border">
-        <div className="flex h-full flex-col">
-          <div className="flex h-16 items-center gap-2 px-6 border-b border-border">
-            <Crown className="h-8 w-8 text-yellow-500" />
-            <div>
-              <h1 className="text-lg font-bold">Super Admin</h1>
-              <p className="text-xs text-muted-foreground">Campus Control</p>
-            </div>
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Top Navbar - Clean Professional Style */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border/50">
+        <div className="h-16 px-8 flex items-center justify-between">
+          {/* Left: Logo & Brand */}
+          <div className="flex items-center gap-3 min-w-fit">
+            <Crown className="h-6 w-6 text-yellow-500" />
+            <h1 className="text-lg font-semibold text-foreground">Super Admin</h1>
           </div>
 
-          <nav className="flex-1 space-y-1 p-4">
+          {/* Center: Navigation Items */}
+          <div className="flex-1 flex items-center justify-center gap-1 mx-8">
             {navigation.map((item) => {
               const Icon = item.icon;
               return (
-                <Link key={item.name} href={item.href}>
-                  <Button
-                    variant={item.current ? "default" : "ghost"}
-                    className="w-full justify-start gap-3"
+                <Link key={item.name} to={item.href}>
+                  <button
+                    className={`px-3 py-2 rounded-md text-sm font-medium transition-all flex items-center gap-2 ${
+                      item.current
+                        ? "bg-primary/20 text-primary"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
                   >
                     <Icon className="h-4 w-4" />
-                    {item.name}
-                  </Button>
+                    <span>{item.name}</span>
+                  </button>
                 </Link>
               );
             })}
-          </nav>
+          </div>
 
-          <div className="border-t border-border p-4">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-8 h-8 bg-yellow-500/10 rounded-full flex items-center justify-center">
-                <Crown className="h-4 w-4 text-yellow-500" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{user?.name || "Super Admin"}</p>
-                <Badge variant="secondary" className="text-xs bg-yellow-500/10 text-yellow-600">
-                  Super Admin
-                </Badge>
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full gap-2"
-              onClick={logout}
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
+          {/* Right: User & Actions */}
+          <div className="flex items-center gap-4 min-w-fit">
+            <Button variant="ghost" size="sm" className="gap-2 text-sm">
+              <Shield className="h-4 w-4" />
+              Security Center
             </Button>
+            
+            <Button variant="ghost" size="sm" className="gap-2 text-sm">
+              <AlertCircle className="h-4 w-4" />
+              System Alerts
+            </Button>
+
+            <button className="p-2 rounded-full hover:bg-muted transition-colors">
+              <Bell className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+            </button>
+
+            <div className="w-8 h-8 rounded-full bg-yellow-500/20 flex items-center justify-center border border-yellow-500/30">
+              <Crown className="h-4 w-4 text-yellow-500" />
+            </div>
           </div>
         </div>
-      </div>
+      </nav>
 
-      <div className="pl-64">
-        <div className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-border bg-background/95 backdrop-blur px-6">
-          <div className="flex-1" />
-          <Button variant="ghost" size="sm" className="gap-2">
-            <Bell className="h-4 w-4" />
-            <Badge variant="destructive" className="h-2 w-2 p-0" />
-          </Button>
+      {/* Page Content */}
+      <main className="flex-1 pt-20 px-8 pb-8">
+        <div className="max-w-7xl mx-auto w-full">
+          <Outlet />
         </div>
-
-        <main className="flex-1">
-          {children}
-        </main>
-      </div>
+      </main>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useSuperAdminStore } from "./store";
+
 import {
   UserCheck,
   Search,
@@ -26,7 +27,8 @@ export default function ClubAdmins() {
     suspendClubAdmin, 
     activateClubAdmin 
   } = useSuperAdminStore();
-  
+  console.log("ADMINS FROM STORE:", clubAdmins);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedAdmin, setSelectedAdmin] = useState<string | null>(null);
   const [actionDialog, setActionDialog] = useState<{
