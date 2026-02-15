@@ -29,8 +29,9 @@
     "cors": "^2.8.5",
     "date-fns": "^4.1.0",
     "dotenv": "^17.2.3",
+    "esbuild": "^0.27.3",
     "express": "^5.2.1",
-    "framer-motion": "^12.23.26",
+    "framer-motion": "^12.34.0",
     "html5-qrcode": "^2.3.8",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^0.561.0",
@@ -69,6 +70,6 @@
     "tailwindcss-animate": "^1.0.7",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3",
-    "vite": "^5.0.8"
+    "vite": "^7.3.1"
   }
 }

@@ -16,6 +16,8 @@ export interface IEvent extends Document {
   club: mongoose.Types.ObjectId;
   clubId: mongoose.Types.ObjectId;
   registrations?: mongoose.Types.ObjectId[];
+  isMembersOnly?: boolean;
+
   
   // Approval workflow fields
   reviewedBy?: mongoose.Types.ObjectId;
@@ -145,6 +147,11 @@ const eventSchema = new Schema<IEvent>({
     type: String,
     default: null
   },
+  isMembersOnly: {
+  type: Boolean,
+  default: false
+},
+
 
   // Event Code (unique identifier)
   eventCode: {

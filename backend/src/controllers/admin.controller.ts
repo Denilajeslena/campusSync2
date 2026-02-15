@@ -51,13 +51,16 @@ export const updateEventStatus = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
-    const io = (req as any).app.get("io");
-    if (io) {
+    await ioReady;
+    try {
       if (status === "approved") {
-        io.emit("event:approved", event);
+        getIo().emit("event:approved", event);
       } else {
-        io.emit("event:rejected", event);
+        getIo().emit("event:rejected", event);
       }
+    } catch (err) {
+      // Optionally log or handle io not ready
+    }
     }
 
     res.json({

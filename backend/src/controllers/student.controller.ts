@@ -3,7 +3,9 @@ import Event from "../models/Event";
 import Registration from "../models/Registration";
 import Membership from "../models/Membership"; // 👈 ADDED
 import { AuthRequest } from "../middleware/auth";
+import crypto from "crypto";
 
+const QR_SECRET = process.env.QR_SECRET || "super_secret_key_change_this";
 /* =====================================================
    PHASE 1: SUBMIT REGISTRATION (FORM BASED)
 ===================================================== */
@@ -68,94 +70,61 @@ export const submitRegistration = async (req: Request, res: Response) => {
    PHASE 2: SCAN ATTENDANCE QR (FIXED + FINAL)
 ===================================================== */
 export const scanAttendanceQR = async (req: AuthRequest, res: Response) => {
-
   try {
     const studentId = req.user?.id;
-    const { eventId, token } = req.body;
+   const { eventCode, timestamp, token } = req.body;
 
-    let finalEventId = eventId;
-    let finalToken = token;
-    
-    if (typeof req.body === 'string') {
-      try {
-        const qrData = JSON.parse(req.body);
-        finalEventId = qrData.eventId;
-        finalToken = qrData.token || qrData.sessionId;
-      } catch {
-        return res.status(400).json({ error: "Invalid QR code format" });
-      }
-    }
+const event = await Event.findOne({ eventCode });
+if (!event) {
+  return res.status(404).json({ error: "Event not found" });
+}
 
     if (!studentId) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    if (!finalEventId || !finalToken) {
-      return res.status(400).json({ error: "eventId and token required" });
+    if (!eventCode || !timestamp || !token) {
+      return res.status(400).json({ message: "Invalid QR data" });
     }
 
-    const event = await Event.findById(finalEventId);
-    if (!event) {
-      return res.status(404).json({ error: "Event not found" });
+
+    if (!event || event.status !== "approved") {
+      return res.status(404).json({ message: "Event not valid" });
     }
 
-    if (event.qrToken !== finalToken) {
-      return res.status(400).json({ error: "Invalid QR code" });
-    }
-    const now = new Date();
-    if (!event.qrExpiresAt || event.qrExpiresAt < now) {
-      return res.status(400).json({ error: "QR code expired" });
-    }
-    if (!event.qrActive) {
-      return res.status(400).json({ error: "QR code is not active" });
+    // ⏱ Check 10-second window
+    const currentWindow = Math.floor(Date.now() / 60000);
+
+    if (Math.abs(currentWindow - timestamp) > 1) {
+      return res.status(400).json({ message: "QR expired" });
     }
 
+    // 🔐 Recreate HMAC token
+    const expectedToken = crypto
+      .createHmac("sha256", QR_SECRET)
+      .update(eventCode + timestamp)
+      .digest("hex");
+
+    if (expectedToken !== token) {
+      return res.status(400).json({ message: "Invalid QR token" });
+    }
+
+    // ✅ Find approved registration
     const registration = await Registration.findOne({
-      event: finalEventId,
-      attendance: { $ne: "present" },
-      $or: [
-        {
-          registrationStatus: "approved",
-          "formData.email": req.user?.email
-        },
-        {
-          status: "approved",
-          student: req.user?.id
-        }
-      ]
-    });
+  event: event._id,   // 🔥 THIS is important
+  registrationStatus: "approved",
+  "formData.email": req.user?.email,
+  attendance: { $ne: "present" }
+});
 
     if (!registration) {
       return res.status(403).json({
-        error: "No approved registration found for this user"
+        message: "No approved registration found"
       });
     }
 
     registration.attendance = "present";
     await registration.save();
-
-    try {
-      const io = req.app.get("io");
-      if (io) {
-        const presentCount = await Registration.countDocuments({ event: finalEventId, attendance: "present" });
-        const totalRegistrations = await Registration.countDocuments({ event: finalEventId });
-        const timelineDocs = await Registration.find({ event: finalEventId, attendance: "present" })
-          .sort({ updatedAt: 1 })
-          .select("updatedAt");
-        const timeline = timelineDocs.map((r, i) => ({
-          time: new Date(r.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          present: i + 1
-        }));
-        io.emit("attendance_update", {
-          eventId: finalEventId,
-          presentCount,
-          totalRegistrations,
-          timeline
-        });
-      }
-    } catch (e) {
-      console.error("Socket emit error:", e);
-    }
 
     return res.json({
       message: "Attendance marked successfully ✅"
@@ -163,7 +132,7 @@ export const scanAttendanceQR = async (req: AuthRequest, res: Response) => {
 
   } catch (error: any) {
     console.error("SCAN ATTENDANCE ERROR:", error);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ message: error.message });
   }
 };
 

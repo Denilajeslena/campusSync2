@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { getSocket } from "@/services/socket";
 import { Calendar, Clock, MapPin, Users, QrCode } from "lucide-react";
+import EventQRCard from "./EventQRCard";
 
 export default function MusicClubEvents() {
   const [events, setEvents] = useState([]);
@@ -93,6 +94,8 @@ export default function MusicClubEvents() {
 
   return (
     <div className="space-y-8 p-6">
+      {/* Dummy Event QR Card Feature */}
+      <EventQRCard />
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">

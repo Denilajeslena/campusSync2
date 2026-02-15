@@ -44,10 +44,10 @@ router.patch(
       await event.save();
 
       // Emit socket event
-      const appIo = req.app.get("io");
-      if (appIo) {
+      await ioReady;
+      try {
         const eventName = status === 'approved' ? 'event:approved' : 'event:rejected';
-        appIo.emit(eventName, {
+        getIo().emit(eventName, {
           eventId: event._id,
           title: event.title,
           clubSlug: (event.club as any)?.slug || 'unknown',
@@ -57,6 +57,8 @@ router.patch(
             'Your event has been approved and published' : 
             'Your event has been rejected'
         });
+      } catch (err) {
+        // Optionally log or handle io not ready
       }
 
       const message = status === 'approved' ? 

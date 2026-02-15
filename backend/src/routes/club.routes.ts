@@ -56,6 +56,29 @@ router.get("/", async (_req: Request, res: Response) => {
     res.status(500).json({ message: error.message });
   }
 });
+// Get club capacity details by ID
+router.get("/capacity/:id", async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const club = await Club.findById(id);
+
+    if (!club) {
+      return res.status(404).json({ message: "Club not found" });
+    }
+
+    res.json({
+      maxStudents: club.maxStudents,
+      currentStudents: club.currentStudents,
+      remaining: club.maxStudents - club.currentStudents,
+      capacityApproved: club.capacityApproved
+    });
+
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 
 router.get("/:slug", async (req: Request, res: Response) => {
   const { slug } = req.params;

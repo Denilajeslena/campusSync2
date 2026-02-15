@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import ClubAdminRoute from "./ClubAdminRoute";
 import { api } from "../lib/api";
+import MusicClubDummyEventCard from "./MusicClubDummyEventCard";
 
 interface Club {
   name: string;
@@ -80,6 +81,8 @@ export default function ClubAdminPage() {
         <div className="text-gray-500 mb-4">Slug: <span className="font-mono">{club.slug}</span></div>
         <div className="text-lg">{club.description || "No description provided."}</div>
       </div>
+      {/* Dummy Event Card below Create Event form */}
+      <MusicClubDummyEventCard />
     </ClubAdminRoute>
   );
 }

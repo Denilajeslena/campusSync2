@@ -1,3 +1,4 @@
+import { loginUser } from "@/services/auth";
 import { useAuthStore } from "@/lib/authStore";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -96,73 +97,43 @@ export default function AuthPage() {
      LOGIN HANDLER
   ======================= */
 
-  function onLoginSubmit(values: z.infer<typeof authSchema>) {
-    setLoginError("");
-    console.log('🔄 Login form submitted with values:', values);
-    console.log('🌐 API baseURL:', import.meta.env.VITE_API_URL);
-    
-    api.post('/auth/login', {
-      email: values.email,
-      password: values.password
-    })
-    .then((response) => {
-      console.log('✅ Login API success:', response.data);
-      const { token, user } = response.data;
-      
-      if (!token || !user) {
-        console.error('❌ Invalid response format:', response.data);
-        throw new Error('Invalid response format');
-      }
-      
-      // Store token in localStorage
-      localStorage.setItem('token', token);
-      console.log('💾 Token stored in localStorage');
-      
-      // Store user in authStore
-      login({
-        token,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          club: user.club,
-          clubSlug: user.clubSlug
-        }
-      });
-      console.log('👤 User stored in authStore:', user);
+ function onLoginSubmit(values: z.infer<typeof authSchema>) {
 
-      toast({
-        title: "Welcome back!",
-        description: "You have successfully logged in.",
-      });
+  const existingDeviceId = localStorage.getItem("deviceId");
 
-      // Navigate based on role
-      const redirectPath = user.role === "club_admin" ? `/club/${user.clubSlug}/admin/dashboard` : 
-                          user.role === "super_admin" ? "/super-admin/dashboard" : 
-                          "/dashboard";
-      
-      console.log('🔄 Redirecting to:', redirectPath);
-      setLocation(redirectPath);
-    })
-    .catch((error) => {
-      console.error('❌ Login API error:', error);
-      console.error('❌ Error response:', error.response?.data);
-      console.error('❌ Error config:', error.config);
-      
-      const errorMessage = error.response?.data?.message || 
-                          error.message || 
-                          "Login failed. Please try again.";
-      
-      setLoginError(errorMessage);
-      
-      toast({
-        title: "Login Failed",
-        description: errorMessage,
-        variant: "destructive"
-      });
+  const deviceId = existingDeviceId
+    ? existingDeviceId
+    : crypto.randomUUID();
+
+  localStorage.setItem("deviceId", deviceId);
+
+  api.post("/auth/login", {
+    email: values.email,
+    password: values.password,
+    deviceId,
+  })
+  .then((response) => {
+
+    console.log("LOGIN RESPONSE:", response.data);
+
+    const token = response.data.token;
+    const user = response.data.user;
+
+    localStorage.setItem("token", token);
+
+    login({
+      token,
+      user
     });
-  }
+
+    setLocation("/dashboard");
+
+  })
+  .catch((error) => {
+    console.log("LOGIN ERROR:", error.response?.data);
+    alert(error.response?.data?.message || "Login failed");
+  });
+}
 
   /* =======================
      FORGOT PASSWORD HANDLER

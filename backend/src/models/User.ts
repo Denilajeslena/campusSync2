@@ -8,7 +8,9 @@ export interface IUser extends Document {
   club?: mongoose.Types.ObjectId;
   clubSlug?: string;
   registeredEvents?: mongoose.Types.ObjectId[];
+  deviceId?: string;   // 👈 ADD THIS
 }
+
 
 const UserSchema: Schema = new Schema({
   name: {
@@ -44,7 +46,11 @@ const UserSchema: Schema = new Schema({
   },
   registeredEvents: [
     { type: Schema.Types.ObjectId, ref: "Event" }
-  ]
+  ],
+  deviceId: {
+    type: String,
+    default: null
+  }
 }, {
   timestamps: true
 });

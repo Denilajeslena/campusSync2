@@ -1,7 +1,54 @@
 import { Request, Response } from "express";
 import Event from "../models/Event";
 import { AuthRequest } from "../middleware/auth";
-import { io } from "../server";
+import { getIo, ioReady } from "../server";
+
+export const registerForEvent = async (req: AuthRequest, res: Response) => {
+  try {
+    const { eventId } = req.params;
+console.log("User role:", req.user?.role);
+
+    // Role check
+    if (req.user?.role !== "user") {
+      return res.status(403).json({
+        message: "Only students can register for events"
+      });
+    }
+
+    const event = await Event.findById(eventId);
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Event not found"
+      });
+    }
+
+    const userId = req.user!.id;
+
+    const alreadyRegistered = event.registrations?.some(
+      (id) => id.toString() === userId
+    );
+
+    if (alreadyRegistered) {
+      return res.status(400).json({
+        message: "Already registered for this event"
+      });
+    }
+
+    event.registrations?.push(userId as any);
+    await event.save();
+
+    return res.status(200).json({
+      message: "Registered successfully"
+    });
+
+  } catch (error) {
+    console.error("Register error:", error);
+    return res.status(500).json({
+      message: "Internal server error"
+    });
+  }
+};
 
 // Get pending events (Super Admin)
 export const getPendingEvents = async (req: Request, res: Response) => {
@@ -37,14 +84,16 @@ export const approveEvent = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ message: "Event not found" });
     }
     
-    const appIo = req.app.get("io");
-    if (appIo) {
-      appIo.emit("event:approved", {
+    await ioReady;
+    try {
+      getIo().emit("event:approved", {
         eventId: event._id,
         title: event.title,
         clubSlug: (event.club as any)?.slug || "unknown",
         message: "Your event has been approved and published"
       });
+    } catch (err) {
+      // Optionally log or handle io not ready
     }
     
     res.json({ message: "Event approved and published", event });

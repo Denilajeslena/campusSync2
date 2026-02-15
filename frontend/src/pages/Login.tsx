@@ -14,8 +14,16 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useEffect } from "react";
+import axios from "axios";
+
+
 
 export default function Login() {
+  // Add a prop or state to determine if admin context is present
+  // For now, use a state variable; in a real app, this could come from props, URL, or context
+  const [isInviteOrAdminContext] = useState(false); // Set to true if admin invite/context is detected
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -25,6 +33,9 @@ export default function Login() {
   const [registerPassword, setRegisterPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [registerRole, setRegisterRole] = useState<"user" | "club_admin" | "super_admin">("user");
+const [selectedClub, setSelectedClub] = useState("");
+const [capacityInfo, setCapacityInfo] = useState<any>(null);
+const [clubs, setClubs] = useState<any[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -38,86 +49,132 @@ export default function Login() {
 
   const login = useAuthStore((s) => s.login);
   const navigate = useNavigate();
+useEffect(() => {
+  const fetchClubs = async () => {
+    try {
+      const res = await axios.get("http://localhost:5000/api/clubs");
+      setClubs(res.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  fetchClubs();
+}, []);
 
 
   /* === LOGIN === */
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    try {
-      setLoading(true);
-      const data = await loginUser(email, password);
+  try {
+    setLoading(true);
 
-      login({
-        token: data.token,
-        user: data.user,
-      });
+    // 🔐 Generate or get existing deviceId
+    const deviceId =
+      localStorage.getItem("deviceId") || crypto.randomUUID();
 
-      if (data.user.role === "super_admin") {
-        navigate("/super-admin/dashboard");
-      } else if (data.user.role === "club_admin") {
-        navigate(`/club/${data.user.clubSlug}/admin/dashboard`);
-      } else {
-        navigate("/dashboard");
-      }
-    } catch (err: any) {
-      alert(err.response?.data?.message || "Login failed ❌");
-    } finally {
-      setLoading(false);
+    localStorage.setItem("deviceId", deviceId);
+
+    // Send deviceId to backend
+    const data = await loginUser(email, password, deviceId);
+
+    login({
+      token: data.token,
+      user: data.user
+    });
+
+    // Role-based redirect
+    if (data.user.role === "super_admin") {
+      navigate("/super-admin/dashboard");
+    } else if (data.user.role === "club_admin") {
+      navigate(`/club/${data.user.clubSlug}/admin/dashboard`);
+    } else {
+      navigate("/dashboard");
     }
-  };
+  } catch (err: any) {
+    alert(err.response?.data?.message || "Login failed ❌");
+  } finally {
+    setLoading(false);
+  }
+};
+const handleClubChange = async (clubId: string) => {
+  setSelectedClub(clubId);
+
+  try {
+    const res = await axios.get(
+      `http://localhost:5000/api/clubs/capacity/${clubId}`
+    );
+    setCapacityInfo(res.data);
+  } catch (err) {
+    console.error(err);
+  }
+};
+
 
   /* ================= REGISTER ================= */
+const handleRegister = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Validation
+  if (!name.trim()) {
+    alert("Please enter your full name");
+    return;
+  }
 
-    // Validation
-    if (!name.trim()) {
-      alert("Please enter your full name");
-      return;
+  if (!registerEmail.includes("@")) {
+    alert("Please enter a valid email address");
+    return;
+  }
+
+  if (registerPassword.length < 6) {
+    alert("Password must be at least 6 characters");
+    return;
+  }
+
+  if (registerPassword !== confirmPassword) {
+    alert("Passwords do not match");
+    return;
+  }
+
+  if (registerRole === "user" && !selectedClub) {
+    alert("Please select a club");
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    const data = await registerUser(
+      name,
+      registerEmail,
+      registerPassword,
+      registerRole,
+      selectedClub
+    );
+
+    login({
+      token: data.token,
+      user: data.user,
+    });
+
+    if (data.user.role === "super_admin") {
+      navigate("/super-admin/dashboard");
+    } else if (data.user.role === "club_admin") {
+      navigate(`/club/${data.user.clubSlug}/admin/dashboard`);
+    } else {
+      navigate("/dashboard");
     }
 
-    if (!registerEmail.includes("@")) {
-      alert("Please enter a valid email address");
-      return;
-    }
-
-    if (registerPassword.length < 6) {
-      alert("Password must be at least 6 characters");
-      return;
-    }
-
-    if (registerPassword !== confirmPassword) {
-      alert("Passwords do not match");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const data = await registerUser(name, registerEmail, registerPassword, registerRole);
-
-      login({
-        token: data.token,
-        user: data.user,
-      });
-
-      // Route based on role
-      if (data.user.role === "super_admin") {
-        setLocation("/super-admin/dashboard");
-      } else if (data.user.role === "club_admin") {
-        setLocation(`/club/${data.user.clubSlug}/admin/dashboard`);
-      } else {
-        setLocation("/dashboard");
-      }
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.message || "Registration failed";
-      alert(errorMsg + " ❌");
-    } finally {
-      setLoading(false);
-    }
-  };
+  } catch (err: any) {
+    const errorMsg =
+      err.response?.data?.message || "Registration failed";
+    alert(errorMsg + " ❌");
+  } finally {
+    setLoading(false);
+  }
+};
 
   /* ================= FORGOT PASSWORD ================= */
 
@@ -165,29 +222,7 @@ export default function Login() {
         </div>
 
       {/* Back Button */}
-      <button
-        onClick={() => navigate("/")}
-        className="absolute top-6 left-6 flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors duration-200 z-20"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span className="text-sm font-medium">Back to Home</span>
-      </button>
 
-      <div className="w-full max-w-md relative z-10">
-        {/* Header Section */}
-        <div className="text-center mb-5 animate-fade-in-up">
-          <div className="flex justify-center mb-3">
-            <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-primary via-primary to-secondary flex items-center justify-center shadow-2xl shadow-primary/20">
-              <span className="text-2xl font-bold text-white">CS</span>
-            </div>
-          </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-1">
-            CampusSync
-          </h1>
-          <p className="text-muted-foreground text-xs font-medium tracking-wide">
-            Connect · Collaborate · Create
-          </p>
-        </div>
 
         {/* Tabs */}
         {!showForgotPassword && (
@@ -225,8 +260,9 @@ export default function Login() {
             </CardHeader>
 
             <CardContent className="pb-5">
-              {activeTab === "login" ? (
-                <form className="space-y-4" onSubmit={handleLogin}>
+             {activeTab === "login" ? (
+  <form className="space-y-4" onSubmit={handleLogin}>
+
                   {/* Email Field */}
                   <div>
                     <label className="text-xs font-semibold text-foreground mb-1.5 block">
@@ -329,8 +365,9 @@ export default function Login() {
                     </Button>
                   </div>
                 </form>
-              ) : (
-                <form className="space-y-4" onSubmit={handleRegister}>
+) : (
+  <form className="space-y-4" onSubmit={handleRegister}>
+
                   {/* Name Field */}
                   <div>
                     <label className="text-xs font-semibold text-foreground mb-1.5 block">
@@ -349,6 +386,41 @@ export default function Login() {
                   </div>
 
                   {/* Role Dropdown */}
+                  {/* Club Selection (Only for Students) */}
+{registerRole === "user" && (
+  <div>
+    <label className="text-xs font-semibold text-foreground mb-1.5 block">
+      Select Club
+    </label>
+
+    <select
+      value={selectedClub}
+      onChange={(e) => handleClubChange(e.target.value)}
+      className="w-full pl-3 pr-4 py-2 rounded-lg bg-background/50 border border-border/50 focus:border-primary/50 focus:bg-background/80 text-sm"
+      required
+    >
+      <option value="">Choose a club</option>
+      {clubs.map((club) => (
+        <option key={club.id} value={club.id}>
+          {club.name}
+        </option>
+      ))}
+    </select>
+
+    {capacityInfo && (
+      <div className="mt-2 text-xs">
+        <p>Capacity: {capacityInfo.maxStudents}</p>
+        <p>Current: {capacityInfo.currentStudents}</p>
+        <p>Remaining: {capacityInfo.remaining}</p>
+
+        {capacityInfo.remaining === 0 && (
+          <p className="text-red-500 font-semibold">Club Full</p>
+        )}
+      </div>
+    )}
+  </div>
+)}
+
                   <div>
                     <label className="text-xs font-semibold text-foreground mb-1.5 block">
                       User Role
@@ -357,13 +429,22 @@ export default function Login() {
                       <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
                       <select
                         value={registerRole}
-                        onChange={(e) => setRegisterRole(e.target.value as "user" | "club_admin" | "super_admin")}
+                        onChange={(e) => {
+                          const val = e.target.value as "user" | "club_admin" | "super_admin";
+                          // Only allow admin roles if in admin/invite context
+                          if (!isInviteOrAdminContext && val !== "user") {
+                            setRegisterRole("user");
+                          } else {
+                            setRegisterRole(val);
+                          }
+                        }}
                         className="w-full pl-10 pr-4 py-2 rounded-lg bg-background/50 border border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm font-medium text-foreground appearance-none cursor-pointer"
                         required
+                        disabled={!isInviteOrAdminContext} // Prevent changing role in public signup
                       >
                         <option value="user">Student</option>
-                        <option value="club_admin">Club Admin</option>
-                        <option value="super_admin">Super Admin</option>
+                        {isInviteOrAdminContext && <option value="club_admin">Club Admin</option>}
+                        {isInviteOrAdminContext && <option value="super_admin">Super Admin</option>}
                       </select>
                     </div>
                   </div>
@@ -386,69 +467,59 @@ export default function Login() {
                     </div>
                   </div>
 
-                  {/* Password Field */}
-                  <div>
-                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
-                      Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
-                      <Input
-                        type={showPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={registerPassword}
-                        onChange={(e) => setRegisterPassword(e.target.value)}
-                        className="pl-10 pr-10 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors duration-200 pointer-events-auto"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
+                 {/* Password Field */}
+<div>
+  <label className="text-xs font-semibold text-foreground mb-1.5 block">
+    Password
+  </label>
+  <div className="relative">
+    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+    <Input
+      type={showPassword ? "text" : "password"}
+      placeholder="••••••••"
+      value={registerPassword}
+      onChange={(e) => setRegisterPassword(e.target.value)}
+      className="pl-10 pr-10 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+      required
+    />
+  </div>
+</div>
 
-                  {/* Confirm Password */}
-                  <div>
-                    <label className="text-xs font-semibold text-foreground mb-1.5 block">
-                      Confirm Password
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
-                      <Input
-                        type={showConfirmPassword ? "text" : "password"}
-                        placeholder="••••••••"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="pl-10 pr-10 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors duration-200 pointer-events-auto"
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
+{/* Confirm Password Field */}
+<div>
+  <label className="text-xs font-semibold text-foreground mb-1.5 block">
+    Confirm Password
+  </label>
+  <div className="relative">
+    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/60 pointer-events-none" />
+    <Input
+      type={showConfirmPassword ? "text" : "password"}
+      placeholder="••••••••"
+      value={confirmPassword}
+      onChange={(e) => setConfirmPassword(e.target.value)}
+      className="pl-10 pr-10 py-2 glass-input bg-background/50 border-border/50 focus:border-primary/50 focus:bg-background/80 transition-all duration-200 text-sm placeholder:text-muted-foreground/50"
+      required
+    />
+    <button
+      type="button"
+      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors duration-200"
+    >
+      {showConfirmPassword ? (
+        <EyeOff className="h-4 w-4" />
+      ) : (
+        <Eye className="h-4 w-4" />
+      )}
+    </button>
+  </div>
+</div>
 
                   {/* Create Account Button */}
                   <Button 
                     type="submit"
                     className="w-full py-2 bg-gradient-to-r from-primary to-secondary hover:shadow-lg hover:shadow-primary/30 font-semibold text-sm transition-all duration-200" 
-                    disabled={loading}
+                   disabled={loading || capacityInfo?.remaining === 0}
+
                   >
                     {loading ? "Creating Account..." : "Create Account"}
                   </Button>
@@ -526,6 +597,6 @@ export default function Login() {
         </p>
       </div>
       </div>
-    </div>
+
   );
 }

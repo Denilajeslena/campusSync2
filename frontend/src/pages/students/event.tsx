@@ -174,13 +174,21 @@ export default function EventsPage() {
                 </div>
               </CardContent>
 
-              <CardFooter>
+              <CardFooter className="flex flex-col gap-2">
                 <Button
                   onClick={() => handleRegisterClick(event.id)}
                   className="w-full"
                 >
                   Register
                 </Button>
+                {event.status === "approved" && (
+                  <Button
+                    onClick={() => window.location.href = `/club-admin/Attendance?eventId=${event.id}`}
+                    className="w-full bg-blue-600 hover:bg-blue-700 mt-2"
+                  >
+                    🎟 Attendance
+                  </Button>
+                )}
               </CardFooter>
             </Card>
           ))
