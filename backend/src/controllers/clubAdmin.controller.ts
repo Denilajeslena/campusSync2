@@ -8,6 +8,8 @@ import Notification from "../models/Notification";
 import QRCode from "qrcode";
 import crypto from "crypto";
 
+const QR_SECRET = process.env.QR_SECRET || "super_secret_key_change_this";
+
 // Helper: Assert club ownership
 export function assertClubOwnership(req: AuthRequest, clubId: string | mongoose.Types.ObjectId) {
   if (req.user?.role === "club_admin" && req.user?.clubId !== clubId.toString()) {
@@ -93,7 +95,7 @@ export const createEvent = async (req: AuthRequest, res: Response) => {
     if (appIo) {
       appIo.emit("event:pending", event);
     }
-    
+
     return res.status(201).json({ 
       message: "Event sent for approval",
       event 
@@ -143,10 +145,11 @@ export const updateEvent = async (req: AuthRequest, res: Response) => {
 
     await event.save();
 
-    const appIo = req.app.get("io");
-    if (appIo && event.status === "pending") {
-      appIo.emit("event:pending", event);
-    }
+  const appIo = req.app.get("io");
+if (appIo && event.status === "pending") {
+  appIo.emit("event:pending", event);
+}
+
 
     return res.json({
       message: "Event updated successfully",
@@ -180,10 +183,10 @@ export const deleteEvent = async (req: AuthRequest, res: Response) => {
     await Registration.deleteMany({ event: event._id });
     await event.deleteOne();
 
-    const appIo = req.app.get("io");
-    if (appIo) {
-      appIo.emit("event:deleted", req.params.id);
-    }
+  const appIo = req.app.get("io");
+if (appIo) {
+  appIo.emit("event:deleted", req.params.id);
+}
 
     return res.json({ message: "Event deleted successfully" });
   } catch (err: any) {
@@ -361,33 +364,42 @@ export const rejectRegistration = async (req: AuthRequest, res: Response) => {
 ========================= */
 export const generateAttendanceQR = async (req: AuthRequest, res: Response) => {
   try {
-    const { eventCode } = req.params;
+   const { eventId } = req.params;
 
-    const event = await Event.findOne({ eventCode });
+const event = await Event.findById(eventId);
+
     if (!event) {
       return res.status(404).json({ message: "Event not found" });
     }
 
-    if (event.qrActive) {
-      return res.status(400).json({ message: "QR already active" });
+    if (event.status !== "approved") {
+      return res.status(400).json({ message: "Event not approved" });
     }
 
-    const qrToken = crypto.randomUUID();
-    const now = new Date();
+    if (
+  req.user?.role !== "club_admin" ||
+  event.club.toString() !== req.user.clubId
+) {
+  return res.status(403).json({ message: "Not authorized" });
+}
 
-    event.qrToken = qrToken;
-    event.qrActive = true;
-    event.qrExpiresAt = new Date(now.getTime() + 45 * 60 * 1000);
+    // 🔥 10-second rotating window
+    const timestamp = Math.floor(Date.now() / 10000);
 
-    await event.save();
+    const token = crypto
+      .createHmac("sha256", QR_SECRET)
+     .update(eventId + timestamp)
 
-    return res.status(200).json({
-      qrToken,
-      expiresAt: event.qrExpiresAt
+      .digest("hex");
+
+    return res.json({
+      eventId,
+      timestamp,
+      token
     });
-  } catch (error: any) {
-    console.error(error);
-    return res.status(500).json({ message: "QR generation failed" });
+
+  } catch (error) {
+    res.status(500).json({ message: "QR generation failed" });
   }
 };
 

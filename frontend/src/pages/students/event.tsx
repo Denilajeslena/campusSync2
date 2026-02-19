@@ -140,8 +140,8 @@ export default function EventsPage() {
                 <div className="absolute top-4 right-4">
                   <Badge className="bg-green-600">Approved</Badge>
                 </div>
-                <div className="absolute bottom-4 left-4 text-white">
-                  <p className="text-xs uppercase tracking-wide text-white/70">{event.clubName}</p>
+                <div className="absolute bottom-4 left-4 text-foreground">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">{event.clubName}</p>
                   <p className="text-lg font-semibold">{event.title}</p>
                 </div>
               </div>
@@ -174,13 +174,21 @@ export default function EventsPage() {
                 </div>
               </CardContent>
 
-              <CardFooter>
+              <CardFooter className="flex flex-col gap-2">
                 <Button
                   onClick={() => handleRegisterClick(event.id)}
                   className="w-full"
                 >
                   Register
                 </Button>
+                {event.status === "approved" && (
+                  <Button
+                    onClick={() => window.location.href = `/club-admin/Attendance?eventId=${event.id}`}
+                    className="w-full bg-blue-600 hover:bg-blue-700 mt-2"
+                  >
+                    🎟 Attendance
+                  </Button>
+                )}
               </CardFooter>
             </Card>
           ))

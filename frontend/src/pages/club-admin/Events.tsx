@@ -14,6 +14,10 @@ import {
   Plus,
   Search,
 } from "lucide-react";
+import EventQRCard from "./EventQRCard";
+
+
+
 
 const toTitleCase = (value: string) =>
   value
@@ -66,11 +70,7 @@ export default function ClubEventsPage() {
     });
   }, [fetchClubAdminEvents]);
 
-  const clubEvents = useMemo(() => {
-    return events.filter((event) => {
-      return event.clubId === clubId || event.clubName === clubName;
-    });
-  }, [events, clubId, clubName]);
+  const clubEvents = events;
 
   const filteredEvents = useMemo(() => {
     if (!search.trim()) return clubEvents;
@@ -223,48 +223,57 @@ export default function ClubEventsPage() {
           />
         </div>
       </div>
+      <p>Total events: {filteredEvents.length}</p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {filteredEvents.map((event) => (
-          <Card key={event.id} className="glass-card">
-            <CardHeader className="flex flex-row items-start justify-between">
-              <div>
-                <CardTitle className="text-lg">{event.title}</CardTitle>
-                <p className="text-sm text-muted-foreground mt-1">{event.description}</p>
-              </div>
-              <Badge className="bg-green-600">Approved</Badge>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                <Calendar className="h-4 w-4" />
-                {new Date(event.date).toLocaleString()}
-              </div>
-              <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4" />
-                {event.location}
-              </div>
-              <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                <Users className="h-4 w-4" />
-                Registered: {event.registeredStudents?.length || 0}/{event.capacity}
-              </div>
-              <Badge variant="outline">{event.category}</Badge>
-              
-              <div className="mt-4 pt-4 border-t">
-                <p className="text-sm font-semibold mb-2">Registered Students:</p>
-                {event.registeredStudents && event.registeredStudents.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {event.registeredStudents.map((regNum, idx) => (
-                      <Badge key={idx} variant="secondary">{regNum}</Badge>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No students registered yet.</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  {filteredEvents.map((event) => {
+    console.log("EVENT:", event);
+
+    return (
+      <Card key={event._id ?? event.id} className="glass-card">
+        <CardHeader className="flex flex-row items-start justify-between">
+          <div>
+            <CardTitle className="text-lg">{event.title}</CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">
+              {event.description}
+            </p>
+          </div>
+          <Badge className="bg-green-600">Approved</Badge>
+        </CardHeader>
+
+        <CardContent className="space-y-3">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <Calendar className="h-4 w-4" />
+            {new Date(event.date).toLocaleString()}
+          </div>
+
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <MapPin className="h-4 w-4" />
+            {event.location}
+          </div>
+
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <Users className="h-4 w-4" />
+            Registered: {event.registeredStudents?.length || 0}/{event.capacity}
+          </div>
+
+          <Badge variant="outline">{event.category}</Badge>
+
+          <div className="mt-6 pt-4 border-t">
+            <p className="text-sm font-semibold mb-3">
+              Attendance QR
+            </p>
+
+  <EventQRCard event={event} />
+
+
+
+          </div>
+        </CardContent>
+      </Card>
+    );
+  })}
+</div>
     </div>
   );
 }

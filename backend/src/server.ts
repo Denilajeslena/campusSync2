@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import clubRoutes from "./routes/club.routes";
 
 // Load environment variables FIRST
 dotenv.config();
@@ -11,7 +12,18 @@ import Registration from "./models/Registration";
 import Event from "./models/Event";
 
 const PORT = process.env.PORT || 5000;
-let io: SocketIOServer;
+let io: SocketIOServer | undefined;
+let ioReadyResolve: (() => void) | null = null;
+const ioReady = new Promise<void>((resolve) => {
+  ioReadyResolve = resolve;
+});
+
+function getIo(): SocketIOServer {
+  if (!io) {
+    throw new Error("Socket.IO server not initialized yet.");
+  }
+  return io;
+}
 
 const startServer = async () => {
   try {
@@ -22,6 +34,8 @@ const startServer = async () => {
       cors: { origin: "*" }
     });
     app.set("io", io);
+    if (ioReadyResolve) ioReadyResolve();
+    app.use("/api/clubs", clubRoutes);
     server.listen(PORT, () => {
       console.log(`✅ Server running on port ${PORT}`);
       console.log(`🌐 API available at http://localhost:${PORT}/api`);
@@ -32,5 +46,5 @@ const startServer = async () => {
   }
 };
 
-export { io };
+export { getIo, ioReady, startServer };
 startServer();

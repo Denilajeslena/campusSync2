@@ -2,7 +2,11 @@ import { Router } from "express";
 import Event from "../models/Event";
 import QRSession from "../models/QRSession";
 import Attendance from "../models/Attendance";
+import { auth } from "../middleware/auth";
 import { requireAuth } from "../middleware/auth";
+
+import { registerForEvent } from "../controllers/eventApproval.controller";
+
 
 const router = Router();
 
@@ -73,9 +77,12 @@ router.post("/:eventId/qr/generate", requireAuth, async (req: any, res) => {
       expiresAt: { $gt: new Date() }
     });
 
-    if (existingSession) {
-      return res.status(400).json({ message: "QR session already active" });
-    }
+ if (existingSession) {
+  await QRSession.updateMany(
+    { eventId, isActive: true },
+    { isActive: false }
+  );
+}
 
     // Create new QR session (45 minutes)
     const expiresAt = new Date(Date.now() + 45 * 60 * 1000);
@@ -101,6 +108,12 @@ router.post("/:eventId/qr/generate", requireAuth, async (req: any, res) => {
     res.status(500).json({ message: error.message });
   }
 });
+router.post(
+  "/:eventId/register",
+  requireAuth,
+  registerForEvent
+);
+
 
 // End QR session (Club Admin only)
 router.post("/:eventId/qr/end", requireAuth, async (req: any, res) => {
@@ -135,16 +148,28 @@ router.post("/:eventId/attendance/scan", requireAuth, async (req: any, res) => {
   try {
     const { eventId } = req.params;
     const { sessionToken } = req.body;
-    const studentId = req.user?.id;
+    const studentId = req.user!.id;
+console.log("Scan role:", req.user?.role);
 
-    // Check if user is a student
-    if (req.user?.role !== 'student') {
+    // Role check
+    if (req.user?.role !== 'user') {
       return res.status(403).json({ message: "Only students can mark attendance" });
     }
 
     const event = await Event.findById(eventId);
     if (!event) {
       return res.status(404).json({ message: "Event not found" });
+    }
+
+    // 🔐 NEW: Check if student registered
+    const isRegistered = event.registrations?.some(
+      (id: any) => id.toString() === studentId
+    );
+
+    if (!isRegistered) {
+      return res.status(403).json({
+        message: "You are not registered for this event"
+      });
     }
 
     // Verify QR session
@@ -159,7 +184,7 @@ router.post("/:eventId/attendance/scan", requireAuth, async (req: any, res) => {
       return res.status(400).json({ message: "Invalid or expired QR code" });
     }
 
-    // Check if student already marked attendance
+    // Check if already marked
     const existingAttendance = await Attendance.findOne({
       eventId,
       studentId
@@ -169,7 +194,6 @@ router.post("/:eventId/attendance/scan", requireAuth, async (req: any, res) => {
       return res.status(400).json({ message: "Attendance already marked" });
     }
 
-    // Mark attendance
     const attendance = new Attendance({
       eventId,
       studentId,
@@ -179,7 +203,7 @@ router.post("/:eventId/attendance/scan", requireAuth, async (req: any, res) => {
 
     await attendance.save();
 
-    res.json({ 
+    res.json({
       message: "Attendance marked successfully",
       scanTime: attendance.scanTime
     });
@@ -188,6 +212,7 @@ router.post("/:eventId/attendance/scan", requireAuth, async (req: any, res) => {
     res.status(500).json({ message: error.message });
   }
 });
+
 
 // Get attendance list for event (Club Admin only)
 router.get("/:eventId/attendance", requireAuth, async (req: any, res) => {

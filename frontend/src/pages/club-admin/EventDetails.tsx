@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import QRCode from "react-qr-code";
+import EventQRCard from "./EventQRCard";
 import {
   Calendar,
   MapPin,
@@ -19,7 +20,7 @@ import {
   ArrowLeft,
   Download
 } from "lucide-react";
-
+import axios from "axios";
 export default function EventDetailsPage() {
   const [location] = useLocation();
   const clubSlug = useAuthStore(state => state.clubSlug);
@@ -83,15 +84,30 @@ export default function EventDetailsPage() {
   };
 
   const generateQR = async () => {
-    try {
-      const response = await api.post(`/events/${eventId}/qr/generate`);
-      setQrData(response.data.qrData);
-      setQrActive(true);
-      setQrTimer(45 * 60); // 45 minutes
-    } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to generate QR');
-    }
-  };
+  try {
+    setLoading(true);
+
+    const token = useAuthStore.getState().token;
+
+    const res = await axios.post(
+      `http://localhost:5000/api/events/${event._id}/qr/generate`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    setQrToken(res.data.sessionToken);
+    setCountdown(10);
+  } catch (err: any) {
+    alert(err.response?.data?.message || "QR generation failed ❌");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const endQR = async () => {
     try {
@@ -324,6 +340,10 @@ export default function EventDetailsPage() {
           )}
         </CardContent>
       </Card>
+      {/* Show EventQRCard below all event details */}
+      <div className="mt-8">
+        <EventQRCard />
+      </div>
     </div>
   );
 }

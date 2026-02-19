@@ -175,8 +175,8 @@ function MemberStatCard({
   );
 }
 
-export default function NatureClubMembers() {
-  const clubSlug = useAuthStore(state => state.clubSlug) || 'nature';
+export default function MusicClubMembers() {
+  const clubSlug = useAuthStore(state => state.clubSlug) || 'music';
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -282,7 +282,7 @@ export default function NatureClubMembers() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">
-            {clubSlug === 'music' ? 'Music' : 'Nature'} Club Members
+            Music Club Members
           </h1>
           <p className="text-muted-foreground">
             Manage club members and track activity

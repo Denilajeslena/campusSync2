@@ -179,14 +179,14 @@ function ClubDetailsView({
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end p-8">
-          <div className="text-white">
+          <div className="text-foreground">
             <Badge className="mb-4 bg-primary text-primary-foreground">
               {club.category}
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold mb-2">
               {club.name}
             </h1>
-            <p className="text-lg text-white/80 max-w-2xl">
+            <p className="text-lg text-muted-foreground max-w-2xl">
               {club.description}
             </p>
           </div>

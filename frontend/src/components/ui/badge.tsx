@@ -10,11 +10,11 @@ const badgeVariants = cva(
         default:
           "border-primary/30 bg-primary/20 text-primary-foreground backdrop-blur-sm hover:bg-primary/30",
         secondary:
-          "border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20",
+          "border-white/20 bg-white/10 text-foreground backdrop-blur-sm hover:bg-white/20",
         destructive:
           "border-red-500/30 bg-red-500/20 text-red-200 backdrop-blur-sm hover:bg-red-500/30",
         outline: 
-          "border-white/30 bg-transparent text-white backdrop-blur-sm hover:bg-white/10",
+          "border-white/30 bg-transparent text-foreground backdrop-blur-sm hover:bg-white/10",
         success:
           "border-green-500/30 bg-green-500/20 text-green-200 backdrop-blur-sm hover:bg-green-500/30",
         warning:

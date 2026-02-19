@@ -30,8 +30,8 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="bg-zinc-950 rounded-2xl shadow-2xl max-w-md w-full p-8 relative border border-white/10 animate-fade-in-up">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors"><X className="w-6 h-6" /></button>
-        <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2"><Lock className="w-5 h-5" /> Change Password</h2>
+        <button onClick={onClose} className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"><X className="w-6 h-6" /></button>
+        <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2"><Lock className="w-5 h-5" /> Change Password</h2>
         {success ? (
           <div className="text-green-400 font-semibold mb-4">Password changed successfully!</div>
         ) : (
@@ -68,7 +68,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
             {error && <div className="text-red-400 text-sm font-medium mt-1">{error}</div>}
             <div className="flex justify-end gap-3 mt-4">
               <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-              <Button type="submit" className="bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-white">Change Password</Button>
+              <Button type="submit" className="bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-foreground">Change Password</Button>
             </div>
           </form>
         )}
@@ -109,7 +109,7 @@ export default function Profile() {
         <div className="max-w-md w-full px-6 py-12 bg-white/5 rounded-2xl shadow-xl border border-white/10 text-center">
           <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-indigo-400 to-blue-400 bg-clip-text text-transparent">Not Signed In</h2>
           <p className="text-gray-300 mb-6">Please sign in to view your profile.</p>
-          <a href="/auth" className="inline-block px-6 py-2 rounded-lg bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-white font-semibold shadow hover:scale-105 transition-transform">Go to Login</a>
+          <a href="/auth" className="inline-block px-6 py-2 rounded-lg bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-foreground font-semibold shadow hover:scale-105 transition-transform">Go to Login</a>
         </div>
       </div>
     );
@@ -198,7 +198,7 @@ export default function Profile() {
                 )}
                 {editMode && (
                   <label className="absolute bottom-0 right-0 bg-indigo-600 rounded-full p-2 cursor-pointer hover:bg-indigo-700 transition-colors shadow-md">
-                    <ImagePlus className="w-5 h-5 text-white" />
+                    <ImagePlus className="w-5 h-5 text-foreground" />
                     <input
                       type="file"
                       accept="image/*"
@@ -219,7 +219,7 @@ export default function Profile() {
                   <ProfileRow icon={<Hash />} label="Register Number" value={profile.registerNumber} />
                 </div>
                 <div className="flex justify-between mt-6 gap-2">
-                  <Button onClick={handleEdit} className="bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-white shadow-lg hover:scale-105">
+                  <Button onClick={handleEdit} className="bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-foreground shadow-lg hover:scale-105">
                     <Pencil className="mr-2" /> Edit Profile
                   </Button>
                   <Button onClick={() => setShowChangePassword(true)} variant="secondary" className="flex items-center">
@@ -229,7 +229,7 @@ export default function Profile() {
                       {/* Recent Activity Section */}
                       <Card className="rounded-xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-xl transition-all duration-300 hover:shadow-[0_0_24px_0_rgba(139,92,246,0.10)] hover:border-indigo-400/20 group mt-10">
                         <CardContent className="p-6">
-                          <h2 className="text-lg font-bold text-white mb-4">Recent Activity</h2>
+                          <h2 className="text-lg font-bold text-foreground mb-4">Recent Activity</h2>
                           <ul className="divide-y divide-white/10">
                             {RECENT_ACTIVITY.map(act => (
                               <li key={act.id} className="py-3 flex items-center gap-4">
@@ -283,7 +283,7 @@ export default function Profile() {
                   <Button type="button" variant="secondary" onClick={handleCancel} className="flex items-center">
                     <X className="mr-2" /> Cancel
                   </Button>
-                  <Button type="submit" className="bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-white shadow-lg hover:scale-105">
+                  <Button type="submit" className="bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 text-foreground shadow-lg hover:scale-105">
                     <Save className="mr-2" /> Save Changes
                   </Button>
                 </div>
@@ -301,7 +301,7 @@ function ProfileRow({ icon, label, value }: { icon: React.ReactNode; label: stri
     <div className="flex items-center gap-4">
       <span className="text-indigo-400">{icon}</span>
       <span className="w-32 text-gray-400 font-medium">{label}</span>
-      <span className="flex-1 text-white font-semibold">{value}</span>
+      <span className="flex-1 text-foreground font-semibold">{value}</span>
     </div>
   );
 }
@@ -321,7 +321,7 @@ function ProfileEditRow({ icon, label, value, onChange, type = "text", postfix, 
       <Label className="w-32 text-gray-400 font-medium">{label}</Label>
       {type === "select" && options ? (
         <select
-          className="flex-1 text-white bg-zinc-900 border-white/10 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/40 rounded-md px-3 py-2"
+          className="flex-1 text-foreground bg-zinc-900 border-white/10 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/40 rounded-md px-3 py-2"
           value={value}
           onChange={e => onChange(e.target.value)}
           required
@@ -334,7 +334,7 @@ function ProfileEditRow({ icon, label, value, onChange, type = "text", postfix, 
       ) : (
         <div className="flex-1 flex items-center">
           <Input
-            className="flex-1 text-white bg-zinc-900 border-white/10 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/40"
+            className="flex-1 text-foreground bg-zinc-900 border-white/10 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/40"
             value={value}
             onChange={e => onChange(e.target.value)}
             type={type}
