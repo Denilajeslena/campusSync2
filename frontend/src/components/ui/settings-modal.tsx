@@ -41,7 +41,7 @@ export default function SettingsModal() {
           {/* Header */}
           <div className="flex items-center justify-between px-8 py-6 border-b border-white/5 relative z-10">
             <div>
-              <DialogTitle className="text-2xl font-bold text-white tracking-tight flex items-center gap-3">
+              <DialogTitle className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-3">
                 <Globe className="w-6 h-6 text-[#6366f1]" />
                 Settings & Preferences
               </DialogTitle>
@@ -52,7 +52,7 @@ export default function SettingsModal() {
             <Button 
               variant="ghost" 
               onClick={() => setSettingsOpen(false)}
-              className="rounded-full h-10 w-10 p-0 hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+              className="rounded-full h-10 w-10 p-0 hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors"
             >
               <X className="w-5 h-5" />
             </Button>
@@ -71,8 +71,8 @@ export default function SettingsModal() {
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                       activeTab === item.id 
-                        ? 'bg-[#1e1e24] text-white border border-white/10 shadow-lg' 
-                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                        ? 'bg-[#1e1e24] text-foreground border border-white/10 shadow-lg' 
+                        : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
                     }`}
                   >
                     <item.icon className={`w-4 h-4 ${activeTab === item.id ? 'text-[#6366f1]' : ''}`} />
@@ -94,7 +94,7 @@ export default function SettingsModal() {
                            <Bell className="w-6 h-6 text-blue-500" />
                          </div>
                          <div>
-                           <h2 className="text-lg font-bold text-white">Notifications</h2>
+                           <h2 className="text-lg font-bold text-foreground">Notifications</h2>
                            <p className="text-gray-400 text-sm">Control how we communicate with you</p>
                          </div>
                       </div>
@@ -102,7 +102,7 @@ export default function SettingsModal() {
                       <div className="space-y-1">
                         <div className="flex items-center justify-between p-4 rounded-xl hover:bg-white/[0.02] transition-colors">
                           <div>
-                            <Label className="text-white text-base font-medium">Email Updates</Label>
+                            <Label className="text-foreground text-base font-medium">Email Updates</Label>
                             <p className="text-gray-500 text-sm mt-0.5">Receive summaries of top events</p>
                           </div>
                           <Switch 
@@ -114,7 +114,7 @@ export default function SettingsModal() {
                         <div className="w-full h-px bg-white/5 my-2" />
                         <div className="flex items-center justify-between p-4 rounded-xl hover:bg-white/[0.02] transition-colors">
                           <div>
-                            <Label className="text-white text-base font-medium">Push Notifications</Label>
+                            <Label className="text-foreground text-base font-medium">Push Notifications</Label>
                             <p className="text-gray-500 text-sm mt-0.5">Get instant alerts on browser</p>
                           </div>
                           <Switch 
@@ -136,19 +136,19 @@ export default function SettingsModal() {
                             <Palette className="w-6 h-6 text-orange-500" />
                           </div>
                           <div>
-                            <h2 className="text-lg font-bold text-white">Appearance</h2>
+                            <h2 className="text-lg font-bold text-foreground">Appearance</h2>
                             <p className="text-gray-400 text-sm">Customize your visual experience</p>
                           </div>
                        </div>
                        <div className="space-y-4">
                          <div className="flex items-center justify-between p-4 rounded-xl hover:bg-white/[0.02] transition-colors">
                           <div>
-                            <Label className="text-white text-base font-medium">Theme Mode</Label>
+                            <Label className="text-foreground text-base font-medium">Theme Mode</Label>
                             <p className="text-gray-500 text-sm mt-0.5">Select your preferred theme</p>
                           </div>
                           <Select value={appearance.theme} onValueChange={(v) => setAppearance({theme: v})}>
-                            <SelectTrigger className="w-32 bg-[#27272a] border-white/5 text-white h-9 rounded-lg"><SelectValue /></SelectTrigger>
-                            <SelectContent className="bg-[#18181b] text-white border-white/10 rounded-xl">
+                            <SelectTrigger className="w-32 bg-[#27272a] border-white/5 text-foreground h-9 rounded-lg"><SelectValue /></SelectTrigger>
+                            <SelectContent className="bg-[#18181b] text-foreground border-white/10 rounded-xl">
                               <SelectItem value="dark"><Moon className="w-4 h-4 mr-2 inline" /> Dark</SelectItem>
                               <SelectItem value="light"><Sun className="w-4 h-4 mr-2 inline" /> Light</SelectItem>
                             </SelectContent>
@@ -160,13 +160,13 @@ export default function SettingsModal() {
                         <div className="p-4 rounded-xl hover:bg-white/[0.02] transition-colors">
                           <div className="flex items-center justify-between mb-4">
                             <div>
-                              <Label className="text-white text-base font-medium flex items-center gap-2">
+                              <Label className="text-foreground text-base font-medium flex items-center gap-2">
                                 <Zap className="w-4 h-4 text-yellow-400" />
                                 Hover Magnification
                               </Label>
                               <p className="text-gray-500 text-sm mt-0.5">Adjust card zoom on hover</p>
                             </div>
-                            <span className="text-white font-semibold bg-[#27272a] px-3 py-1 rounded-lg text-sm">
+                            <span className="text-foreground font-semibold bg-[#27272a] px-3 py-1 rounded-lg text-sm">
                               {(hoverMagnification * 100 - 100).toFixed(0)}%
                             </span>
                           </div>
@@ -195,7 +195,7 @@ export default function SettingsModal() {
                 {activeTab === 'general' && (
                   <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in slide-in-from-right-4 duration-300">
                     <Shield className="w-12 h-12 text-gray-600 mb-4" />
-                    <h3 className="text-white font-medium">General Settings</h3>
+                    <h3 className="text-foreground font-medium">General Settings</h3>
                     <p className="text-gray-500 text-sm mt-2">Account and security options coming soon.</p>
                   </div>
                 )}
@@ -206,8 +206,8 @@ export default function SettingsModal() {
 
           {/* Footer */}
           <div className="px-8 py-5 border-t border-white/5 bg-[#0f0f12] flex justify-end gap-3 relative z-10">
-            <Button variant="ghost" onClick={() => setSettingsOpen(false)} className="text-gray-400 hover:text-white rounded-xl hover:bg-white/5">Cancel</Button>
-            <Button onClick={handleSave} className="bg-[#6366f1] hover:bg-[#5558e6] text-white px-6 rounded-xl shadow-lg shadow-[#6366f1]/20 font-medium">
+            <Button variant="ghost" onClick={() => setSettingsOpen(false)} className="text-muted-foreground hover:text-foreground rounded-xl hover:bg-white/5">Cancel</Button>
+            <Button onClick={handleSave} className="bg-[#6366f1] hover:bg-[#5558e6] text-foreground px-6 rounded-xl shadow-lg shadow-[#6366f1]/20 font-medium">
               <Check className="w-4 h-4 mr-2" /> Save Changes
             </Button>
           </div>

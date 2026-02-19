@@ -15,7 +15,8 @@ import {
 import Student from '../models/Student';
 import Club from '../models/Club';
 import ClubRegistration from '../models/ClubRegistration';
-
+import { requireRole } from "../middleware/role";
+import { getStudentClubEvents } from "../controllers/student.controller";
 const router = Router();
 
 // Get all clubs with capacity info
@@ -90,9 +91,16 @@ router.get("/test-events", async (req, res) => {
 
 // Check registration status
 router.get("/registration-status", getRegistrationStatus);
-
 // Dashboard Analytics (Protected)
-router.get("/analytics", auth, getStudentAnalytics); // 👈 ADDED
+router.get("/analytics", auth, getStudentAnalytics);
+
+// 👇 ADD THIS
+router.get(
+  "/events",
+  auth,
+  requireRole("user"),
+  getStudentClubEvents
+);
 
 
 // PHASE 1: Registration submission (no auth required)

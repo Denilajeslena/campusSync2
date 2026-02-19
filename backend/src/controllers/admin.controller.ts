@@ -51,24 +51,22 @@ export const updateEventStatus = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Event not found" });
     }
 
+    // Import getIo and ioReady from server
+    // @ts-ignore
+    const { getIo, ioReady } = require("../server");
     await ioReady;
-    try {
-      if (status === "approved") {
-        getIo().emit("event:approved", event);
-      } else {
-        getIo().emit("event:rejected", event);
-      }
-    } catch (err) {
-      // Optionally log or handle io not ready
-    }
+    if (status === "approved") {
+      getIo().emit("event:approved", event);
+    } else {
+      getIo().emit("event:rejected", event);
     }
 
-    res.json({
+    return res.json({
       message: `Event ${status} successfully`,
       event,
     });
   } catch (error) {
     console.error("❌ Admin event status error:", error);
-    res.status(500).json({ message: "Failed to update event status" });
+    return res.status(500).json({ message: "Failed to update event status" });
   }
-};
+}

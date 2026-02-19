@@ -68,8 +68,8 @@ export default function MyEventsPage() {
                   <div className="absolute top-4 right-4">
                     <Badge className="bg-green-600">Registered</Badge>
                   </div>
-                  <div className="absolute bottom-4 left-4 text-white">
-                    <p className="text-xs uppercase tracking-wide text-white/70">
+                  <div className="absolute bottom-4 left-4 text-foreground">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
                       {event.clubName}
                     </p>
                     <p className="text-lg font-semibold">{event.title}</p>

@@ -161,8 +161,8 @@ export default function NotificationPopup({ isOpen, onClose, triggerRef }: Notif
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-white/20">
         <div className="flex items-center gap-2">
-          <Bell className="h-5 w-5 text-white" />
-          <h3 className="font-semibold text-white">Notifications</h3>
+          <Bell className="h-5 w-5 text-foreground" />
+          <h3 className="font-semibold text-foreground">Notifications</h3>
           {unreadCount > 0 && (
             <Badge variant="secondary" className="ml-2 h-5 px-1.5 min-w-[1.25rem]">
               {unreadCount}
@@ -175,7 +175,7 @@ export default function NotificationPopup({ isOpen, onClose, triggerRef }: Notif
               variant="ghost"
               size="sm"
               onClick={markAllAsRead}
-              className="text-xs text-gray-300 hover:text-white hover:bg-white/10"
+              className="text-xs text-muted-foreground hover:text-foreground hover:bg-white/10"
             >
               Mark all read
             </Button>
@@ -184,7 +184,7 @@ export default function NotificationPopup({ isOpen, onClose, triggerRef }: Notif
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="h-6 w-6 p-0 text-gray-400 hover:text-white"
+            className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -214,7 +214,7 @@ export default function NotificationPopup({ isOpen, onClose, triggerRef }: Notif
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <h4 className={`text-sm font-medium truncate ${
-                      notification.read ? 'text-gray-300' : 'text-white'
+                      notification.read ? 'text-muted-foreground' : 'text-foreground'
                     }`}>
                       {notification.title}
                     </h4>
@@ -273,7 +273,7 @@ export default function NotificationPopup({ isOpen, onClose, triggerRef }: Notif
           <Button
             variant="ghost"
             size="sm"
-            className="w-full text-xs text-gray-400 hover:text-white hover:bg-white/10"
+            className="w-full text-xs text-muted-foreground hover:text-foreground hover:bg-white/10"
             onClick={() => {
               // Navigate to full notifications page
               window.location.href = '/dashboard?tab=notifications';

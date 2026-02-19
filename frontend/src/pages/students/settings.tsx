@@ -60,18 +60,18 @@ export default function SettingsPage() {
               variant="ghost" 
               size="icon" 
               onClick={() => setLocation('/')}
-              className="text-gray-400 hover:text-white hover:bg-white/10 rounded-full"
+              className="text-muted-foreground hover:text-foreground hover:bg-white/10 rounded-full"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Settings</h1>
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">Settings</h1>
               <p className="text-sm text-gray-400">Manage your preferences</p>
             </div>
           </div>
           <Button 
             onClick={handleSave} 
-            className="bg-primary/80 hover:bg-primary text-white shadow-lg shadow-primary/20 backdrop-blur-md border border-primary/20 rounded-xl px-6 transition-all hover:scale-105"
+            className="bg-primary/80 hover:bg-primary text-foreground shadow-lg shadow-primary/20 backdrop-blur-md border border-primary/20 rounded-xl px-6 transition-all hover:scale-105"
           >
             <Check className="h-4 w-4 mr-2" />
             Save Changes
@@ -87,7 +87,7 @@ export default function SettingsPage() {
               <div className="p-2 bg-blue-500/20 rounded-lg">
                 <Bell className="h-5 w-5 text-blue-400" />
               </div>
-              <h2 className="text-lg font-semibold text-white">Notifications</h2>
+              <h2 className="text-lg font-semibold text-foreground">Notifications</h2>
             </div>
             
             <div className="grid gap-4 bg-white/5 p-6 rounded-2xl border border-white/5">
@@ -117,7 +117,7 @@ export default function SettingsPage() {
               <div className="p-2 bg-purple-500/20 rounded-lg">
                 <Shield className="h-5 w-5 text-purple-400" />
               </div>
-              <h2 className="text-lg font-semibold text-white">Privacy</h2>
+              <h2 className="text-lg font-semibold text-foreground">Privacy</h2>
             </div>
             
             <div className="grid gap-4 bg-white/5 p-6 rounded-2xl border border-white/5">
@@ -141,7 +141,7 @@ export default function SettingsPage() {
               <div className="p-2 bg-orange-500/20 rounded-lg">
                 <Palette className="h-5 w-5 text-orange-400" />
               </div>
-              <h2 className="text-lg font-semibold text-white">Appearance</h2>
+              <h2 className="text-lg font-semibold text-foreground">Appearance</h2>
             </div>
             
             <div className="grid gap-4 bg-white/5 p-6 rounded-2xl border border-white/5">
@@ -151,10 +151,10 @@ export default function SettingsPage() {
                   <p className="text-sm text-gray-500">Select app theme</p>
                 </div>
                 <Select value={appearance.theme} onValueChange={(v) => setAppearance(p => ({ ...p, theme: v }))}>
-                  <SelectTrigger className="w-[180px] bg-black/20 border-white/10 text-white backdrop-blur-sm">
+                  <SelectTrigger className="w-[180px] bg-black/20 border-white/10 text-foreground backdrop-blur-sm">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-black/90 border-white/10 backdrop-blur-xl text-white">
+                  <SelectContent className="bg-black/90 border-white/10 backdrop-blur-xl text-foreground">
                     <SelectItem value="light"><Sun className="h-4 w-4 inline mr-2" /> Light</SelectItem>
                     <SelectItem value="dark"><Moon className="h-4 w-4 inline mr-2" /> Dark</SelectItem>
                   </SelectContent>

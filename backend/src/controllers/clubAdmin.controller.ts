@@ -91,13 +91,11 @@ export const createEvent = async (req: AuthRequest, res: Response) => {
     
     await event.populate("club", "name slug");
     
-    await ioReady;
-    try {
-      getIo().emit("event:pending", event);
-    } catch (err) {
-      // Optionally log or handle io not ready
+    const appIo = req.app.get("io");
+    if (appIo) {
+      appIo.emit("event:pending", event);
     }
-    
+
     return res.status(201).json({ 
       message: "Event sent for approval",
       event 
@@ -147,14 +145,11 @@ export const updateEvent = async (req: AuthRequest, res: Response) => {
 
     await event.save();
 
-    await ioReady;
-    try {
-      if (event.status === "pending") {
-        getIo().emit("event:pending", event);
-      }
-    } catch (err) {
-      // Optionally log or handle io not ready
-    }
+  const appIo = req.app.get("io");
+if (appIo && event.status === "pending") {
+  appIo.emit("event:pending", event);
+}
+
 
     return res.json({
       message: "Event updated successfully",
@@ -188,12 +183,10 @@ export const deleteEvent = async (req: AuthRequest, res: Response) => {
     await Registration.deleteMany({ event: event._id });
     await event.deleteOne();
 
-    await ioReady;
-    try {
-      getIo().emit("event:deleted", req.params.id);
-    } catch (err) {
-      // Optionally log or handle io not ready
-    }
+  const appIo = req.app.get("io");
+if (appIo) {
+  appIo.emit("event:deleted", req.params.id);
+}
 
     return res.json({ message: "Event deleted successfully" });
   } catch (err: any) {

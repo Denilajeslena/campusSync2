@@ -225,3 +225,25 @@ export const getStudentAnalytics = async (req: AuthRequest, res: Response) => {
     return res.status(500).json({ message: error.message });
   }
 };
+/* =====================================================
+   GET STUDENT CLUB EVENTS (ONLY THEIR CLUB)
+===================================================== */
+export const getStudentClubEvents = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user?.clubId) {
+      return res.status(400).json({ message: "Student not assigned to any club" });
+    }
+
+    const events = await Event.find({
+      club: req.user.clubId,
+      status: "approved"
+    }).sort({ date: 1 });
+
+    return res.json(events);
+
+  } catch (error: any) {
+    console.error("GET STUDENT CLUB EVENTS ERROR:", error);
+    return res.status(500).json({ message: error.message });
+  }
+};
+

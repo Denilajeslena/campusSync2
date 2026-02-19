@@ -10,7 +10,7 @@ const DUMMY_EVENT = {
   location: "Auditorium",
 };
 
-const DARK_PURPLE = "bg-[#2a003f] text-white";
+const DARK_PURPLE = "bg-[#2a003f] text-foreground";
 
 const MusicClubDummyEventCard: React.FC = () => {
   const [showQR, setShowQR] = useState(false);
@@ -61,7 +61,7 @@ const MusicClubDummyEventCard: React.FC = () => {
         </div>
       </div>
       <button
-        className="bg-purple-700 hover:bg-purple-900 text-white font-semibold py-2 px-4 rounded transition mb-4"
+        className="bg-purple-700 hover:bg-purple-900 text-foreground font-semibold py-2 px-4 rounded transition mb-4"
         onClick={handleGenerateQR}
         disabled={showQR}
       >
