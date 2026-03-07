@@ -1,4 +1,4 @@
-import { Search, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, UserCheck } from 'lucide-react';
+import { Search, Users, Calendar, LayoutGrid, LogOut, User as UserIcon, Settings, Sparkles, BarChart2, UserCheck, BookOpen } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/lib/authStore';
 import { useState, useRef, useEffect } from 'react';
@@ -76,8 +76,8 @@ export default function Navbar() {
   } else {
     // Public navbar
     navItems = [
-      { name: 'Events', path: '/events', icon: Calendar },
-      { name: 'Clubs', path: '/clubs', icon: Users },
+      { name: 'Heritage Events', path: '/events', icon: Calendar },
+      { name: 'Ministry', path: '/#heritage-activities', icon: BookOpen },
     ];
   }
 
@@ -203,7 +203,7 @@ export default function Navbar() {
                 </button>
                 
                 <button 
-                  onClick={() => handleNavigation('/auth')}
+                  onClick={() => handleNavigation('/auth?tab=register')}
                   className="px-6 py-2.5 text-sm font-medium text-white rounded-full transition-all duration-300 bg-primary hover:bg-primary/90 shadow-lg"
                 >
                   Sign Up

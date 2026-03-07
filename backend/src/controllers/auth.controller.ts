@@ -9,59 +9,103 @@ export const register = async (req: Request, res: Response) => {
   console.log("SIGNUP API HIT");
 
   try {
-    const { name, email, password, clubId } = req.body;
-
+    const { 
+      name, 
+      email, 
+      password, 
+      clubId,
+      // Ministry registration fields
+      firstName,
+      lastName,
+      registerNumber,
+      phoneNumber,
+      yearOfStudy,
+      residencyType,
+      hostelName,
+      roomNumber,
+      wardenName,
+      wardenPhoneNumber,
+      wardenPhone,
+      busNumber,
+      busBoardingTime,
+      busTime,
+      talents,
+      fieldOfInterest,
+      interests,
+      spiritualCommitment
+    } = req.body;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
     }
-// Check club exists
 
-const club = await Club.findById(clubId);
+    // Check club exists
+    const club = await Club.findById(clubId);
 
-if (!club) {
-  return res.status(404).json({ message: "Club not found" });
-}
+    if (!club) {
+      return res.status(404).json({ message: "Club not found" });
+    }
 
-console.log("Current:", club.currentStudents);
-console.log("Max:", club.maxStudents);
-console.log("Approved:", club.capacityApproved);
+    console.log("Current:", club.currentStudents);
+    console.log("Max:", club.maxStudents);
+    console.log("Approved:", club.capacityApproved);
 
-// Capacity must be approved first
-if (!club.capacityApproved) {
-  return res.status(400).json({ message: "Club capacity not approved yet" });
-}
+    // Capacity must be approved first
+    if (!club.capacityApproved) {
+      return res.status(400).json({ message: "Club capacity not approved yet" });
+    }
 
-// maxStudents must be greater than 0
-if (club.maxStudents <= 0) {
-  return res.status(400).json({ message: "Club capacity not set properly" });
-}
+    // maxStudents must be greater than 0
+    if (club.maxStudents <= 0) {
+      return res.status(400).json({ message: "Club capacity not set properly" });
+    }
 
-// Now check if full
-if (club.currentStudents >= club.maxStudents) {
-  return res.status(400).json({
-    message: "Club is full. Please choose another club."
-  });
-}
-
+    // Now check if full
+    if (club.currentStudents >= club.maxStudents) {
+      return res.status(400).json({
+        message: "Club is full. Please choose another club."
+      });
+    }
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-   const user = new User({
-  name,
-  email,
-  password: hashedPassword,
-  role: "user",
-  club: club._id,
-  clubSlug: club.slug,
-  registeredEvents: []
-});
+    // Use wardenPhone or wardenPhoneNumber (support both)
+    const finalWardenPhone = wardenPhone || wardenPhoneNumber || null;
+    // Use busTime or busBoardingTime (support both)
+    const finalBusTime = busTime || busBoardingTime || null;
+    // Use fieldOfInterest or interests (support both)
+    const finalInterests = fieldOfInterest || interests || [];
+
+    const user = new User({
+      name,
+      email,
+      password: hashedPassword,
+      role: "user",
+      club: club._id,
+      clubSlug: club.slug,
+      registeredEvents: [],
+      // Ministry registration fields
+      firstName,
+      lastName,
+      registerNumber: registerNumber?.toUpperCase() || null,
+      phoneNumber,
+      yearOfStudy,
+      residencyType,
+      hostelName,
+      roomNumber,
+      wardenName,
+      wardenPhone: finalWardenPhone,
+      busNumber,
+      busTime: finalBusTime,
+      talents: talents || [],
+      fieldOfInterest: finalInterests,
+      spiritualCommitment
+    });
 
     await user.save();
     club.currentStudents += 1;
-await club.save();
-
+    await club.save();
 
     const token = jwt.sign(
       { id: user._id, role: user.role },

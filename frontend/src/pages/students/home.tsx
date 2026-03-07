@@ -1,137 +1,49 @@
+
 import { useState } from "react";
 import { useAuthStore } from "@/lib/authStore";
 import { useLocation } from "wouter";
 import { Spinner } from "@/components/ui/spinner";
 import {
   ArrowRight,
-  Sparkles,
-  Zap,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
-/* ================= CLUBS DATA ================= */
+/* ================= MINISTRY ACTIVITIES DATA ================= */
 
 const clubsData = [
   {
-    label: "NSS – KARUNYA",
-    title: "National Service Scheme",
-    initials: "NSS",
+    label: "HERITAGE MINISTRY",
+    title: "Field Ministry",
+    image: "/fieldwork.jpg",
     shortPoints: [
-      "Community outreach & village development",
-      "Blood donation & health camps",
-      "Social awareness initiatives",
-      "Leadership & teamwork skills",
+      "Visiting schools and communities for spiritual encouragement",
+      "Conducting prayer meetings and fellowship gatherings",
+      "Supporting local village churches",
+      "Sharing faith and testimonies during outreach visits",
     ],
-    extraPoints: [
-      "Disaster relief volunteering",
-      "Environmental campaigns",
-    ],
-    description:
-      "NSS empowers students to serve society, develop leadership, and foster civic responsibility through hands-on social projects.",
   },
   {
-    label: "NATURE CLUB",
-    title: "Nature Club – Karunya",
-    initials: "NC",
+    label: "HERITAGE MINISTRY",
+    title: "Outreach Ministry",
+    image: "/outreach.jpg",
     shortPoints: [
-      "Environmental awareness drives",
-      "Tree plantation & clean-up events",
-      "Nature exploration programs",
-      "Sustainability campaigns",
+      "Evangelism in nearby villages and towns",
+      "Gospel sharing and community interaction",
+      "Helping people discover faith and hope",
+      "Organizing outreach programs and mission visits",
     ],
-    extraPoints: [
-      "Wildlife conservation workshops",
-      "Eco-friendly campus initiatives",
-    ],
-    description:
-      "Nature Club inspires students to protect biodiversity and lead sustainable lifestyles through active participation.",
   },
   {
-    label: "HERITAGE CLUB",
-    title: "Heritage Club – Karunya",
-    initials: "HC",
+    label: "HERITAGE MINISTRY",
+    title: "Bible Training",
+    image: "/training.jpg",
     shortPoints: [
-      "Cultural preservation events",
-      "Traditional arts & crafts",
-      "Storytelling & heritage walks",
-      "Festivals & awareness programs",
+      "Bible study and scripture understanding",
+      "Leadership and discipleship training",
+      "Teaching Christian values and spiritual growth",
+      "Preparing members for ministry and service",
     ],
-    extraPoints: [
-      "History exhibitions",
-      "Folk music and dance sessions",
-    ],
-    description:
-      "Heritage Club celebrates and preserves cultural identity, connecting students with history and tradition.",
-  },
-  {
-    label: "MUSIC CLUB",
-    title: "Music Club – Karunya",
-    initials: "MC",
-    shortPoints: [
-      "Concerts & open mic nights",
-      "Band & solo performances",
-      "Music production workshops",
-      "Collaboration opportunities",
-    ],
-    extraPoints: [
-      "Songwriting sessions",
-      "Instrumental training",
-    ],
-    description:
-      "Music Club nurtures musical talent, creativity, and collaboration through vibrant campus events.",
-  },
-  {
-    label: "PHOTOGRAPHY CLUB",
-    title: "Photography Club – Karunya",
-    initials: "PC",
-    shortPoints: [
-      "Photo walks & competitions",
-      "Editing & media workshops",
-      "Campus documentation",
-      "Visual storytelling",
-    ],
-    extraPoints: [
-      "Exhibitions & showcases",
-      "Collaboration with other clubs",
-    ],
-    description:
-      "Photography Club hones visual storytelling skills and creative expression through hands-on activities.",
-  },
-  {
-    label: "ROTARACT CLUB",
-    title: "Rotaract Club – Karunya",
-    initials: "RC",
-    shortPoints: [
-      "Community service projects",
-      "Medical & educational outreach",
-      "Leadership development",
-      "Social impact initiatives",
-    ],
-    extraPoints: [
-      "Professional networking",
-      "Global Rotaract events",
-    ],
-    description:
-      "Rotaract Club empowers students to lead and serve, making a positive impact on campus and beyond.",
-  },
-  {
-    label: "KALA CLUB",
-    title: "KALA Club – Karunya",
-    initials: "KALA",
-    shortPoints: [
-      "Dance, drama & fine arts",
-      "Literary & creative workshops",
-      "Cultural festivals",
-      "Artistic talent showcases",
-    ],
-    extraPoints: [
-      "Inter-college competitions",
-      "Art installations",
-    ],
-    description:
-      "KALA Club celebrates creativity and artistic expression, enriching campus life through the arts.",
   },
 ];
 
@@ -142,21 +54,10 @@ function ClubSection({ club, index }: any) {
   const isEven = index % 2 === 0;
 
   const textInitial = { opacity: 0, x: isEven ? -80 : 80 };
-  // Alternate pastel backgrounds for section
-  const sectionBg = isEven
-    ? "bg-gradient-to-br from-indigo-50 to-sky-100/60"
-    : "bg-gradient-to-br from-purple-50 to-emerald-100/60";
-  // Alternate pastel backgrounds for card
-  const cardBg = isEven
-    ? "bg-gradient-to-br from-indigo-50 to-indigo-100/60"
-    : "bg-gradient-to-br from-sky-50 to-emerald-100/60";
-  // Alternate pastel backgrounds for pattern panel
-  const patternBg = isEven
-    ? "bg-gradient-to-br from-indigo-50 to-indigo-100/60"
-    : "bg-gradient-to-br from-rose-50 to-amber-100/60";
+  const cardBg = "bg-white shadow-xl rounded-2xl";
 
   return (
-    <section className={`py-24 ${sectionBg}`}>
+    <section className="py-12 w-full">
       <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
 
         {/* TEXT CARD */}
@@ -166,10 +67,9 @@ function ClubSection({ club, index }: any) {
           transition={{ duration: 0.75, ease: "easeOut" }}
           viewport={{ once: true }}
           className={
-            `${cardBg} border border-transparent rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 p-8 border-l-4 border-primary/70 ` +
+            `${cardBg} border border-slate-200 transition-all duration-300 p-8 border-l-4 border-primary/70 hover:shadow-2xl ` +
             (isEven ? "order-1" : "order-2")
           }
-          style={{ boxShadow: "0 4px 32px 0 rgba(80, 112, 255, 0.07), 0 1.5px 6px 0 rgba(80, 112, 255, 0.04)" }}
         >
           <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2 font-semibold">
             {club.label}
@@ -197,15 +97,9 @@ function ClubSection({ club, index }: any) {
                 transition={{ duration: 0.4 }}
                 className="overflow-hidden"
               >
-                <ul className="mb-3 space-y-2">
-                  {club.extraPoints.map((point: string, i: number) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="mt-1 text-primary">•</span>
-                      <span className="text-slate-700">{point}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-slate-600 text-sm">{club.description}</p>
+                <p className="text-slate-600 text-sm">
+                  Prayerfully serving communities through faith-filled ministry and Christ-centered fellowship.
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -214,25 +108,20 @@ function ClubSection({ club, index }: any) {
             onClick={() => setExpanded(!expanded)}
             className="mt-3 text-primary font-medium text-sm"
           >
-            {expanded ? "Show Less" : "View Details"}
+            {expanded ? "Show Less" : "Learn More"}
           </button>
         </motion.div>
 
-        {/* PATTERN PANEL */}
+        {/* IMAGE PANEL */}
         <div
-          className={`relative h-80 rounded-2xl overflow-hidden shadow-md flex items-center justify-center ${patternBg} ` + (isEven ? "order-2" : "order-1")}
-          style={{ boxShadow: "0 4px 32px 0 rgba(80, 112, 255, 0.07), 0 1.5px 6px 0 rgba(80, 112, 255, 0.04)" }}
+          className={`relative h-80 rounded-2xl overflow-hidden bg-white shadow-xl border border-slate-200 ` + (isEven ? "order-2" : "order-1")}
         >
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 20% 30%, rgba(79,70,229,0.08) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(99,102,241,0.08) 0%, transparent 40%)",
-            }}
+          <img
+            src={club.image}
+            alt={club.title}
+            className="h-full w-full object-cover"
           />
-          <span className="text-8xl font-bold text-primary/10 relative z-10 select-none">
-            {club.initials}
-          </span>
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/25 via-transparent to-transparent" />
         </div>
       </div>
     </section>
@@ -253,80 +142,109 @@ export default function HomePage() {
 
   const handleFindClubs = () => {
     setIsNavigating(true);
-    setTimeout(() => setLocation("/auth"), 100);
+    setTimeout(() => setLocation("/auth?tab=register"), 100);
   };
 
   return (
-    <main className="min-h-screen pb-20 pt-24 bg-background text-foreground">
+    <main className="min-h-screen pb-20 bg-background text-foreground">
 
       {/* HERO */}
-      <section className="container mx-auto px-4 text-center space-y-10 max-w-4xl">
-        <Badge className="px-6 py-2 text-sm font-semibold border-primary/30 bg-background text-primary">
-          <Sparkles className="h-4 w-4 mr-2 inline" />
-          The Future of Campus Life
-        </Badge>
+      <section 
+        className="relative min-h-[90vh] flex items-center justify-center bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.75)), url('/bethesda.jpg')`,
+        }}
+      >
+        {/* Hero Content */}
+        <div className="container mx-auto px-4 text-center space-y-8 max-w-5xl relative z-10">
+          
+          {/* Main Heading */}
+          <div className="space-y-4">
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold text-white tracking-tight">
+              Heritage Club
+            </h1>
+            <p className="text-2xl md:text-4xl font-semibold text-amber-400 tracking-wide">
+              Faith • Culture • Service
+            </p>
+          </div>
 
-        <h1 className="text-6xl md:text-8xl font-extrabold">
-          Connect. Create.{" "}
-          <span className="text-primary">
-            Celebrate.
-          </span>
-        </h1>
+          {/* Christian Quote */}
+          <div className="max-w-3xl mx-auto py-6">
+            <p className="text-lg md:text-xl italic text-white/90 font-light">
+              "Let all that you do be done in love."
+            </p>
+            <p className="text-sm md:text-base text-amber-300 mt-2 font-medium">
+              — 1 Corinthians 16:14
+            </p>
+          </div>
 
-        <p className="text-xl text-muted-foreground">
-          Your hub for college clubs, events, and student activities.
-        </p>
+          {/* Description */}
+          <p className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto leading-relaxed">
+            A community celebrating faith, heritage, service, and spiritual growth.
+          </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button
-            onClick={handleExploreEvents}
-            disabled={isNavigating}
-            className="px-8 py-6 text-lg"
-          >
-            {isNavigating ? <Spinner /> : <>Explore Events <Zap className="ml-2 h-5 w-5" /></>}
-          </Button>
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
+            <Button
+              onClick={handleExploreEvents}
+              disabled={isNavigating}
+              className="px-8 py-6 text-lg bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold shadow-2xl border-2 border-amber-400"
+            >
+              {isNavigating ? <Spinner /> : <>Explore Heritage Activities <ArrowRight className="ml-2 h-5 w-5" /></>}
+            </Button>
 
-          <Button
-            variant="outline"
-            onClick={handleFindClubs}
-            disabled={isNavigating}
-            className="px-8 py-6 text-lg"
-          >
-            Find Clubs
-          </Button>
+            <Button
+              variant="outline"
+              onClick={handleFindClubs}
+              disabled={isNavigating}
+              className="px-8 py-6 text-lg border-2 border-white/80 text-white hover:bg-white/10 hover:border-white font-semibold backdrop-blur-sm"
+            >
+              Join the Heritage Club
+            </Button>
+          </div>
         </div>
       </section>
 
       {/* CLUBS */}
-      <section className="w-full">
-        <h2 className="text-3xl font-bold text-center mb-12 mt-24">
-          Explore Campus Clubs
-        </h2>
+      <section id="heritage-activities" className="relative w-full py-24 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/bg.jpg')" }}>
+        {/* Readability Overlay */}
+        <div className="absolute inset-0 bg-white/70"></div>
+        
+        {/* Top Shaded Edge */}
+        <div className="absolute top-0 left-0 w-full h-16 bg-gradient-to-b from-black/20 to-transparent"></div>
+        
+        {/* Content */}
+        <div className="relative z-10">
+          <h2 className="text-3xl font-bold text-center mb-12 mt-24">
+            Our Heritage Ministry Activities
+          </h2>
 
-        {clubsData.map((club, index) => (
-          <ClubSection key={index} club={club} index={index} />
-        ))}
+          {clubsData.map((club, index) => (
+            <ClubSection key={index} club={club} index={index} />
+          ))}
+        </div>
       </section>
 
       {/* CTA */}
       <section className="container mx-auto px-4 py-20 text-center">
         <h2 className="text-3xl font-extrabold mb-4">
-          Ready to get{" "}
-          <span className="text-primary">
-            involved?
+          Ready to{" "}
+          <span className="text-amber-600">
+            join us?
           </span>
         </h2>
 
         <p className="text-muted-foreground mb-6">
-          Join clubs, manage events, and never miss out.
+          Become part of our community celebrating faith, culture, and service.
         </p>
 
         <Button
-          onClick={() => setLocation("/auth")}
+          onClick={() => setLocation("/auth?tab=register")}
           disabled={isNavigating}
           size="lg"
+          className="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold"
         >
-          {isNavigating ? <Spinner /> : <>Create Account <ArrowRight className="ml-2 h-5 w-5" /></>}
+          {isNavigating ? <Spinner /> : <>Join Heritage Club <ArrowRight className="ml-2 h-5 w-5" /></>}
         </Button>
       </section>
 

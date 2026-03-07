@@ -2,13 +2,29 @@ import mongoose, { Document, Schema } from "mongoose";
 
 export interface IUser extends Document {
   name: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   password: string;
   role: "user" | "club_admin" | "super_admin";
   club?: mongoose.Types.ObjectId;
   clubSlug?: string;
   registeredEvents?: mongoose.Types.ObjectId[];
-  deviceId?: string;   // 👈 ADD THIS
+  deviceId?: string;
+  // Ministry Registration Fields
+  registerNumber?: string;
+  phoneNumber?: string;
+  yearOfStudy?: string;
+  residencyType?: "hosteler" | "day_scholar";
+  hostelName?: string;
+  roomNumber?: string;
+  wardenName?: string;
+  wardenPhone?: string;
+  busNumber?: string;
+  busTime?: string;
+  talents?: string[];
+  fieldOfInterest?: string[];
+  spiritualCommitment?: string;
 }
 
 
@@ -17,6 +33,16 @@ const UserSchema: Schema = new Schema({
     type: String,
     required: true,
     trim: true
+  },
+  firstName: {
+    type: String,
+    trim: true,
+    default: null
+  },
+  lastName: {
+    type: String,
+    trim: true,
+    default: null
   },
   email: {
     type: String,
@@ -48,6 +74,63 @@ const UserSchema: Schema = new Schema({
     { type: Schema.Types.ObjectId, ref: "Event" }
   ],
   deviceId: {
+    type: String,
+    default: null
+  },
+  // Ministry Registration Fields
+  registerNumber: {
+    type: String,
+    uppercase: true,
+    default: null
+  },
+  phoneNumber: {
+    type: String,
+    default: null
+  },
+  yearOfStudy: {
+    type: String,
+    default: null
+  },
+  residencyType: {
+    type: String,
+    enum: ["hosteler", "day_scholar"],
+    default: null
+  },
+  hostelName: {
+    type: String,
+    default: null
+  },
+  roomNumber: {
+    type: String,
+    default: null
+  },
+  wardenName: {
+    type: String,
+    default: null
+  },
+  wardenPhone: {
+    type: String,
+    default: null
+  },
+  busNumber: {
+    type: String,
+    default: null
+  },
+  busTime: {
+    type: String,
+    default: null
+  },
+  talents: [
+    {
+      type: String
+    }
+  ],
+  fieldOfInterest: [
+    {
+      type: String
+    }
+  ],
+  spiritualCommitment: {
     type: String,
     default: null
   }

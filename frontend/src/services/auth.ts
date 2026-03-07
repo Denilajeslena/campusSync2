@@ -20,14 +20,46 @@ export const registerUser = async (
   email: string,
   password: string,
   role: string,
-  clubId: string
+  clubId: string,
+  // New ministry registration fields
+  firstName?: string,
+  lastName?: string,
+  registerNumber?: string,
+  phoneNumber?: string,
+  yearOfStudy?: string,
+  residencyType?: string,
+  hostelName?: string,
+  roomNumber?: string,
+  wardenName?: string,
+  wardenPhone?: string,
+  busNumber?: string,
+  busTime?: string,
+  talents?: string[],
+  fieldOfInterest?: string[],
+  spiritualCommitment?: string
 ) => {
   const res = await api.post("/auth/register", {
     name,
     email,
     password,
     role,
-    clubId
+    clubId,
+    // Ministry registration fields
+    firstName,
+    lastName,
+    registerNumber,
+    phoneNumber,
+    yearOfStudy,
+    residencyType,
+    hostelName,
+    roomNumber,
+    wardenName,
+    wardenPhone,
+    busNumber,
+    busTime,
+    talents,
+    fieldOfInterest,
+    spiritualCommitment
   });
   return res.data;
 };
