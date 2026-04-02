@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express";
-import { auth } from "../middleware/auth";
+import { auth, requireAuth } from "../middleware/auth";
 import { requireRole } from "../middleware/role";
 import {
   createEvent,
@@ -19,7 +19,11 @@ import {
   getClubDashboardStatsBySlug,
   getClubEventsBySlug,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  getPendingStudentRegistrations,
+  approveStudentRegistration,
+  rejectStudentRegistration,
+  getAdminAnalytics
 } from "../controllers/clubAdmin.controller";
 import Event from "../models/Event";
 import multer from "multer";
@@ -112,5 +116,16 @@ router.patch("/registrations/:registrationId/reject", ...clubAdminAuth, rejectRe
 // QR & Analytics
 router.post("/events/:eventCode/attendance-qr", ...clubAdminAuth, generateAttendanceQR);
 router.post("/events/:eventCode/end-attendance", ...clubAdminAuth, endAttendanceQR);
+
+// Super admin student approval
+router.get("/registrations", requireAuth, requireRole(["super_admin", "club_admin"]), getPendingStudentRegistrations);
+router.patch("/approve/:id", requireAuth, requireRole(["super_admin", "club_admin"]), approveStudentRegistration);
+router.patch("/reject/:id", requireAuth, requireRole(["super_admin", "club_admin"]), rejectStudentRegistration);
+
+export const adminApprovalRouter = Router();
+adminApprovalRouter.get("/registrations", auth, requireRole("super_admin"), getPendingStudentRegistrations);
+adminApprovalRouter.patch("/approve/:id", auth, requireRole("super_admin"), approveStudentRegistration);
+adminApprovalRouter.patch("/reject/:id", auth, requireRole("super_admin"), rejectStudentRegistration);
+adminApprovalRouter.get("/analytics", auth, requireRole("super_admin"), getAdminAnalytics);
 
 export default router;

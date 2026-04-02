@@ -2,24 +2,20 @@ import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User";
-import Club from "../models/Club";
 
 
 export const register = async (req: Request, res: Response) => {
-  console.log("SIGNUP API HIT");
-
   try {
-    const { 
-      name, 
-      email, 
-      password, 
-      clubId,
-      // Ministry registration fields
+    const {
       firstName,
       lastName,
+      email,
+      password,
+      department,
+      year,
+      yearOfStudy,
       registerNumber,
       phoneNumber,
-      yearOfStudy,
       residencyType,
       hostelName,
       roomNumber,
@@ -35,95 +31,65 @@ export const register = async (req: Request, res: Response) => {
       spiritualCommitment
     } = req.body;
 
-    const existingUser = await User.findOne({ email });
+    console.log("[AUTH][REGISTER] payload:", {
+      firstName,
+      lastName,
+      email,
+      department,
+      year: year || yearOfStudy,
+      registerNumber,
+      phoneNumber
+    });
+
+    if (!firstName || !lastName || !email || !password) {
+      return res.status(400).json({ message: "firstName, lastName, email and password are required" });
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    // Check club exists
-    const club = await Club.findById(clubId);
-
-    if (!club) {
-      return res.status(404).json({ message: "Club not found" });
-    }
-
-    console.log("Current:", club.currentStudents);
-    console.log("Max:", club.maxStudents);
-    console.log("Approved:", club.capacityApproved);
-
-    // Capacity must be approved first
-    if (!club.capacityApproved) {
-      return res.status(400).json({ message: "Club capacity not approved yet" });
-    }
-
-    // maxStudents must be greater than 0
-    if (club.maxStudents <= 0) {
-      return res.status(400).json({ message: "Club capacity not set properly" });
-    }
-
-    // Now check if full
-    if (club.currentStudents >= club.maxStudents) {
-      return res.status(400).json({
-        message: "Club is full. Please choose another club."
-      });
-    }
-
     const hashedPassword = await bcrypt.hash(password, 12);
-
-    // Use wardenPhone or wardenPhoneNumber (support both)
     const finalWardenPhone = wardenPhone || wardenPhoneNumber || null;
-    // Use busTime or busBoardingTime (support both)
     const finalBusTime = busTime || busBoardingTime || null;
-    // Use fieldOfInterest or interests (support both)
     const finalInterests = fieldOfInterest || interests || [];
 
     const user = new User({
-      name,
-      email,
-      password: hashedPassword,
-      role: "user",
-      club: club._id,
-      clubSlug: club.slug,
-      registeredEvents: [],
-      // Ministry registration fields
+      name: `${String(firstName).trim()} ${String(lastName).trim()}`.trim(),
       firstName,
       lastName,
+      email: normalizedEmail,
+      password: hashedPassword,
+      role: "student",
+      status: "pending",
+      department: department || null,
+      year: year || yearOfStudy || null,
       registerNumber: registerNumber?.toUpperCase() || null,
-      phoneNumber,
-      yearOfStudy,
-      residencyType,
-      hostelName,
-      roomNumber,
-      wardenName,
+      phoneNumber: phoneNumber || null,
+      yearOfStudy: yearOfStudy || year || null,
+      residencyType: residencyType || undefined,
+      hostelName: hostelName || null,
+      roomNumber: roomNumber || null,
+      wardenName: wardenName || null,
       wardenPhone: finalWardenPhone,
-      busNumber,
+      busNumber: busNumber || null,
       busTime: finalBusTime,
       talents: talents || [],
       fieldOfInterest: finalInterests,
-      spiritualCommitment
+      spiritualCommitment: spiritualCommitment || null,
+      registeredEvents: []
     });
 
     await user.save();
-    club.currentStudents += 1;
-    await club.save();
 
-    const token = jwt.sign(
-      { id: user._id, role: user.role },
-      process.env.JWT_SECRET || "your_jwt_secret_key_here",
-      { expiresIn: "7d" }
-    );
-
-    res.status(201).json({
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
+    return res.status(201).json({
+      message: "Registration submitted. Await admin approval."
     });
-  } catch (error) {
-    res.status(500).json({ message: "Server error" });
+  } catch (error: any) {
+    console.error("[AUTH][REGISTER] failed:", error);
+    return res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -142,13 +108,15 @@ export const createTestUsers = async (req: Request, res: Response) => {
         name: 'Admin User',
         email: 'admin@test.com',
         password: hashedPassword,
-        role: 'super_admin'
+        role: 'super_admin',
+        status: 'approved'
       },
       {
         name: 'Club Admin',
         email: 'nature@demo.com',
         password: hashedPassword,
         role: 'club_admin',
+        status: 'approved',
         club: natureClub?._id,
         clubSlug: 'nature-club'
       },
@@ -181,13 +149,26 @@ export const login = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Email and password required" });
     }
 
-    if (!deviceId) {
-      return res.status(400).json({ message: "Device ID required" });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    console.log("[AUTH][LOGIN] attempt:", { email: normalizedEmail, hasDeviceId: !!deviceId });
+
+    const user = await User.findOne({ email: normalizedEmail }).select("+password");
+    console.log(`[AUTH][LOGIN] User lookup result: ${user ? "FOUND" : "NOT_FOUND"}`);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
 
-    const user = await User.findOne({ email }).select("+password");
-    if (!user) {
-      return res.status(400).json({ message: "User not found" });
+    console.log("[LOGIN] role:", user.role, "status:", user.status);
+
+    if (user.role === "student") {
+      if (user.status === "pending") {
+        return res.status(403).json({ message: "Waiting for admin approval" });
+      }
+
+      if (user.status === "rejected") {
+        return res.status(403).json({ message: "Registration rejected" });
+      }
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -195,24 +176,16 @@ export const login = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
-   // 🔐 DEVICE BINDING → ONLY FOR STUDENTS
-if (user.role === "user") {
-
-  if (!user.deviceId) {
-    // First login → bind device
-    user.deviceId = deviceId;
-    await user.save();
-  } 
-  else if (user.deviceId !== deviceId) {
-    return res.status(403).json({
-      message: "This account is already logged in on another device."
-    });
-  }
-
-}
-
-
-
+    if ((user.role === "student" || user.role === "user") && deviceId) {
+      if (!user.deviceId) {
+        user.deviceId = deviceId;
+        await user.save();
+      } else if (user.deviceId !== deviceId) {
+        return res.status(403).json({
+          message: "This account is already logged in on another device."
+        });
+      }
+    }
 
     const token = jwt.sign(
       { id: user._id, role: user.role },
@@ -227,12 +200,13 @@ if (user.role === "user") {
         name: user.name,
         email: user.email,
         role: user.role,
+        status: user.status,
         club: user.club,
         clubSlug: user.clubSlug
       }
     });
-
   } catch (error) {
+    console.error("[AUTH][LOGIN] Login failed:", error);
     return res.status(500).json({ message: "Login failed" });
   }
 };

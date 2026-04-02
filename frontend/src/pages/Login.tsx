@@ -47,7 +47,7 @@ export default function Login() {
   const [registerRole, setRegisterRole] = useState<"user" | "club_admin" | "super_admin">("user");
 
   // Residency Type
-  const [residencyType, setResidencyType] = useState<"day_scholar" | "hosteler" | "">("");
+  const [residencyType, setResidencyType] = useState<"day_scholar" | "hosteler" | "Hosteler" | "">("");
   
   // Conditional: Hosteler
   const [hostelName, setHostelName] = useState("");
@@ -103,6 +103,8 @@ export default function Login() {
 
   // Registration step (1 or 2)
   const [registrationStep, setRegistrationStep] = useState(1);
+  const isHosteler = residencyType === "Hosteler" || residencyType === "hosteler";
+  const normalizedResidencyType = residencyType === "Hosteler" ? "hosteler" : residencyType;
   const yearOptions =
     programType === "UG"
       ? ["1st Year", "2nd Year", "3rd Year", "4th Year"]
@@ -255,8 +257,14 @@ export default function Login() {
       return;
     }
 
-    if (residencyType === "hosteler") {
-      if (!hostelName.trim() || !roomNumber.trim() || !wardenName.trim() || !wardenPhoneNumber.trim()) {
+    console.log({
+      hostelName,
+      roomNumber,
+      wardenName,
+    });
+
+    if (isHosteler) {
+      if (!hostelName?.trim() || !roomNumber?.trim() || !wardenName?.trim()) {
         alert("Please fill in all hostel details");
         return;
       }
@@ -279,7 +287,7 @@ export default function Login() {
         fullName,
         registerEmail,
         registerPassword,
-        registerRole,
+        "student",
         selectedClub,
         // Ministry registration fields
         firstName,
@@ -287,11 +295,11 @@ export default function Login() {
         registerNumber,
         phoneNumber,
         yearOfStudy,
-        residencyType,
-        residencyType === "hosteler" ? hostelName : undefined,
-        residencyType === "hosteler" ? roomNumber : undefined,
-        residencyType === "hosteler" ? wardenName : undefined,
-        residencyType === "hosteler" ? wardenPhoneNumber : undefined,
+        normalizedResidencyType,
+        isHosteler ? hostelName : undefined,
+        isHosteler ? roomNumber : undefined,
+        isHosteler ? wardenName : undefined,
+        isHosteler ? wardenPhoneNumber : undefined,
         residencyType === "day_scholar" ? busNumber : undefined,
         residencyType === "day_scholar" ? busBoardingTime : undefined,
         talents,
@@ -299,18 +307,11 @@ export default function Login() {
         spiritualCommitment
       );
 
-      login({
-        token: data.token,
-        user: data.user,
-      });
-
-      if (data.user.role === "super_admin") {
-        navigate("/super-admin/dashboard");
-      } else if (data.user.role === "club_admin") {
-        navigate(`/club/${data.user.clubSlug}/admin/dashboard`);
-      } else {
-        navigate("/dashboard");
-      }
+      alert(data.message || "Registration submitted. Await admin approval.");
+      setActiveTab("login");
+      setRegistrationStep(1);
+      setEmail(registerEmail);
+      setPassword("");
     } catch (err: any) {
       const errorMsg = err.response?.data?.message || "Registration failed";
       alert(errorMsg + " ❌");
@@ -773,9 +774,9 @@ export default function Login() {
                             <input
                               type="radio"
                               name="residency"
-                              value="hosteler"
-                              checked={residencyType === "hosteler"}
-                              onChange={(e) => setResidencyType(e.target.value as "hosteler")}
+                              value="Hosteler"
+                              checked={residencyType === "Hosteler"}
+                              onChange={(e) => setResidencyType(e.target.value as "Hosteler")}
                               className="w-5 h-5 text-emerald-600 focus:ring-emerald-500"
                               required
                             />
@@ -785,7 +786,7 @@ export default function Login() {
                       </div>
 
                       {/* Conditional: Hosteler Details */}
-                      {residencyType === "hosteler" && (
+                      {isHosteler && (
                         <div className="bg-emerald-50 p-4 rounded-lg space-y-4 border border-emerald-200">
                           <h4 className="text-sm font-bold text-emerald-900 uppercase tracking-wide">Hostel Details</h4>
                           

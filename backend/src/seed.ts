@@ -9,8 +9,13 @@ dotenv.config();
 
 const seedData = async () => {
   try {
+    const mongoUri = process.env.MONGO_URI || process.env.DATABASE_URL;
+    if (!mongoUri) {
+      throw new Error("MONGO_URI or DATABASE_URL environment variable is not defined");
+    }
+
     mongoose.set("strictQuery", false);
-    const conn = await mongoose.connect(process.env.MONGO_URI as string);
+    const conn = await mongoose.connect(mongoUri);
 
     console.log(`✅ Connected to MongoDB Atlas: ${conn.connection.host}`);
     console.log(`📊 Database: ${conn.connection.name}`);
@@ -66,6 +71,7 @@ const seedData = async () => {
         email: "nature@demo.com",
         password: hashedPassword,
         role: "club_admin",
+        status: "approved",
         club: clubs[0]._id,
         clubSlug: "nature"
       },
@@ -74,6 +80,7 @@ const seedData = async () => {
         email: "music@karunya.edu.in",
         password: hashedPassword,
         role: "club_admin",
+        status: "approved",
         club: clubs[1]._id,
         clubSlug: "music"
       },
@@ -82,6 +89,7 @@ const seedData = async () => {
         email: "rotaract@karunya.edu.in",
         password: hashedPassword,
         role: "club_admin",
+        status: "approved",
         club: clubs[2]._id,
         clubSlug: "rotaract"
       },
@@ -90,6 +98,7 @@ const seedData = async () => {
         email: "nss@karunya.edu.in",
         password: hashedPassword,
         role: "club_admin",
+        status: "approved",
         club: clubs[3]._id,
         clubSlug: "nss"
       },
@@ -98,6 +107,7 @@ const seedData = async () => {
         email: "kala@karunya.edu.in",
         password: hashedPassword,
         role: "club_admin",
+        status: "approved",
         club: clubs[4]._id,
         clubSlug: "kala"
       },
@@ -106,6 +116,7 @@ const seedData = async () => {
         email: "photography@karunya.edu.in",
         password: hashedPassword,
         role: "club_admin",
+        status: "approved",
         club: clubs[5]._id,
         clubSlug: "photography"
       },
@@ -119,7 +130,8 @@ const seedData = async () => {
         name: "Super Admin",
         email: "admin@karunya.edu.in",
         password: hashedPassword,
-        role: "super_admin"
+        role: "super_admin",
+        status: "approved"
       }
     ]);
 

@@ -5,6 +5,8 @@ import { AuthRequest } from "../middleware/auth";
 import Event from "../models/Event";
 import Registration from "../models/Registration";
 import Notification from "../models/Notification";
+import User from "../models/User";
+import Attendance from "../models/Attendance";
 import QRCode from "qrcode";
 import crypto from "crypto";
 
@@ -640,10 +642,211 @@ export const getClubMembersBySlug = async (req: Request, res: Response) => {
     } catch (err: any) {
       return res.status(403).json({ message: err.message });
     }
-    
+
     return res.json(club.members || []);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return res.status(500).json({ message });
+  }
+};
+
+/* =========================
+   ADMIN STUDENT APPROVAL APIs
+========================= */
+export const getPendingStudentRegistrations = async (req: AuthRequest, res: Response) => {
+  try {
+    const status = typeof req.query.status === "string" ? req.query.status : "pending";
+    console.log("[ADMIN] Query status:", status);
+
+    const users = await User.find({ role: "student", status })
+      .select("_id firstName lastName name email department year yearOfStudy registerNumber phoneNumber status createdAt approvedAt rejectedAt residencyType hostelName roomNumber wardenName wardenPhone busNumber busTime talents fieldOfInterest spiritualCommitment")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    console.log("[ADMIN] Result:", users);
+
+    const formattedUsers = users.map((user: any) => ({
+      _id: user._id,
+      firstName: user.firstName || user.name || "",
+      lastName: user.lastName || "",
+      name: user.name || "",
+      email: user.email,
+      department: user.department || "",
+      year: user.year || user.yearOfStudy || "",
+      yearOfStudy: user.yearOfStudy || user.year || "",
+      registerNumber: user.registerNumber || "",
+      phoneNumber: user.phoneNumber || "",
+      status: user.status,
+      createdAt: user.createdAt,
+      approvedAt: user.approvedAt || null,
+      rejectedAt: user.rejectedAt || null,
+      residencyType: user.residencyType || "",
+      hostelName: user.hostelName || "",
+      roomNumber: user.roomNumber || "",
+      wardenName: user.wardenName || "",
+      wardenPhone: user.wardenPhone || "",
+      busNumber: user.busNumber || "",
+      busTime: user.busTime || "",
+      talents: Array.isArray(user.talents) ? user.talents : [],
+      fieldOfInterest: Array.isArray(user.fieldOfInterest) ? user.fieldOfInterest : [],
+      spiritualCommitment: user.spiritualCommitment || ""
+    }));
+
+    return res.status(200).json(formattedUsers);
+  } catch (error: any) {
+    console.error("[ADMIN][REGISTRATIONS] fetch failed:", error);
+    return res.status(500).json({ message: "Failed to fetch registrations" });
+  }
+};
+
+export const approveStudentRegistration = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    console.log("[ADMIN][APPROVAL] approve action:", { userId: id, adminId: req.user?.id });
+
+    const updated = await User.findByIdAndUpdate(
+      id,
+      {
+        status: "approved",
+        approvedAt: new Date(),
+        rejectedAt: null
+      },
+      { new: true }
+    ).select("firstName lastName name email status approvedAt");
+
+    if (!updated) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({ message: "Registration approved", user: updated });
+  } catch (error: any) {
+    console.error("[ADMIN][APPROVAL] approve failed:", error);
+    return res.status(500).json({ message: "Failed to approve registration" });
+  }
+};
+
+export const rejectStudentRegistration = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    console.log("[ADMIN][APPROVAL] reject action:", { userId: id, adminId: req.user?.id });
+
+    const updated = await User.findByIdAndUpdate(
+      id,
+      {
+        status: "rejected",
+        rejectedAt: new Date(),
+        approvedAt: null
+      },
+      { new: true }
+    ).select("firstName lastName name email status rejectedAt");
+
+    if (!updated) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({ message: "Registration rejected", user: updated });
+  } catch (error: any) {
+    console.error("[ADMIN][APPROVAL] reject failed:", error);
+    return res.status(500).json({ message: "Failed to reject registration" });
+  }
+};
+
+export const getAdminAnalytics = async (req: AuthRequest, res: Response) => {
+  try {
+    const studentQuery = { role: { $in: ["student", "user"] } };
+
+    const [
+      totalRegistrations,
+      approvedCount,
+      pendingCount,
+      rejectedCount,
+      departmentAgg,
+      eventAgg,
+      attendanceDocs,
+      approvedUsers
+    ] = await Promise.all([
+      User.countDocuments(studentQuery),
+      User.countDocuments({ ...studentQuery, status: "approved" }),
+      User.countDocuments({ ...studentQuery, status: "pending" }),
+      User.countDocuments({ ...studentQuery, status: "rejected" }),
+      User.aggregate([
+        { $match: studentQuery },
+        { $group: { _id: { $ifNull: ["$department", "Unknown"] }, value: { $sum: 1 } } },
+        { $project: { _id: 0, name: "$_id", value: 1 } },
+        { $sort: { value: -1 } }
+      ]),
+      Registration.aggregate([
+        {
+          $lookup: {
+            from: "events",
+            localField: "event",
+            foreignField: "_id",
+            as: "eventData"
+          }
+        },
+        { $unwind: { path: "$eventData", preserveNullAndEmptyArrays: true } },
+        {
+          $group: {
+            _id: { $ifNull: ["$eventData.title", "Unknown Event"] },
+            value: { $sum: 1 }
+          }
+        },
+        { $project: { _id: 0, name: "$_id", value: 1 } },
+        { $sort: { value: -1 } }
+      ]),
+      Attendance.find({ scanTime: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } })
+        .select("scanTime")
+        .lean(),
+      User.find({ ...studentQuery, status: "approved", approvedAt: { $ne: null } })
+        .select("createdAt approvedAt")
+        .lean()
+    ]);
+
+    const dayLabels: string[] = [];
+    const dayMap = new Map<string, number>();
+    for (let i = 6; i >= 0; i -= 1) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      dayLabels.push(key);
+      dayMap.set(key, 0);
+    }
+
+    for (const attendance of attendanceDocs) {
+      const key = new Date(attendance.scanTime).toISOString().slice(0, 10);
+      if (dayMap.has(key)) {
+        dayMap.set(key, (dayMap.get(key) || 0) + 1);
+      }
+    }
+
+    const attendanceTrend = dayLabels.map((key) => ({
+      day: new Date(key).toLocaleDateString("en", { weekday: "short" }),
+      value: dayMap.get(key) || 0
+    }));
+
+    const approvalDurations = approvedUsers
+      .map((u: any) => {
+        if (!u.approvedAt || !u.createdAt) return null;
+        return (new Date(u.approvedAt).getTime() - new Date(u.createdAt).getTime()) / (1000 * 60 * 60);
+      })
+      .filter((v: number | null): v is number => typeof v === "number" && v >= 0);
+
+    const avgApprovalTime = approvalDurations.length
+      ? Math.round((approvalDurations.reduce((a, b) => a + b, 0) / approvalDurations.length) * 10) / 10
+      : 0;
+
+    return res.status(200).json({
+      totalRegistrations,
+      approvedCount,
+      pendingCount,
+      rejectedCount,
+      departmentDistribution: departmentAgg,
+      registrationsPerEvent: eventAgg,
+      attendanceTrend,
+      avgApprovalTime
+    });
+  } catch (error: any) {
+    console.error("[ADMIN][ANALYTICS] failed:", error);
+    return res.status(500).json({ message: "Failed to load analytics" });
   }
 };

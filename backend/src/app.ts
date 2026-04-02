@@ -28,7 +28,7 @@ app.get("/api/ping", (req, res) => {
 // ROUTES
 import authRoutes from "./routes/auth.routes";
 import studentRoutes from "./routes/student.routes";
-import clubAdminRoutes from "./routes/clubAdmin.routes";
+import clubAdminRoutes, { adminApprovalRouter } from "./routes/clubAdmin.routes";
 import adminRoutes from "./routes/admin.routes";
 import eventRoutes from "./routes/event.routes";
 import clubRoutes from "./routes/club.routes";
@@ -37,7 +37,9 @@ import eventApprovalRoutes from "./routes/eventApproval.routes";
 app.use("/api/auth", authRoutes);
 app.use("/api/student", studentRoutes);
 app.use("/api/club-admin", clubAdminRoutes);
+app.use("/api/admin", clubAdminRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/admin", adminApprovalRouter);
 app.use("/api/events", eventRoutes);
 app.use("/api/clubs", clubRoutes);
 app.use("/api/events/approval", eventApprovalRoutes);

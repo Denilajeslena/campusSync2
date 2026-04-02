@@ -99,6 +99,7 @@ function App() {
             <Route path="events" element={<SuperAdminEvents />} />
             <Route path="clubs" element={<SuperAdminClubs />} />
             <Route path="approvals" element={<SuperAdminApprovals />} />
+            <Route path="registrations" element={<ClubAdminRegistrations />} />
             <Route path="analytics" element={<SuperAdminAnalytics />} />
             <Route path="system" element={<SuperAdminSystem />} />
           </Route>
