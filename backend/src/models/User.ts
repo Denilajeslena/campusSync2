@@ -6,7 +6,12 @@ export interface IUser extends Document {
   lastName?: string;
   email: string;
   password: string;
-  role: "user" | "club_admin" | "super_admin";
+  role: "student" | "user" | "club_admin" | "super_admin";
+  status?: "pending" | "approved" | "rejected";
+  approvedAt?: Date | null;
+  rejectedAt?: Date | null;
+  department?: string;
+  year?: string;
   club?: mongoose.Types.ObjectId;
   clubSlug?: string;
   registeredEvents?: mongoose.Types.ObjectId[];
@@ -57,9 +62,30 @@ const UserSchema: Schema = new Schema({
   },
   role: {
     type: String,
-    enum: ["user", "club_admin", "super_admin"],
+    enum: ["student", "user", "club_admin", "super_admin"],
     required: true,
-    default: "user"
+    default: "student"
+  },
+  status: {
+    type: String,
+    enum: ["pending", "approved", "rejected"],
+    default: "pending"
+  },
+  approvedAt: {
+    type: Date,
+    default: null
+  },
+  rejectedAt: {
+    type: Date,
+    default: null
+  },
+  department: {
+    type: String,
+    default: null
+  },
+  year: {
+    type: String,
+    default: null
   },
   club: {
     type: Schema.Types.ObjectId,
@@ -94,7 +120,7 @@ const UserSchema: Schema = new Schema({
   residencyType: {
     type: String,
     enum: ["hosteler", "day_scholar"],
-    default: null
+    default: undefined
   },
   hostelName: {
     type: String,

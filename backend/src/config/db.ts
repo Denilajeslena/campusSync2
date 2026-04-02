@@ -2,13 +2,15 @@ import mongoose from "mongoose";
 
 const connectDB = async () => {
   try {
-    if (!process.env.MONGO_URI) {
-      throw new Error("MONGO_URI environment variable is not defined");
+    const mongoUri = process.env.MONGO_URI || process.env.DATABASE_URL;
+
+    if (!mongoUri) {
+      throw new Error("MONGO_URI or DATABASE_URL environment variable is not defined");
     }
 
     mongoose.set('strictQuery', false);
     
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
+    const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 10000,
       socketTimeoutMS: 45000,
     });
